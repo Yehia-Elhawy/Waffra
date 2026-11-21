@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -78,12 +77,14 @@
 
         /* =================================
            3. MAIN LAYOUT
+           (min-height 100vh = the left image
+            goes down to the bottom of the screen)
         ================================= */
 
         .main {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            min-height: 590px;
+            min-height: 100vh;
         }
 
 
@@ -95,7 +96,7 @@
             position: relative;
 
             background-image:
-                url("images/donate 2.png"),
+                url("images/login.jpg"),
                 linear-gradient(
                     160deg,
                     #c9b9a6 0%,
@@ -384,48 +385,54 @@
 
 
         /* =================================
-           13. FOOTER
+           13. FOOTER (same as the business page)
         ================================= */
 
-        footer {
+        .wf-footer {
+            background: #213A27;
+            color: #ecebe4;
+            padding: 48px clamp(20px, 5vw, 64px);
+            font-size: 14px;
+        }
+
+        .wf-footer-inner {
             display: grid;
-            grid-template-columns: 1.3fr repeat(4, auto);
-            align-items: center;
-            gap: 44px;
-
-            background: var(--green);
-            color: white;
-            padding: 60px 46px 50px;
+            grid-template-columns: minmax(220px, 1.6fr) repeat(4, minmax(0, 1fr));
+            gap: 40px;
+            align-items: start;
         }
 
-        footer .logo img {
-            height: 48px;
+        .wf-logo {
+            display: block;
+            width: 100%;
+            max-width: 260px;
+            height: auto;
+            margin-top: 35px;
         }
 
-        .col {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            align-self: start;
-            gap: 8px;
-
-            font-size: 10.5px;
+        .wf-col h5 {
+            margin: 0 0 14px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #ecebe4;
         }
 
-        .col h4 {
-            font-size: 12.5px;
-            font-weight: 400;
-            margin-bottom: 6px;
+        .wf-col a {
+            display: block;
+            margin-bottom: 10px;
+            color: #ecebe4;
+            text-decoration: none;
+            opacity: .8;
+            line-height: 1.4;
         }
 
-        .col a:hover {
-            text-decoration: underline;
+        .wf-col a:hover {
+            opacity: 1;
         }
 
-        .fb {
-            width: 15px;
-            height: 15px;
-            fill: white;
+        .wf-col a.wf-social {
+            display: inline-flex;
+            opacity: 1;
         }
 
 
@@ -433,10 +440,24 @@
            14. RESPONSIVE DESIGN
         ================================= */
 
+        /* Small laptop / tablet: logo on top, 4 columns under it */
+        @media (max-width: 1100px) {
+
+            .wf-footer-inner {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+
+            .wf-brand {
+                grid-column: 1 / -1;
+            }
+
+        }
+
         @media (max-width: 800px) {
 
             .main {
                 grid-template-columns: 1fr;
+                min-height: 0;
             }
 
             .hero {
@@ -447,13 +468,35 @@
                 padding: 40px 24px;
             }
 
-            footer {
-                grid-template-columns: 1fr 1fr;
-                gap: 30px;
+        }
+
+        /* Mobile: footer in 2 columns, centered */
+        @media (max-width: 600px) {
+
+            .wf-footer {
+                padding: 36px 20px;
             }
 
-            footer .logo {
-                grid-column: 1 / -1;
+            .wf-footer-inner {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 28px 16px;
+            }
+
+            .wf-brand {
+                text-align: center;
+            }
+
+            .wf-logo {
+                margin: 0 auto;
+                max-width: 240px;
+            }
+
+            .wf-col {
+                text-align: center;
+            }
+
+            .wf-col a.wf-social {
+                justify-content: center;
             }
 
         }
@@ -480,10 +523,9 @@
             <a class="logo" data-link="home">
 
                 <img
-                    src="images/Wafra-logo-transparent.png"
+                    src="images\Header-Logo.png"
                     alt="Wafra Logo"
                 >
-
             </a>
 
 
@@ -646,77 +688,86 @@
 
 
     <!-- =================================
-         2. FOOTER
+         2. FOOTER (same as the business page)
     ================================= -->
 
-    <footer>
+    <footer class="wf-footer">
+
+        <div class="wf-footer-inner">
 
 
-        <!-- LOGO -->
+            <!-- LOGO -->
 
-        <a class="logo" data-link="home">
+            <div class="wf-brand">
 
-            <img
-                src="images/Wafra-logo-transparent.png"
-                alt="Wafra Logo"
-            >
+                <a data-link="home">
 
-        </a>
+                    <img
+                        class="wf-logo"
+                        src="images\Footer.png"
+                        alt="Wafra وفرة"
+                    >
 
+                </a>
 
-        <!-- QUICK LINKS -->
-
-        <div class="col">
-
-            <h4>Quick Links</h4>
-
-            <a data-link="about">About Wafra</a>
-            <a data-link="how">How it works</a>
-            <a data-link="meals">Explore Meals</a>
-            <a data-link="donate">Donate</a>
-
-        </div>
+            </div>
 
 
-        <!-- BUSINESS LINKS -->
+            <!-- QUICK LINKS -->
 
-        <div class="col">
+            <div class="wf-col">
 
-            <h4>For Businesses</h4>
+                <h5>Quick links</h5>
 
-            <a data-link="joinBusiness">Join Wafra</a>
-            <a data-link="businessSupport">Business Support</a>
-            <a data-link="faqs">FAQs</a>
-            <a data-link="contact">Contact Us</a>
+                <a data-link="about">About Wafra</a>
+                <a data-link="how">How it works</a>
+                <a data-link="meals">Explore meals</a>
+                <a data-link="donate">Donate</a>
 
-        </div>
-
-
-        <!-- LEGAL LINKS -->
-
-        <div class="col">
-
-            <h4>Legal</h4>
-
-            <a data-link="privacy">Privacy Policy</a>
-            <a data-link="terms">Terms and Conditions</a>
-
-        </div>
+            </div>
 
 
-        <!-- SOCIAL MEDIA -->
+            <!-- BUSINESS LINKS -->
 
-        <div class="col">
+            <div class="wf-col">
 
-            <h4>Follow Us</h4>
+                <h5>For businesses</h5>
 
-            <a data-link="facebook" aria-label="Facebook">
+                <a data-link="joinBusiness">Join Wafra</a>
+                <a data-link="businessSupport">Business support</a>
+                <a data-link="faqs">FAQs</a>
+                <a data-link="contact">Contact us</a>
 
-                <svg class="fb" viewBox="0 0 24 24">
-                    <path d="M12 2a10 10 0 0 0-1.6 19.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 12 2z"/>
-                </svg>
+            </div>
 
-            </a>
+
+            <!-- LEGAL LINKS -->
+
+            <div class="wf-col">
+
+                <h5>Legal</h5>
+
+                <a data-link="privacy">Privacy policy</a>
+                <a data-link="terms">Terms and conditions</a>
+
+            </div>
+
+
+            <!-- SOCIAL MEDIA -->
+
+            <div class="wf-col">
+
+                <h5>Follow Us</h5>
+
+                <a class="wf-social" data-link="facebook" aria-label="Facebook">
+
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.88v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/>
+                    </svg>
+
+                </a>
+
+            </div>
 
         </div>
 

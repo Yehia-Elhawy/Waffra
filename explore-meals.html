@@ -1,0 +1,796 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wafra | Explore Meals</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --cream: #f8f6eb;
+            --dark-green: #173c2d;
+            --light-green: #31523d;
+            --text: #1d251f;
+            --border: #dedbd0;
+        }
+
+        body {
+            background-color: var(--cream);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        /* NAVBAR */
+
+        nav {
+            height: 58px;
+            padding: 0 7.2%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--cream);
+            border-bottom: 1px solid #e8e4d9;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--dark-green);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 30px;
+            font-weight: 700;
+        }
+
+        .logo-icon {
+            font-size: 31px;
+            transform: rotate(-15deg);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 34px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #252822;
+            font-size: 12px;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #63836a;
+        }
+
+        .nav-buttons {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .search-icon {
+            font-size: 23px;
+            margin-right: 12px;
+            border-right: 1px solid #bdb9ac;
+            padding-right: 22px;
+        }
+
+        .login, .signup {
+            padding: 8px 22px;
+            border-radius: 25px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .login {
+            background: transparent;
+            border: 1px solid #333;
+        }
+
+        .signup {
+            background: var(--dark-green);
+            color: white;
+            border: none;
+        }
+
+        /* HERO SECTION */
+
+        .hero {
+            min-height: 202px;
+            padding: 25px 7.5%;
+            display: flex;
+            align-items: center;
+            background:
+                linear-gradient(90deg,
+                rgba(248,246,235,1) 0%,
+                rgba(248,246,235,0.98) 37%,
+                rgba(248,246,235,0.1) 70%,
+                rgba(248,246,235,0) 100%),
+                url('https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1600&q=85');
+
+            background-size: cover;
+            background-position: center 48%;
+        }
+
+        .hero-content {
+            max-width: 520px;
+        }
+
+        .hero h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 58px;
+            line-height: 1;
+            font-weight: 600;
+            color: var(--dark-green);
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            font-size: 16px;
+            line-height: 1.4;
+            margin-bottom: 11px;
+            max-width: 460px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: #fffef9;
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            height: 40px;
+            width: 480px;
+            overflow: hidden;
+        }
+
+        .search-box span {
+            font-size: 20px;
+            padding-left: 16px;
+        }
+
+        .search-box input {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 10px;
+            background: transparent;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 11px;
+        }
+
+        .search-box button {
+            height: 100%;
+            padding: 0 19px;
+            background: var(--dark-green);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            padding: 5px 7.2% 120px;
+        }
+
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 25px;
+            font-weight: 600;
+            color: #172d20;
+            margin-bottom: 7px;
+        }
+
+        /* CATEGORIES */
+
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 12px;
+            margin-bottom: 19px;
+        }
+
+        .category {
+            height: 63px;
+            border: 1px solid var(--border);
+            border-radius: 35px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 3px;
+            cursor: pointer;
+            transition: 0.3s;
+            background: transparent;
+        }
+
+        .category .category-icon {
+            font-size: 20px;
+        }
+
+        .category span:last-child {
+            font-size: 12px;
+        }
+
+        .category:hover,
+        .category.active {
+            background: var(--dark-green);
+            color: white;
+            border-color: var(--dark-green);
+        }
+
+        /* POPULAR CHOICES */
+
+        .popular-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .popular-header .section-title {
+            margin: 0;
+        }
+
+        .view-all {
+            text-decoration: none;
+            color: #222;
+            font-size: 12px;
+        }
+
+        .view-all span {
+            margin-left: 8px;
+            font-size: 17px;
+        }
+
+        /* MEAL CARDS */
+
+        .meals {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .meal-card {
+            background: #fffef9;
+            border: 1px solid #dedbd0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 7px rgba(0,0,0,0.06);
+            transition: 0.3s;
+        }
+
+        .meal-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 7px 15px rgba(0,0,0,0.1);
+        }
+
+        .meal-image {
+            height: 101px;
+            position: relative;
+        }
+
+        .meal-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .discount {
+            position: absolute;
+            top: 10px;
+            left: 12px;
+            background: var(--dark-green);
+            color: white;
+            padding: 4px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+        }
+
+        .meal-info {
+            padding: 8px 12px 10px;
+        }
+
+        .meal-name {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .meal-name h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 19px;
+            font-weight: 600;
+            color: #1e241e;
+        }
+
+        .heart {
+            font-size: 19px;
+            cursor: pointer;
+            color: #303b32;
+        }
+
+        .meal-type {
+            font-size: 11px;
+            color: #77766f;
+            margin-top: 2px;
+            margin-bottom: 7px;
+        }
+
+        .price {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 12px;
+            margin-bottom: 9px;
+        }
+
+        .current-price {
+            font-weight: 700;
+            color: #172d20;
+        }
+
+        .old-price {
+            color: #88857d;
+            text-decoration: line-through;
+            font-size: 11px;
+        }
+
+        .view-meals {
+            width: 100%;
+            height: 25px;
+            border: none;
+            border-radius: 20px;
+            background: var(--dark-green);
+            color: white;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 11px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .view-meals:hover {
+            background: #42664c;
+        }
+
+        /* FOOTER */
+
+        footer {
+            background: var(--dark-green);
+            color: white;
+            min-height: 100px;
+            padding: 17px 7.5%;
+            display: grid;
+            grid-template-columns: 1.5fr 0.8fr 0.8fr 1.2fr 0.6fr;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .footer-logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 30px;
+            font-weight: 600;
+        }
+
+        .footer-logo p {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 14px;
+            font-style: italic;
+            margin-top: -5px;
+        }
+
+        .footer-column {
+            min-height: 55px;
+            border-left: 1px solid rgba(255,255,255,0.25);
+            padding-left: 30px;
+        }
+
+        .footer-column h4 {
+            font-size: 11px;
+            font-weight: 500;
+            margin-bottom: 7px;
+        }
+
+        .footer-column a {
+            display: block;
+            color: #e5e6df;
+            text-decoration: none;
+            font-size: 10px;
+            margin-bottom: 4px;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 16px;
+            font-size: 21px;
+            margin-top: 10px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 900px) {
+            nav {
+                padding: 0 4%;
+            }
+
+            .nav-links {
+                gap: 13px;
+            }
+
+            .main-content {
+                padding-left: 4%;
+                padding-right: 4%;
+            }
+
+            .meals {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .categories {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            footer {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            nav {
+                height: auto;
+                padding: 12px 5%;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .nav-links {
+                order: 3;
+                width: 100%;
+                justify-content: space-between;
+                gap: 5px;
+            }
+
+            .nav-links a {
+                font-size: 10px;
+            }
+
+            .nav-buttons {
+                gap: 6px;
+            }
+
+            .search-icon {
+                display: none;
+            }
+
+            .login, .signup {
+                padding: 7px 12px;
+            }
+
+            .hero {
+                min-height: 230px;
+                padding: 25px 5%;
+                background-position: center;
+            }
+
+            .hero h1 {
+                font-size: 43px;
+            }
+
+            .hero p {
+                font-size: 13px;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .main-content {
+                padding: 15px 5% 60px;
+            }
+
+            .categories {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .meals {
+                grid-template-columns: 1fr;
+            }
+
+            .meal-image {
+                height: 160px;
+            }
+
+            footer {
+                grid-template-columns: repeat(2, 1fr);
+                padding: 25px 5%;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+     <nav>
+        <div class="logo">
+            <span class="logo-icon">◀</span>
+            Wafra
+        </div>
+
+
+        <div class="nav-links">
+            <a href="#">Home</a>
+            <a href="#">Explore Meals</a>
+            <a href="#">Donate</a>
+            <a href="#">For Businesses</a>
+            <a href="#">About</a>
+        </div>
+
+        <div class="nav-buttons">
+            <span class="search-icon">⌕</span>
+            <button class="login">Login</button>
+            <button class="signup">Sign Up</button>
+        </div>
+    </nav>
+
+
+    <!-- HERO SECTION -->
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Explore Meals</h1>
+
+            <p>
+                Connecting people with good food and a better purpose
+
+            <div class="search-box">
+                <span>⌕</span>
+                <input type="text"
+                placeholder="Search for a restaurant, café or dish...">
+                <button>Search</button>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <!-- CATEGORIES -->
+
+        <h2 class="section-title">Browse by Category</h2>
+
+        <div class="categories">
+
+            <div class="category active">
+                <span class="category-icon">♜</span>
+                <span>Restaurants</span>
+            </div>
+
+            <div class="category">
+                <span class="category-icon">♨</span>
+                <span>Cafés</span>
+            </div>
+
+            <div class="category">
+                <span class="category-icon">♧</span>
+                <span>Bakeries</span>
+            </div>
+
+            <div class="category">
+                <span class="category-icon">♨</span>
+                <span>Fast Food</span>
+            </div>
+
+            <div class="category">
+                <span class="category-icon">♙</span>
+                <span>Desserts</span>
+            </div>
+
+            <div class="category">
+                <span class="category-icon">♧</span>
+                <span>Healthy Food</span>
+            </div>
+
+        </div>
+
+
+        <!-- POPULAR CHOICES -->
+
+        <div class="popular-header">
+            <h2 class="section-title">
+                Popular Choices 
+            </h2>
+
+            <a href="#" class="view-all">
+                View all <span>→</span>
+            </a>
+        </div>
+
+
+        <!-- MEAL CARDS -->
+
+        <div class="meals">
+
+            <!-- CARD 1 -->
+
+            <div class="meal-card">
+
+                <div class="meal-image">
+                    <img src="https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=700&q=85"
+                    alt="Pizza">
+
+                    <span class="discount">-25%</span>
+                </div>
+
+                <div class="meal-info">
+
+                    <div class="meal-name">
+                        <h3>Pizza Roma</h3>
+                        <span class="heart">♡</span>
+                    </div>
+
+                    <p class="meal-type">Italian Cuisine</p>
+
+                    <div class="price">
+                        <span class="current-price">EGP 140</span>
+                        <span class="old-price">EGP 180</span>
+                    </div>
+
+                    <button class="view-meals">View Meals</button>
+
+                </div>
+            </div>
+
+
+            <!-- CARD 2 -->
+
+            <div class="meal-card">
+
+                <div class="meal-image">
+                    <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=700&q=85"
+                    alt="Coffee">
+
+                    <span class="discount">-20%</span>
+                </div>
+
+                <div class="meal-info">
+
+                    <div class="meal-name">
+                        <h3>The Bean Café</h3>
+                        <span class="heart">♡</span>
+                    </div>
+
+                    <p class="meal-type">Café</p>
+
+                    <div class="price">
+                        <span class="current-price">EGP 80</span>
+                        <span class="old-price">EGP 100</span>
+                    </div>
+
+                    <button class="view-meals">View Meals</button>
+
+                </div>
+            </div>
+
+
+            <!-- CARD 3 -->
+
+            <div class="meal-card">
+
+                <div class="meal-image">
+                    <img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=700&q=85"
+                    alt="Croissants">
+
+                    <span class="discount">-30%</span>
+                </div>
+
+                <div class="meal-info">
+
+                    <div class="meal-name">
+                        <h3>Le Petit Bakery</h3>
+                        <span class="heart">♡</span>
+                    </div>
+
+                    <p class="meal-type">Bakery and Cafe</p>
+
+                    <div class="price">
+                        <span class="current-price">EGP 70</span>
+                        <span class="old-price">EGP 100</span>
+                    </div>
+
+                    <button class="view-meals">View Meals</button>
+
+                </div>
+            </div>
+
+
+            <!-- CARD 4 -->
+
+            <div class="meal-card">
+
+                <div class="meal-image">
+                    <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=700&q=85"
+                    alt="Healthy Salad">
+
+                    <span class="discount">-15%</span>
+                </div>
+
+                <div class="meal-info">
+
+                    <div class="meal-name">
+                        <h3>Green Bowl</h3>
+                        <span class="heart">♡</span>
+                    </div>
+
+                    <p class="meal-type">Healthy Food</p>
+
+                    <div class="price">
+                        <span class="current-price">EGP 120</span>
+                        <span class="old-price">EGP 140</span>
+                    </div>
+
+                    <button class="view-meals">View Meals</button>
+
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <div class="footer-logo">
+            ◀ Wafra
+            <p>Surplus to Purpose.</p>
+        </div>
+
+        <div class="footer-column">
+            <h4>Quick Links</h4>
+            <a href="#">Community Bundles</a>
+            <a href="#">Explore Picks</a>
+        </div>
+
+        <div class="footer-column">
+            <h4>For Businesses</h4>
+            <a href="#">Partner with Us</a>
+        </div>
+
+        <div class="footer-column">
+            <h4>Legal</h4>
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms and Conditions</a>
+        </div>
+
+        <div class="footer-column">
+            <h4>Follow Us</h4>
+            <div class="social-icons">
+                <span>◎</span>
+                <span>♪</span>
+            </div>
+        </div>
+
+</body>
+</html>
