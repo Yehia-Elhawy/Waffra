@@ -640,9 +640,12 @@
                 </div>
 
 
+                <p class="err" id="loginErr" style="display:none; color:#b3261e; font-size:11px; margin-bottom:12px; line-height:1.4;"></p>
+                <p class="success" id="loginSuccess" style="display:none; color:#1f3a2a; background:#e8f4ec; border:1px solid #c2e2cc; border-radius:8px; padding:10px 14px; font-size:11px; margin-bottom:12px; line-height:1.4;"></p>
+
                 <!-- LOGIN BUTTON -->
 
-                <button type="submit" class="btn btn-primary">
+                <button type="submit" class="btn btn-primary" id="loginBtn">
                     Login <span>→</span>
                 </button>
 
@@ -778,6 +781,10 @@
          3. JAVASCRIPT
     ================================= -->
 
+    <!-- Supabase CDN & Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script src="supabaseClient.js"></script>
+
     <script>
 
 
@@ -792,7 +799,7 @@
             login: "login.html",
             signup: "signup.html",
 
-            afterLogin: "dashboard.html",
+            afterLogin: "account.html",
 
             forgot: "forgot-password.html",
 
@@ -802,7 +809,7 @@
             meals: "find-food.html",
             donate: "donation.html",
 
-            joinBusiness: "join.html",
+            joinBusiness: "business_signup.html",
             businessSupport: "business-support.html",
 
             faqs: "faqs.html",
@@ -864,59 +871,128 @@
            GOOGLE LOGIN BUTTON
         --------------------------------- */
 
-        document.getElementById("googleBtn").addEventListener("click", () => {
-
-            window.open(
-                "https://accounts.google.com/",
-                "_blank",
-                "noopener"
-            );
-
+        document.getElementById("googleBtn").addEventListener("click", async () => {
+            if (!window.sb) {
+                alert("Supabase client is not initialized.");
+                return;
+            }
+            try {
+                const { error } = await sb.auth.signInWithOAuth({
+                    provider: "google",
+                    options: {
+                        redirectTo: window.location.origin + window.location.pathname.replace("login.html", "account.html")
+                    }
+                });
+                if (error) throw error;
+            } catch (err) {
+                const errBox = document.getElementById("loginErr");
+                errBox.textContent = window.friendlyAuthError(err);
+                errBox.style.display = "block";
+            }
         });
 
 
         /* ---------------------------------
-           LOGIN FORM VALIDATION
+           LOGIN FORM VALIDATION & SUPABASE AUTH
         --------------------------------- */
 
         const loginForm = document.getElementById("loginForm");
-
+        const loginBtn = document.getElementById("loginBtn");
+        const loginErr = document.getElementById("loginErr");
+        const loginSuccess = document.getElementById("loginSuccess");
         const emailInput = document.getElementById("email");
-
         const passwordInput = document.getElementById("password");
 
-
-        loginForm.addEventListener("submit", event => {
-
+        loginForm.addEventListener("submit", async event => {
             event.preventDefault();
 
+            loginErr.style.display = "none";
+            loginSuccess.style.display = "none";
 
             // Check email and password
-
             if (!emailInput.value.trim() || !passwordInput.value) {
-
-                alert("Please enter your email and password.");
-
+                loginErr.textContent = "Please enter your email and password.";
+                loginErr.style.display = "block";
                 return;
-
             }
-
 
             // Check email format
-
             if (!emailInput.checkValidity()) {
-
                 emailInput.reportValidity();
-
                 return;
-
             }
 
+            if (!window.sb) {
+                loginErr.textContent = "Unable to connect to database service. Please reload the page.";
+                loginErr.style.display = "block";
+                return;
+            }
 
-            // Continue after login validation
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
 
-            window.location.href = LINKS.afterLogin;
+            // Loading state
+            loginBtn.disabled = true;
+            const originalBtnText = loginBtn.innerHTML;
+            loginBtn.innerHTML = "Logging In... ⏳";
 
+            try {
+                const { data, error } = await sb.auth.signInWithPassword({
+                    email,
+                    password
+                });
+
+                if (error) {
+                    throw error;
+                }
+
+                const user = data.user;
+
+                // Check and apply pending profile if cached (e.g. from business signup)
+                try {
+                    const pendingRaw = localStorage.getItem("wafra_pending_profile");
+                    if (pendingRaw && user) {
+                        const pending = JSON.parse(pendingRaw);
+                        if (pending && pending.role === "partner" && pending.data) {
+                            pending.data.user_id = user.id;
+                            await sb.from("partners").insert(pending.data);
+                            localStorage.removeItem("wafra_pending_profile");
+                        }
+                    }
+                } catch (e) {
+                    console.warn("Could not process pending profile:", e);
+                }
+
+                // Check user role from public.users
+                let targetPage = LINKS.afterLogin;
+                try {
+                    const { data: profile } = await sb
+                        .from("users")
+                        .select("role")
+                        .eq("id", user.id)
+                        .single();
+
+                    if (profile && profile.role === "partner") {
+                        targetPage = "business.html";
+                    }
+                } catch (e) {
+                    console.warn("Could not query user role:", e);
+                }
+
+                loginSuccess.textContent = "Login successful! Redirecting...";
+                loginSuccess.style.display = "block";
+
+                setTimeout(() => {
+                    window.location.href = targetPage;
+                }, 1000);
+
+            } catch (err) {
+                loginErr.textContent = window.friendlyAuthError(err);
+                loginErr.style.display = "block";
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = originalBtnText;
+            }
         });
 
 

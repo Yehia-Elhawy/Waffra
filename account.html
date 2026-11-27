@@ -2053,6 +2053,10 @@
   </footer>
 
 
+  <!-- Supabase CDN & Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="supabaseClient.js"></script>
+
   <script>
 
     /* -----------------------------------------------------------------
@@ -4019,7 +4023,13 @@
 
       $("logout").addEventListener("click", async function () {
         const yes = await ask({ icon: "↪", title: "Log out of Wafra?", text: "You can log back in anytime to see your orders and donations.", keep: "Stay Logged In", ok: "Log Out" });
-        if (yes) location.href = "login.html";
+        if (yes) {
+          if (window.wafraSignOut) {
+            await window.wafraSignOut("login.html");
+          } else {
+            location.href = "login.html";
+          }
+        }
       });
 
 
@@ -4038,6 +4048,27 @@
 
 
       /* ================= START ================= */
+
+      // Sync Supabase user profile if logged in
+      if (window.getWafraUserProfile) {
+        window.getWafraUserProfile().then(userProf => {
+          if (userProf) {
+            const parts = (userProf.name || "").split(" ");
+            const firstName = parts[0] || "User";
+            const lastName = parts.slice(1).join(" ") || "";
+            const updated = Object.assign({}, Wafra.getProfile(), {
+              firstName: firstName,
+              lastName: lastName,
+              email: userProf.email || profile.email,
+              phone: userProf.phone || profile.phone
+            });
+            Wafra.writeJSON("wafra_profile", updated);
+            profile = Wafra.getProfile();
+            paintUser();
+            if (RENDER[current]) RENDER[current](param);
+          }
+        }).catch(err => console.warn("Supabase profile sync:", err));
+      }
 
       paintUser();
       route();

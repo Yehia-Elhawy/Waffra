@@ -215,6 +215,10 @@ section.first{border-top:0;padding-top:0;}
 
 <div class="toast" id="toast" role="status"></div>
 
+<!-- Supabase CDN & Client -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="supabaseClient.js"></script>
+
 <script>
 const MAX=5*1024*1024;
 const UP='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>';
@@ -269,7 +273,7 @@ function check(el){
   fld.classList.toggle('bad',!ok);return ok;
 }
 f.addEventListener('focusout',e=>{if(e.target.matches('input:not([type=checkbox]),select,textarea')&&e.target.value!=='')check(e.target)});
-f.addEventListener('submit',e=>{
+f.addEventListener('submit', async e=>{
   e.preventDefault();
   let ok=true,first=null;
   f.querySelectorAll('input:not([type=checkbox]):not([type=file]),select,textarea').forEach(el=>{if(!check(el)){ok=false;first=first||el}});
@@ -277,8 +281,84 @@ f.addEventListener('submit',e=>{
   const t=document.getElementById('terms').checked;
   document.getElementById('termsField').classList.toggle('bad',!t);ok=ok&&t;
   if(!ok){(first||document.querySelector('.doc.bad')||document.getElementById('termsField')).scrollIntoView({behavior:'smooth',block:'center'});return}
-  /* TODO: send FormData (fields + ups[i].file) to your signup endpoint */
-  const T=document.getElementById('toast');T.textContent='Account request submitted';T.style.display='block';setTimeout(()=>T.style.display='none',3500);
+
+  const T=document.getElementById('toast');
+  const submitBtn = f.querySelector('.submit');
+
+  if (!window.sb) {
+    T.textContent = 'Database service unavailable. Please refresh.';
+    T.style.display = 'block';
+    setTimeout(()=>T.style.display='none', 4000);
+    return;
+  }
+
+  const owner = f.owner.value.trim();
+  const email = f.email.value.trim();
+  const phone = f.phone.value.trim();
+  const password = document.getElementById('pw').value;
+  const bname = f.bname.value.trim();
+  const btype = f.btype.value || '';
+  const city = f.city.value || '';
+  const fullAddress = [f.bldg.value.trim(), f.street.value.trim(), f.area.value.trim(), city].filter(Boolean).join(', ');
+  const licno = f.licno.value.trim();
+
+  submitBtn.disabled = true;
+  const origBtnText = submitBtn.textContent;
+  submitBtn.textContent = 'Submitting Application... ⏳';
+
+  try {
+    const { data: authData, error: authErr } = await sb.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          name: owner,
+          phone,
+          role: 'partner'
+        }
+      }
+    });
+
+    if (authErr) throw authErr;
+
+    const partnerProfile = {
+      business_name: bname,
+      business_type: btype,
+      address: fullAddress,
+      city: city,
+      license_number: licno,
+      is_verified: false
+    };
+
+    if (authData.session && authData.user) {
+      partnerProfile.user_id = authData.user.id;
+      const { error: pErr } = await sb.from('partners').insert(partnerProfile);
+      if (pErr) console.warn('Partner profile insert error:', pErr.message);
+
+      T.textContent = '🎉 Business account created! Redirecting...';
+      T.style.display = 'block';
+      setTimeout(() => {
+        window.location.href = 'business.html';
+      }, 2000);
+    } else {
+      localStorage.setItem('wafra_pending_profile', JSON.stringify({
+        role: 'partner',
+        data: partnerProfile
+      }));
+      T.textContent = '✉️ Account registered! Please check your email to activate your account.';
+      T.style.display = 'block';
+      setTimeout(() => {
+        window.location.href = 'login.html';
+      }, 3500);
+    }
+  } catch (err) {
+    T.textContent = window.friendlyAuthError(err);
+    T.style.display = 'block';
+    setTimeout(() => { T.style.display = 'none'; }, 5000);
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = origBtnText;
+  }
 });
 </script>
 </body>

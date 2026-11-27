@@ -864,7 +864,10 @@
                     </label>
 
 
-                    <button type="submit" class="btn btn-primary">
+                    <p class="err" id="signupErr" style="display:none; color:#b3261e; font-size:11px; margin-bottom:12px; line-height:1.4;"></p>
+                    <p class="success" id="signupSuccess" style="display:none; color:#1f3a2a; background:#e8f4ec; border:1px solid #c2e2cc; border-radius:8px; padding:10px 14px; font-size:11px; margin-bottom:12px; line-height:1.4;"></p>
+
+                    <button type="submit" class="btn btn-primary" id="signupBtn">
                         Create Account <span>→</span>
                     </button>
 
@@ -974,6 +977,10 @@
          3. JAVASCRIPT
     ================================= -->
 
+    <!-- Supabase CDN & Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script src="supabaseClient.js"></script>
+
     <script>
 
         /* ---------------------------------
@@ -1074,54 +1081,94 @@
         const agreeCheckbox = document.getElementById("agree");
 
 
-        signupForm.addEventListener("submit", event => {
+        const signupBtn = document.getElementById("signupBtn");
+        const signupErr = document.getElementById("signupErr");
+        const signupSuccess = document.getElementById("signupSuccess");
 
+        signupForm.addEventListener("submit", async event => {
             event.preventDefault();
 
             passwordError.style.display = "none";
-
+            signupErr.style.display = "none";
+            signupSuccess.style.display = "none";
 
             // Check required fields
-
             if (!signupForm.checkValidity()) {
-
                 signupForm.reportValidity();
-
                 return;
-
             }
-
 
             // Check matching passwords
-
             if (password1.value !== password2.value) {
-
                 passwordError.style.display = "block";
-
                 password2.focus();
-
                 return;
-
             }
-
 
             // Check terms agreement
-
             if (!agreeCheckbox.checked) {
-
-                alert(
-                    "Please agree to the Terms & Conditions and Privacy Policy."
-                );
-
+                signupErr.textContent = "Please agree to the Terms & Conditions and Privacy Policy.";
+                signupErr.style.display = "block";
                 return;
-
             }
 
+            // Supabase client check
+            if (!window.sb) {
+                signupErr.textContent = "Unable to connect to database service. Please reload the page.";
+                signupErr.style.display = "block";
+                return;
+            }
 
-            // Continue after successful validation
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const phone = document.getElementById("phone").value.trim();
+            const city = document.getElementById("city").value;
+            const password = password1.value;
 
-            window.location.href = LINKS.afterSignup;
+            // Loading state
+            signupBtn.disabled = true;
+            const originalBtnText = signupBtn.innerHTML;
+            signupBtn.innerHTML = "Creating Account... ⏳";
 
+            try {
+                const { data, error } = await sb.auth.signUp({
+                    email,
+                    password,
+                    options: {
+                        data: {
+                            name,
+                            phone,
+                            role: "customer",
+                            city
+                        }
+                    }
+                });
+
+                if (error) {
+                    throw error;
+                }
+
+                // If email confirmation is enabled, session may be null
+                if (data.session) {
+                    signupSuccess.textContent = "Account created successfully! Redirecting to your account...";
+                    signupSuccess.style.display = "block";
+                    setTimeout(() => {
+                        window.location.href = "account.html";
+                    }, 1500);
+                } else {
+                    signupSuccess.textContent = "Account created! A confirmation link has been sent to " + email + ". Please check your inbox.";
+                    signupSuccess.style.display = "block";
+                    setTimeout(() => {
+                        window.location.href = LINKS.afterSignup;
+                    }, 3500);
+                }
+            } catch (err) {
+                signupErr.textContent = window.friendlyAuthError(err);
+                signupErr.style.display = "block";
+            } finally {
+                signupBtn.disabled = false;
+                signupBtn.innerHTML = originalBtnText;
+            }
         });
 
     </script>
