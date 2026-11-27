@@ -1,0 +1,4050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Wafra | My Account</title>
+
+  <!-- Google Fonts: DM Sans (body) + Kaf Gulzar (headings) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kaf+Gulzar&display=swap" rel="stylesheet">
+
+  <style>
+    /* =====================================================================
+       1. VARIABLES & GLOBAL RESET
+    ===================================================================== */
+
+    :root {
+      --cream: #F6F5EB;
+      --cream-dark: #F5F2E9;
+      --green: #213A27;
+      --green-dark: #182B1D;
+      --green-light: #7D8866;
+      --sage: #DCE1D4;
+      --sage-card: #E5E6D4;
+      --lime: #E6F8C1;
+      --pink: #FA4278;
+      --red: #E5253D;
+
+      /* Side space shared by the navbar and the checkout content,
+         so the logo, the content and the icons line up */
+      --gutter: clamp(16px, 4vw, 64px);
+
+      --font-body: 'DM Sans', sans-serif;
+      --font-display: 'Kaf Gulzar', Georgia, serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 90px;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--cream);
+      color: var(--green);
+      overflow-x: hidden;
+    }
+
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .container {
+      width: min(1200px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+
+    /* =====================================================================
+       2. SHARED TEXT STYLES
+    ===================================================================== */
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 4.2vw, 56px);
+      font-weight: 400;
+      line-height: 1.2;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+    }
+
+
+    /* =====================================================================
+       3. NAVBAR
+    ===================================================================== */
+
+    .navbar {
+      width: 100%;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(246, 245, 235, 0.97);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--sage);
+    }
+
+    .navbar-inner {
+      width: min(1440px, calc(100% - 64px));
+      min-height: 94px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(20px, 2.5vw, 38px);
+    }
+
+    .brand-logo { display: flex; align-items: center; flex-shrink: 0; }
+
+    .brand-logo img {
+      width: auto;
+      height: 52px;
+      max-width: 180px;
+      object-fit: contain;
+    }
+
+    .desktop-nav {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(18px, 2vw, 34px);
+    }
+
+    .nav-link {
+      position: relative;
+      color: var(--green);
+      font-size: clamp(13px, 0.95vw, 15px);
+      font-weight: 600;
+      letter-spacing: .15px;
+      white-space: nowrap;
+      transition: color 0.25s ease;
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -7px;
+      width: 0;
+      height: 1.5px;
+      background: var(--green-light);
+      transition: width 0.25s ease;
+    }
+
+    .nav-link:hover::after { width: 100%; }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      gap: 14px;
+    }
+
+    .auth-button {
+      min-width: 100px;
+      height: 47px;
+      padding: 0 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      white-space: nowrap;
+      line-height: 1;
+      border: 1px solid var(--green);
+      border-radius: 9px;
+      color: var(--green);
+      background: transparent;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.25s ease;
+    }
+
+    .auth-button:hover { background: var(--sage); }
+
+    .signup-button { color: var(--cream); background: var(--green); }
+    .signup-button:hover {
+      color: var(--cream);
+      background: var(--green-dark);
+      transform: translateY(-1px);
+    }
+
+    .search-button {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--green);
+      transition: background 0.25s ease;
+    }
+
+    .search-button:hover { background: var(--sage); }
+
+    /* --- Logged-in icons: notifications + account --- */
+
+    .icon-button {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--green);
+      border-radius: 9px;
+      background: transparent;
+      color: var(--green);
+      transition: background 0.25s ease;
+    }
+
+    .icon-button:hover { background: var(--sage); }
+
+    /* Small dot = unread notifications (remove the span when there are none) */
+    .notif-dot {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green-light);
+      border: 1.5px solid var(--cream);
+    }
+
+    .profile-button {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: none;
+      border-radius: 9px;
+      background: var(--green);
+      color: var(--cream);
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+
+    .profile-button:hover { background: var(--green-dark); transform: translateY(-1px); }
+
+    .mobile-menu-button {
+      display: none;
+      width: 42px;
+      height: 42px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--green);
+      font-size: 25px;
+    }
+
+    .search-drawer {
+      display: none;
+      padding: 18px 24px;
+      background: var(--cream-dark);
+      border-top: 1px solid var(--sage);
+    }
+
+    .search-form { width: min(700px, 100%); margin: auto; display: flex; gap: 10px; }
+
+    .search-form input {
+      flex: 1;
+      min-width: 0;
+      height: 48px;
+      padding: 0 18px;
+      border: 1px solid var(--sage);
+      border-radius: 30px;
+      outline: none;
+      background: var(--cream);
+      color: var(--green);
+      font-family: var(--font-body);
+      font-size: 14px;
+    }
+
+    .search-form input:focus { border-color: var(--green); }
+
+    .search-form input[type="search"]::-webkit-search-cancel-button,
+    .search-form input[type="search"]::-webkit-search-decoration {
+      -webkit-appearance: none;
+      display: none;
+    }
+
+    .search-form button {
+      min-width: 100px;
+      padding: 0 20px;
+      border: none;
+      border-radius: 30px;
+      background: var(--green);
+      color: var(--cream);
+      font-weight: 600;
+    }
+
+    .search-form .search-close {
+      flex: 0 0 48px;
+      width: 48px;
+      min-width: 48px;
+      height: 48px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--sage);
+      border-radius: 50%;
+      background: transparent;
+      color: var(--green);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .search-form .search-close:hover { background: var(--sage); border-color: var(--green); }
+
+    .mobile-nav {
+      display: none;
+      padding: 12px 20px 22px;
+      background: var(--cream);
+      border-top: 1px solid var(--sage);
+    }
+
+    .mobile-nav a {
+      display: block;
+      padding: 13px 15px;
+      margin-bottom: 5px;
+      border-radius: 10px;
+      color: var(--green);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .mobile-nav a:hover { background: var(--sage-card); }
+
+    .mobile-auth {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+      padding-top: 16px;
+      border-top: 1px solid var(--sage);
+    }
+
+    .mobile-auth a { flex: 1; margin: 0; text-align: center; border: 1px solid var(--green); }
+    .mobile-auth a:last-child { background: var(--green); color: var(--cream); }
+
+
+    /* =====================================================================
+       4. BUTTONS (same as home.html, green variant)
+    ===================================================================== */
+
+    .main-button,
+    .secondary-button {
+      min-height: 55px;
+      padding: 0 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      transition: all 0.25s ease;
+    }
+
+    .main-button {
+      background: var(--green);
+      color: var(--cream);
+      border: 1px solid var(--green);
+    }
+
+    .main-button:hover {
+      background: var(--green-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+    }
+
+    .secondary-button {
+      background: transparent;
+      color: var(--green);
+      border: 1px solid var(--green);
+    }
+
+    .secondary-button:hover {
+      background: var(--sage);
+      transform: translateY(-2px);
+    }
+
+    /* =====================================================================
+       11. FOOTER (same as home.html)
+    ===================================================================== */
+
+    .wf-footer {
+      background: #213A27;
+      color: #ecebe4;
+      padding: 48px clamp(20px, 5vw, 64px) 22px;
+      font-size: 14px;
+    }
+
+    .wf-footer-inner {
+      width: min(1400px, 100%);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(220px, 1.6fr) repeat(4, minmax(0, 1fr));
+      gap: 40px;
+      align-items: start;
+    }
+
+    .wf-logo { display: block; width: 100%; max-width: 260px; height: auto; margin-top: 35px; }
+
+    .wf-col h5 { margin: 0 0 14px; font-size: 14px; font-weight: 600; color: #ecebe4; }
+
+    .wf-col a {
+      display: block;
+      margin-bottom: 10px;
+      color: #ecebe4;
+      opacity: .8;
+      line-height: 1.4;
+      transition: opacity .2s ease;
+    }
+
+    .wf-col a:hover { opacity: 1; }
+    .wf-col a.wf-social { display: inline-flex; opacity: 1; }
+    .wf-col a.wf-social svg { width: 22px; height: 22px; }
+
+    .wf-copyright {
+      max-width: 1400px;
+      margin: 38px auto 0;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, .2);
+      color: rgba(236, 235, 228, .65);
+      text-align: center;
+      font-size: 12px;
+    }
+
+    /* =====================================================================
+       FLOW: shared pieces for payment / card payment / tracking pages
+    ===================================================================== */
+
+    .flow-page { padding: clamp(32px, 4vw, 52px) 0 clamp(68px, 7vw, 105px); }
+
+    .flow-container {
+      width: min(1100px, calc(100% - 64px));
+      margin: 0 auto;
+    }
+
+    .flow-container.narrow { width: min(700px, calc(100% - 48px)); }
+
+    .back-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 44px;
+      padding: 0 18px;
+      border: 1px solid var(--green);
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.25s ease;
+    }
+
+    .back-button:hover { background: var(--sage); }
+
+    .page-head {
+      max-width: 640px;
+      margin: 30px auto clamp(40px, 5vw, 60px);
+      text-align: center;
+    }
+
+    .head-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 18px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--sage);
+    }
+
+    .page-head .eyebrow { margin-bottom: 12px; color: #526055; }
+
+    .lead {
+      max-width: 470px;
+      margin: 16px auto 0;
+      color: #526055;
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 20px;
+      padding: 7px 16px;
+      border-radius: 30px;
+      background: var(--sage);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .panel {
+      padding: clamp(22px, 3vw, 32px);
+      border: 1px solid var(--sage);
+      border-radius: 20px;
+      background: #FBFAF4;
+      box-shadow: 0 18px 45px rgba(33, 58, 39, .08);
+    }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 2.6vw, 30px);
+      font-weight: 400;
+      line-height: 1.2;
+    }
+
+    .panel-sub { margin-top: 6px; color: #526055; font-size: 13px; }
+
+    /* Summary rows (Payment Summary, Pay Together...) */
+    .sum-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 20px;
+      margin-bottom: 12px;
+      color: #435247;
+      font-size: 14px;
+    }
+
+    .sum-row span:last-child { text-align: right; font-weight: 600; color: var(--green); }
+    .sum-row .muted { color: #526055; font-size: 12.5px; font-weight: 400; }
+
+    .sum-row.total {
+      margin: 18px 0 0;
+      padding-top: 18px;
+      border-top: 1px solid var(--sage);
+      align-items: center;
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .sum-row.total span:first-child { white-space: nowrap; }
+    .sum-row.total span:last-child { font-size: 20px; font-weight: 700; }
+
+    /* One meal line (compact cart row) */
+    .order-line {
+      display: grid;
+      grid-template-columns: 56px 1fr auto auto;
+      align-items: center;
+      gap: 18px;
+      padding: 12px 22px 12px 12px;
+      margin-bottom: 12px;
+      border: 1px solid var(--sage);
+      border-radius: 14px;
+      background: #FBFAF4;
+    }
+
+    .order-line img {
+      width: 56px;
+      height: 56px;
+      border-radius: 9px;
+      object-fit: cover;
+      background: var(--sage);
+    }
+
+    .order-line .name { font-size: 15px; font-weight: 700; }
+    .order-line .biz { margin-top: 2px; color: #526055; font-size: 12px; }
+    .order-line .unit { color: #526055; font-size: 13px; white-space: nowrap; }
+    .order-line .line-total { color: #526055; font-size: 12px; white-space: nowrap; text-align: right; }
+    .order-line .line-total strong { margin-left: 6px; color: var(--green); font-size: 16px; }
+
+    .text-link {
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: underline;
+      white-space: nowrap;
+    }
+
+    .radio-dot {
+      width: 20px;
+      height: 20px;
+      flex: 0 0 20px;
+      border: 1.5px solid var(--green-light);
+      border-radius: 50%;
+    }
+
+    .selected > .radio-dot {
+      border-color: var(--green);
+      background: var(--green);
+      box-shadow: inset 0 0 0 4px #fff;
+    }
+
+    /* Little toast for sample actions */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      z-index: 2000;
+      padding: 13px 22px;
+      border-radius: 12px;
+      background: var(--green);
+      color: var(--cream);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, .2);
+      opacity: 0;
+      transform: translate(-50%, 16px);
+      pointer-events: none;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 600px) {
+      .flow-container { width: calc(100% - 32px); }
+      .flow-container.narrow { width: calc(100% - 32px); }
+      .order-line { grid-template-columns: 48px 1fr; gap: 6px 14px; padding: 12px; }
+      .order-line img { width: 48px; height: 48px; grid-row: span 3; }
+      .order-line .unit, .order-line .line-total { grid-column: 2; text-align: left; }
+    }
+
+    /* =====================================================================
+       ACCOUNT PAGE (profile, orders, donations, addresses, notifications, settings)
+    ===================================================================== */
+
+    .account-layout {
+      width: min(1200px, calc(100% - 64px));
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: clamp(24px, 3vw, 40px);
+      align-items: start;
+    }
+
+    /* --- Sidebar --- */
+
+    .account-side {
+      position: sticky;
+      top: 118px;
+      padding: 20px 14px;
+      border: 1px solid var(--sage);
+      border-radius: 20px;
+      background: #FBFAF4;
+      box-shadow: 0 14px 34px rgba(33, 58, 39, .06);
+    }
+
+    .side-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 6px 18px;
+      border-bottom: 1px solid var(--sage);
+    }
+
+    .side-user b { display: block; font-size: 14px; }
+    .side-user small { display: block; max-width: 150px; overflow: hidden; color: #526055; font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; }
+
+    .acc-pill {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 2px 9px;
+      border-radius: 20px;
+      background: var(--sage);
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    .avatar {
+      position: relative;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 50%;
+      background: var(--green-light);
+      color: var(--cream);
+      font-family: var(--font-display);
+    }
+
+    .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .avatar.sm { width: 44px; height: 44px; font-size: 17px; }
+    .avatar.lg { width: 86px; height: 86px; font-size: 30px; }
+
+    .side-nav { display: grid; gap: 4px; padding: 14px 0; border-bottom: 1px solid var(--sage); }
+
+    .side-nav a,
+    .side-logout {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--green);
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: left;
+      transition: background .2s ease;
+    }
+
+    .side-nav a:hover, .side-logout:hover { background: var(--sage-card); }
+
+    .side-nav a.active { background: var(--sage); font-weight: 700; }
+    .side-nav a.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      bottom: 8px;
+      width: 3px;
+      border-radius: 3px;
+      background: var(--green);
+    }
+
+    .side-nav svg, .side-logout svg { flex: 0 0 auto; }
+
+    .nav-count {
+      min-width: 20px;
+      height: 20px;
+      margin-left: auto;
+      padding: 0 6px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--green);
+      color: var(--cream);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .nav-count.soft { background: transparent; color: #7a8579; }
+    .nav-count[hidden] { display: none; }
+
+    .side-logout { margin-top: 12px; color: #526055; }
+
+    /* --- Main column --- */
+
+    .tab[hidden] { display: none; }
+
+    .tab-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .tab-head .eyebrow { margin-bottom: 10px; color: #526055; }
+    .tab-head h1 { font-family: var(--font-display); font-size: clamp(34px, 3.6vw, 46px); font-weight: 400; line-height: 1.15; }
+    .tab-head p { max-width: 480px; margin-top: 12px; color: #526055; font-size: 14px; line-height: 1.7; }
+
+    .head-badge {
+      width: 58px;
+      height: 58px;
+      flex: 0 0 58px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--sage);
+    }
+
+    .crumbs { margin-bottom: 14px; color: #7a8579; font-size: 12px; }
+    .crumbs a { text-decoration: underline; }
+    .crumbs b { color: var(--green); font-weight: 600; }
+
+    .acc-card { margin-bottom: 20px; padding: clamp(20px, 2.6vw, 28px); border: 1px solid var(--sage); border-radius: 20px; background: #FBFAF4; }
+
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 22px; }
+    .card-top h2 { font-family: var(--font-display); font-size: clamp(22px, 2.3vw, 27px); font-weight: 400; line-height: 1.2; }
+    .card-top p { margin-top: 4px; color: #526055; font-size: 13px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 0 16px;
+      border: 1px solid var(--green);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--green);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background .2s ease, opacity .2s ease;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--sage); }
+    .btn.solid { background: var(--green); color: var(--cream); }
+    .btn.solid:hover:not(:disabled) { background: var(--green-dark); }
+    .btn.big { min-height: 46px; padding: 0 22px; font-size: 13.5px; }
+    .btn.danger { border-color: #C9414F; color: #A11A2B; }
+    .btn.danger:hover { background: #FDECEE; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn.link { min-height: 0; padding: 0; border: none; text-decoration: underline; }
+    .btn.link:hover { background: none; }
+
+    /* --- Profile view --- */
+
+    .profile-hero {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      margin-bottom: 20px;
+      padding: clamp(20px, 3vw, 30px);
+      border-radius: 20px;
+      background: var(--sage-card);
+    }
+
+    .profile-hero .info { flex: 1; min-width: 0; }
+    .profile-hero h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-family: var(--font-display); font-size: clamp(26px, 2.6vw, 32px); font-weight: 400; }
+    .profile-hero h2 .acc-pill { margin: 0; background: #FBFAF4; font-family: var(--font-body); }
+    .profile-hero ul { margin-top: 10px; list-style: none; display: grid; gap: 5px; color: #435247; font-size: 13px; }
+    .profile-hero li { display: flex; align-items: center; gap: 8px; }
+
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 28px; }
+    .info-grid dt { color: #526055; font-size: 12px; }
+    .info-grid dd { margin-top: 4px; font-size: 14px; font-weight: 600; word-break: break-word; }
+    .info-grid dd.empty { color: #8C968A; font-weight: 500; }
+
+    .inset {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 20px;
+      border: 1px solid var(--sage);
+      border-radius: 16px;
+      background: #F1F2E6;
+    }
+
+    .inset .grow { flex: 1; min-width: 0; }
+    .inset b { font-size: 15px; }
+    .inset p { margin-top: 4px; color: #435247; font-size: 13px; line-height: 1.6; }
+    .inset .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .circle-icon {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--sage);
+    }
+
+    .tag-dark { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 20px; background: var(--green); color: var(--cream); font-size: 10.5px; font-weight: 600; vertical-align: middle; }
+
+    /* --- Forms --- */
+
+    .form-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; }
+    .form-grid2 .full { grid-column: 1 / -1; }
+
+    .fld label { display: block; margin-bottom: 7px; font-size: 12.5px; font-weight: 600; }
+    .fld label em { color: #7a8579; font-style: normal; font-weight: 400; }
+    .fld .req { color: var(--red); }
+
+    .input {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 46px;
+      padding: 0 14px;
+      border: 1px solid #C9D0BE;
+      border-radius: 11px;
+      background: #fff;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .input:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px rgba(33, 58, 39, .08); }
+    .fld.invalid .input { border-color: var(--red); background: #FFF8F8; }
+
+    .input input, .input select {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--green);
+      font-family: var(--font-body);
+      font-size: 14px;
+    }
+
+    .input .prefix { padding-right: 10px; border-right: 1px solid var(--sage); color: #526055; font-size: 13px; }
+
+    .input .chip-tag { padding: 3px 9px; border-radius: 20px; background: #FCEFD9; color: #8A5A12; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+    .input .chip-tag.ok { background: var(--sage); color: var(--green); }
+
+    .input .eye { border: none; background: none; color: #526055; font-size: 12px; font-weight: 600; }
+
+    .err { display: flex; gap: 6px; margin-top: 6px; color: #B3202F; font-size: 12px; }
+    .err:empty { display: none; }
+
+    .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 4px; }
+    .form-alert { display: flex; gap: 10px; margin-bottom: 18px; padding: 12px 16px; border-radius: 10px; background: #FDECEE; color: #A11A2B; font-size: 13px; font-weight: 600; }
+    .form-alert[hidden] { display: none; }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(246, 245, 235, .35);
+      border-top-color: var(--cream);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Photo */
+    .photo-row { display: flex; align-items: center; gap: 22px; }
+    .photo-row .avatar.lg { background: var(--sage); color: var(--green); }
+    .photo-row h2 { font-family: var(--font-display); font-size: 24px; font-weight: 400; }
+    .photo-row p { margin: 4px 0 12px; color: #526055; font-size: 12.5px; }
+    .photo-row .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+
+    .ring { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(251, 250, 244, .9); color: var(--green); font-family: var(--font-body); font-size: 14px; font-weight: 700; }
+    .ring svg { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); transform: rotate(-90deg); }
+    .ring[hidden] { display: none; }
+
+    /* Email verification */
+    .verify {
+      margin-top: 4px;
+      padding: 18px 20px;
+      border: 1px solid #CFD8C1;
+      border-radius: 14px;
+      background: #EEF2E4;
+    }
+
+    .verify[hidden] { display: none; }
+    .verify h3 { display: flex; align-items: center; gap: 10px; font-size: 14.5px; }
+    .verify p { margin: 6px 0 14px; color: #435247; font-size: 12.5px; line-height: 1.6; }
+
+    .code-boxes { display: flex; gap: 8px; margin-bottom: 14px; }
+    .code-boxes input {
+      width: 42px;
+      height: 48px;
+      border: 1px solid #C9D0BE;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--green);
+      font-family: var(--font-body);
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+
+    .code-boxes input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(33, 58, 39, .1); }
+    .code-boxes.bad input { border-color: var(--red); }
+    .verify .row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; color: #526055; font-size: 12.5px; }
+
+    /* --- Orders + donations --- */
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+    .stat { display: block; padding: 18px 20px; border-radius: 16px; background: var(--sage-card); }
+    .stat small { display: block; color: #526055; font-size: 12px; }
+    .stat strong { display: block; margin-top: 4px; font-family: var(--font-display); font-size: 28px; font-weight: 400; }
+
+    .order-card { margin-bottom: 16px; padding: 20px 22px; border: 1px solid var(--sage); border-radius: 18px; background: #FBFAF4; }
+    .order-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+    .order-top b { font-size: 15px; }
+    .order-top small { display: block; margin-top: 3px; color: #526055; font-size: 12px; }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 20px;
+      background: var(--sage);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .status.live { background: #E6F8C1; }
+    .status.done { background: var(--green); color: var(--cream); }
+
+    .thumbs { display: flex; gap: 8px; margin: 16px 0; }
+    .thumbs img, .thumbs span { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; background: var(--sage); }
+    .thumbs span { display: grid; place-items: center; color: #526055; font-size: 12px; font-weight: 700; }
+
+    .order-meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; padding-top: 14px; border-top: 1px solid var(--sage); }
+    .order-meta p { color: #435247; font-size: 13px; }
+    .order-meta strong { color: var(--green); font-size: 16px; }
+    .order-meta .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .order-lines { margin-top: 14px; }
+    .order-lines[hidden] { display: none; }
+
+    .donation-row { display: flex; align-items: center; gap: 16px; }
+    .donation-row .grow { flex: 1; min-width: 0; }
+    .donation-row b { font-size: 15px; }
+    .donation-row p { margin-top: 3px; color: #526055; font-size: 12.5px; }
+
+    .logo-box { position: relative; width: 52px; height: 52px; flex: 0 0 52px; display: grid; place-items: center; overflow: hidden; border-radius: 12px; background: var(--sage); color: var(--green-light); }
+    .logo-box img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 4px; object-fit: contain; background: #fff; }
+
+    .empty-state { padding: 48px 24px; text-align: center; border: 1px dashed var(--green-light); border-radius: 18px; }
+    .empty-state h3 { font-family: var(--font-display); font-size: 26px; font-weight: 400; }
+    .empty-state p { max-width: 380px; margin: 8px auto 20px; color: #526055; font-size: 14px; line-height: 1.7; }
+
+    /* --- Addresses --- */
+
+    .address-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .addr-card { display: flex; flex-direction: column; gap: 10px; padding: 20px; border: 1px solid var(--sage); border-radius: 18px; background: #FBFAF4; }
+    .addr-card.is-default { border: 2px solid var(--green); }
+    .addr-card h3 { display: flex; align-items: center; font-size: 16px; }
+    .addr-card p { color: #435247; font-size: 13px; line-height: 1.6; }
+    .addr-card .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
+
+    .addr-add {
+      min-height: 170px;
+      display: grid;
+      place-items: center;
+      gap: 8px;
+      border: 1.5px dashed var(--green-light);
+      border-radius: 18px;
+      background: transparent;
+      color: var(--green);
+      font-size: 14px;
+      font-weight: 600;
+      transition: background .2s ease;
+    }
+
+    .addr-add:hover { background: var(--sage-card); }
+
+    .label-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .label-chips button { height: 36px; padding: 0 16px; border: 1px solid var(--sage); border-radius: 20px; background: #fff; color: var(--green); font-size: 13px; font-weight: 600; }
+    .label-chips button.on { border-color: var(--green); background: var(--green); color: var(--cream); }
+
+    .check { display: flex; align-items: center; gap: 10px; font-size: 13.5px; cursor: pointer; }
+    .check input { width: 18px; height: 18px; accent-color: var(--green); }
+
+    /* --- Notifications --- */
+
+    .notif {
+      display: flex;
+      gap: 14px;
+      width: 100%;
+      padding: 16px 18px;
+      border: none;
+      border-bottom: 1px solid var(--sage);
+      background: transparent;
+      color: var(--green);
+      text-align: left;
+      transition: background .2s ease;
+    }
+
+    .notif:hover { background: var(--sage-card); }
+    .notif.unread { background: #F1F4E8; }
+    .notif .grow { flex: 1; min-width: 0; }
+    .notif b { display: block; font-size: 14px; }
+    .notif p { margin-top: 3px; color: #526055; font-size: 13px; line-height: 1.5; }
+    .notif time { flex: 0 0 auto; color: #7a8579; font-size: 11.5px; white-space: nowrap; }
+    .notif .dot { width: 8px; height: 8px; margin-top: 6px; flex: 0 0 8px; border-radius: 50%; background: var(--green); }
+    .notif-list { overflow: hidden; border: 1px solid var(--sage); border-radius: 18px; background: #FBFAF4; }
+    .notif-list .notif:last-child { border-bottom: none; }
+
+    /* --- Settings --- */
+
+    .switch-row { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--sage); }
+    .switch-row:last-child { border-bottom: none; }
+    .switch-row b { display: block; font-size: 14px; }
+    .switch-row small { display: block; margin-top: 2px; color: #526055; font-size: 12.5px; }
+
+    .switch { position: relative; width: 44px; height: 26px; flex: 0 0 44px; }
+    .switch input { position: absolute; inset: 0; opacity: 0; cursor: pointer; z-index: 1; }
+    .switch span { position: absolute; inset: 0; border-radius: 20px; background: #C9D0BE; transition: background .2s ease; }
+    .switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .2); transition: transform .2s ease; }
+    .switch input:checked + span { background: var(--green); }
+    .switch input:checked + span::after { transform: translateX(18px); }
+    .switch input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
+
+    .strength { display: flex; gap: 6px; margin-top: 8px; }
+    .strength i { flex: 1; height: 4px; border-radius: 4px; background: var(--sage); }
+    .strength.s1 i:nth-child(-n+1) { background: #D9534F; }
+    .strength.s2 i:nth-child(-n+2) { background: #E0A030; }
+    .strength.s3 i:nth-child(-n+3) { background: var(--green-light); }
+    .strength.s4 i { background: var(--green); }
+    .hint { margin-top: 6px; color: #7a8579; font-size: 12px; }
+
+    /* --- Confirm dialog --- */
+
+    .dialog-overlay { position: fixed; inset: 0; z-index: 2500; display: grid; place-items: center; padding: 20px; background: rgba(20, 35, 24, .55); backdrop-filter: blur(4px); }
+    .dialog-overlay[hidden] { display: none; }
+    .dialog { width: min(420px, 100%); padding: 30px 28px 26px; border-radius: 20px; background: var(--cream); text-align: center; box-shadow: 0 24px 60px rgba(0, 0, 0, .25); }
+    .dialog h2 { font-family: var(--font-display); font-size: 26px; font-weight: 400; }
+    .dialog p { margin: 10px 0 22px; color: #526055; font-size: 14px; line-height: 1.7; }
+    .dialog .row { display: flex; justify-content: center; gap: 10px; }
+
+    /* --- Responsive --- */
+
+    @media (max-width: 980px) {
+      .account-layout { grid-template-columns: minmax(0, 1fr); }
+      .account-side, .account-main { min-width: 0; }
+      .account-side { position: static; padding: 14px; }
+      .side-user { padding-bottom: 14px; }
+      .side-nav { display: flex; gap: 6px; overflow-x: auto; padding: 12px 0 2px; border-bottom: none; scrollbar-width: none; }
+      .side-nav a { flex: 0 0 auto; width: auto; padding: 9px 14px; border: 1px solid var(--sage); white-space: nowrap; }
+      .side-nav a.active::before { display: none; }
+      .side-nav a.active { border-color: var(--green); }
+      .side-logout { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      .account-layout { width: calc(100% - 32px); }
+      .tab-head .head-badge { display: none; }
+      .profile-hero { flex-direction: column; align-items: flex-start; }
+      .info-grid, .form-grid2, .address-grid2 { grid-template-columns: 1fr; }
+      .stats { gap: 8px; }
+      .stat { padding: 12px; }
+      .stat strong { font-size: 22px; }
+      .inset .actions { width: 100%; }
+      .order-top { flex-wrap: wrap; }
+      .card-top { flex-direction: column; }
+      .inset { flex-wrap: wrap; }
+      .photo-row { flex-direction: column; align-items: flex-start; }
+      .code-boxes input { width: 38px; }
+    }
+
+    /* =====================================================================
+       ACCOUNT: lists, filters, details, states
+    ===================================================================== */
+
+    .stat.icon { display: flex; align-items: center; gap: 14px; }
+    .stat.icon .circle-icon { background: #FBFAF4; }
+    .stat.icon strong { margin-top: 0; line-height: 1.1; }
+
+    .toolbar { display: grid; grid-template-columns: minmax(0, 1fr) 170px 150px; gap: 12px; margin-bottom: 18px; }
+    #tab-donations .toolbar { grid-template-columns: minmax(0, 1fr) 160px; }
+
+    .search-box, .select-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 14px;
+      border: 1px solid #C9D0BE;
+      border-radius: 12px;
+      background: #fff;
+      color: #7a8579;
+    }
+
+    .search-box:focus-within, .select-box:focus-within { border-color: var(--green); }
+    .search-box input { flex: 1; min-width: 0; height: 46px; border: none; outline: none; background: transparent; color: var(--green); font-family: var(--font-body); font-size: 13.5px; }
+    .select-box { flex-direction: column; align-items: stretch; justify-content: center; gap: 0; padding: 4px 12px; }
+    .select-box small { font-size: 9.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    .select-box select { border: none; outline: none; background: transparent; color: var(--green); font-family: var(--font-body); font-size: 13.5px; font-weight: 600; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .chips button { height: 34px; padding: 0 16px; border: 1px solid #C9D0BE; border-radius: 20px; background: #fff; color: var(--green); font-size: 12.5px; font-weight: 600; }
+    .chips button.on { border-color: var(--green); background: var(--green); color: var(--cream); }
+
+    /* Order / donation card */
+    .ocard {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr) auto;
+      gap: 18px;
+      margin-bottom: 14px;
+      padding: 16px 18px;
+      border: 1px solid var(--sage);
+      border-radius: 18px;
+      background: #FBFAF4;
+      transition: box-shadow .2s ease;
+    }
+
+    .ocard:hover { box-shadow: 0 12px 28px rgba(33, 58, 39, .08); }
+    .ocard.muted { opacity: .75; }
+    .ocard .pic { position: relative; width: 96px; height: 80px; }
+    .ocard .pic img { width: 96px; height: 80px; border-radius: 12px; object-fit: cover; background: var(--sage); }
+    .ocard .pic img + img { position: absolute; left: 0; top: 44px; width: 96px; height: 60px; border: 3px solid #FBFAF4; }
+    .ocard .pic.two { height: 104px; }
+    .ocard .pic.two img:first-child { height: 52px; }
+    .ocard .head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .ocard .head b { font-size: 14.5px; }
+    .ocard .when { margin-top: 2px; color: #7a8579; font-size: 11.5px; }
+    .ocard .names { margin-top: 8px; font-size: 15px; font-weight: 700; line-height: 1.35; }
+    .ocard .from { color: #526055; font-size: 12px; }
+    .ocard .dline { margin-top: 6px; font-size: 13.5px; font-weight: 700; }
+    .ocard .dline small { display: block; color: #526055; font-size: 11.5px; font-weight: 400; }
+    .mini-pill { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 20px; background: var(--sage); font-size: 11px; font-weight: 600; }
+    .mini-pill.wait { background: #FBF3E2; color: #8A5A12; }
+    .ocard .side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; text-align: right; }
+    .ocard .side small { color: #7a8579; font-size: 11px; }
+    .ocard .side .total { font-size: 17px; font-weight: 700; white-space: nowrap; }
+    .ocard .side .pay { color: #526055; font-size: 11.5px; }
+    .ocard .side .btn { min-width: 140px; }
+    .ocard .charity { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--sage); font-size: 12.5px; }
+    .ocard .charity .logo-box { width: 38px; height: 30px; flex-basis: 38px; border-radius: 8px; }
+
+    .status { gap: 5px; }
+    .status::before { display: none; }
+    .status.live { background: #E6F8C1; color: var(--green); }
+    .status.dark { background: var(--green); color: var(--cream); }
+    .status.wait { background: #FBF3E2; color: #8A5A12; }
+    .status.off { background: #EDEDE7; color: #7a8579; }
+    .status svg { flex: 0 0 auto; }
+
+    /* Details */
+    .detail-head { align-items: center; margin-top: 18px; }
+    .kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 24px; }
+    .kv.two { grid-template-columns: 1fr 1fr; }
+    .kv dt { color: #526055; font-size: 11.5px; }
+    .kv dd { margin-top: 4px; font-size: 14px; font-weight: 600; }
+    .kv dd small { color: #526055; font-size: 12px; font-weight: 400; }
+    .kv dd p { margin-top: 2px; color: #526055; font-size: 12.5px; font-weight: 400; line-height: 1.6; }
+    .acc-card .order-line { background: #fff; }
+    .detail-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .linked { margin-top: 14px; padding: 12px 16px; border-radius: 12px; background: #F1F2E6; color: #435247; font-size: 13px; }
+    .linked a { font-weight: 700; text-decoration: underline; }
+
+    /* States: empty / no results / error / loading */
+    .state { padding: 44px 20px; text-align: center; border: 1px solid var(--sage); border-radius: 18px; background: #FBFAF4; }
+    .acc-card .state { border: none; padding: 30px 10px; }
+    .state .state-icon { width: 56px; height: 56px; margin: 0 auto 16px; display: grid; place-items: center; border-radius: 50%; background: var(--sage); }
+    .state h3 { font-family: var(--font-display); font-size: 25px; font-weight: 400; }
+    .state p { max-width: 380px; margin: 8px auto 20px; color: #526055; font-size: 13.5px; line-height: 1.7; }
+
+    .skeleton { display: grid; grid-template-columns: 96px 1fr 120px; gap: 18px; margin-bottom: 14px; padding: 16px 18px; border-radius: 18px; background: #F1F2E6; }
+    .skeleton i { display: block; height: 12px; margin-bottom: 10px; border-radius: 6px; background: linear-gradient(90deg, #E2E6D8, #EEF1E6, #E2E6D8); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+    .skeleton .box { height: 80px; border-radius: 12px; }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    /* Addresses */
+    .soft-note { margin-bottom: 18px; padding: 12px 16px; border-radius: 12px; background: var(--sage-card); color: #435247; font-size: 12.5px; line-height: 1.6; }
+    .addr-card h3 { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 22px; font-weight: 400; }
+    .addr-card h3 .tag-dark, .addr-card h3 .tag-soft { margin-left: auto; font-family: var(--font-body); }
+    .tag-soft { display: inline-block; padding: 2px 10px; border: 1px solid #C9D0BE; border-radius: 20px; color: #526055; font-size: 10.5px; font-weight: 600; }
+    .addr-card .who b { display: block; font-size: 14px; }
+    .addr-card .who span { color: #526055; font-size: 12.5px; }
+    .addr-card .instr { padding: 10px 12px; border-radius: 10px; background: #EEF1E4; font-size: 12.5px; }
+    .addr-card .instr small { display: block; color: #7a8579; font-size: 9.5px; font-weight: 700; letter-spacing: 1px; }
+    .addr-card .actions { border-top: 1px solid var(--sage); }
+    .addr-card .actions .btn { min-height: 34px; }
+    .addr-add small { display: block; color: #526055; font-size: 12px; font-weight: 400; }
+    .addr-add .plus { width: 44px; height: 44px; margin: 0 auto 6px; display: grid; place-items: center; border-radius: 50%; background: var(--sage); }
+
+    .textarea { width: 100%; min-height: 96px; padding: 12px 14px; border: 1px solid #C9D0BE; border-radius: 11px; background: #fff; color: var(--green); font-family: var(--font-body); font-size: 14px; resize: vertical; outline: none; }
+    .textarea:focus { border-color: var(--green); }
+
+    /* Notifications */
+    .unread-pill { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 5px 12px; border-radius: 20px; background: var(--sage-card); font-size: 12px; font-weight: 600; }
+    .unread-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .unread-pill:empty { display: none; }
+
+    .tabs { display: flex; gap: 24px; margin-bottom: 18px; border-bottom: 1px solid var(--sage); }
+    .tabs button { position: relative; padding: 10px 2px; border: none; background: none; color: #526055; font-size: 14px; font-weight: 600; }
+    .tabs button span { margin-left: 4px; padding: 1px 7px; border-radius: 10px; background: var(--sage); font-size: 11px; }
+    .tabs button.on { color: var(--green); }
+    .tabs button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--green); }
+
+    .nrow { position: relative; display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; padding: 14px 16px; border: 1px solid var(--sage); border-radius: 14px; background: #fff; }
+    .nrow.unread { border-color: #C9D4B4; background: #EEF2E4; }
+    .nrow .nbody { flex: 1; min-width: 0; padding: 0; border: none; background: none; color: var(--green); text-align: left; }
+    .nrow .nbody b { display: block; font-size: 14px; }
+    .nrow:not(.unread) .nbody b { font-weight: 600; }
+    .nrow .nbody p { margin-top: 3px; color: #526055; font-size: 12.5px; line-height: 1.5; }
+    .nrow time { flex: 0 0 auto; padding-top: 2px; color: #7a8579; font-size: 11.5px; white-space: nowrap; }
+    .nrow .dot { width: 8px; height: 8px; margin-top: 6px; flex: 0 0 8px; border-radius: 50%; background: var(--green); }
+    .nrow .more { width: 30px; height: 26px; flex: 0 0 30px; border: none; border-radius: 8px; background: transparent; color: #7a8579; font-size: 18px; line-height: 1; }
+    .nrow .more:hover, .nrow .more[aria-expanded="true"] { background: var(--sage); color: var(--green); }
+    .nmenu { position: absolute; right: 12px; top: 44px; z-index: 5; min-width: 190px; padding: 6px; border: 1px solid var(--sage); border-radius: 12px; background: #fff; box-shadow: 0 14px 30px rgba(33, 58, 39, .15); }
+    .nmenu[hidden] { display: none; }
+    .nmenu button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px; border: none; border-radius: 8px; background: none; color: var(--green); font-size: 13px; text-align: left; }
+    .nmenu button:hover { background: var(--sage-card); }
+    .nmenu button.danger { color: #B3202F; }
+    .center { text-align: center; margin-top: 8px; }
+
+    /* Settings */
+    .icon-top { align-items: center; justify-content: flex-start; }
+    .icon-top .grow { flex: 1; }
+    .muted-label { display: block; color: #526055; font-size: 11.5px; }
+    .saved-pill { padding: 4px 11px; border-radius: 20px; background: var(--sage-card); color: #435247; font-size: 11.5px; font-weight: 600; white-space: nowrap; transition: opacity .3s ease; }
+    .saved-pill.saving { background: #FBF3E2; color: #8A5A12; }
+    .sub-h { margin: 20px 0 4px; font-family: var(--font-display); font-size: 20px; font-weight: 400; }
+    .link-row { display: flex; align-items: center; gap: 14px; padding: 14px 4px; border-top: 1px solid var(--sage); font-size: 20px; color: #7a8579; }
+    .link-row b { display: block; color: var(--green); font-size: 14px; }
+    .link-row small { display: block; color: #526055; font-size: 12.5px; }
+    .link-row:hover b { text-decoration: underline; }
+    .circle-icon.sm { width: 34px; height: 34px; flex-basis: 34px; font-size: 14px; }
+    .circle-icon.danger { background: #FBE3E5; color: #B3202F; }
+    .danger-card { border-color: #F1C9CE; background: #FFF9F9; }
+    .danger-card h2 { color: #A11A2B; }
+    .danger-inset { border-color: #F1C9CE; background: #FDEFF0; }
+    .danger-inset p { margin: 0; color: #7a4048; font-size: 12.5px; }
+    .btn.danger-solid { border-color: #C0283A; background: #C0283A; color: #fff; }
+    .btn.danger-solid:hover:not(:disabled) { background: #A11A2B; }
+
+    .pw-stack { display: grid; gap: 18px; max-width: 520px; }
+    .rules { margin-top: 10px; list-style: none; display: grid; gap: 5px; }
+    .rules li { display: flex; align-items: center; gap: 8px; color: #7a8579; font-size: 12.5px; }
+    .rules li::before { content: ""; width: 14px; height: 14px; flex: 0 0 14px; border: 1.5px solid #C9D0BE; border-radius: 50%; }
+    .rules li.ok { color: var(--green); }
+    .rules li.ok::before { content: "✓"; display: grid; place-items: center; border-color: var(--green); background: var(--green); color: var(--cream); font-size: 9px; font-weight: 700; }
+
+    .consequences { margin-bottom: 20px; list-style: none; display: grid; gap: 10px; }
+    .consequences li { padding: 12px 14px; border-radius: 12px; background: #F4F5EC; color: #435247; font-size: 13px; line-height: 1.6; }
+    .consequences b { color: var(--green); }
+
+    .done-card { padding: 40px 24px; text-align: center; }
+    .done-card[hidden] { display: none; }
+    .done-icon { width: 56px; height: 56px; margin: 0 auto 16px; display: grid; place-items: center; border-radius: 50%; background: var(--sage); font-size: 22px; font-weight: 700; }
+    .done-card h2 { font-family: var(--font-display); font-size: 28px; font-weight: 400; }
+    .done-card p { margin: 8px 0 22px; color: #526055; font-size: 14px; }
+
+    .dialog-icon { width: 52px; height: 52px; margin: 0 auto 14px; display: grid; place-items: center; border-radius: 50%; background: var(--sage); font-size: 20px; }
+    .dialog-icon:empty { display: none; }
+    .dialog-icon.danger { background: #FBE3E5; color: #B3202F; }
+
+    @media (max-width: 760px) {
+      .toolbar, #tab-donations .toolbar { grid-template-columns: 1fr 1fr; }
+      .toolbar .search-box { grid-column: 1 / -1; }
+      .ocard { grid-template-columns: 72px minmax(0, 1fr); }
+      .ocard .pic, .ocard .pic img { width: 72px; height: 64px; }
+      .ocard .pic img + img { display: none; }
+      .ocard .side { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; text-align: left; }
+      .ocard .side .btn { min-width: 0; }
+      .kv { grid-template-columns: 1fr 1fr; }
+      .skeleton { grid-template-columns: 72px 1fr; }
+      .skeleton > :last-child { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      .kv, .kv.two { grid-template-columns: 1fr; }
+      .stat.icon .circle-icon { display: none; }
+      .tab-head { flex-wrap: wrap; }
+      .icon-top { flex-wrap: wrap; }
+    }
+
+    /* "hidden" always wins over button / layout display rules */
+    .account-main [hidden], .dialog [hidden] { display: none !important; }
+
+    /* =====================================================================
+       RESPONSIVE: navbar + footer (same as checkout.html)
+    ===================================================================== */
+
+    @media (max-width: 1100px) {
+      .navbar-inner { width: calc(100% - 40px); min-height: 84px; gap: 16px; }
+      .brand-logo img { height: 45px; max-width: 150px; }
+      .desktop-nav { gap: 13px; }
+      .nav-link { font-size: 12px; }
+      .wf-footer-inner { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .wf-brand { grid-column: 1 / -1; }
+      .wf-logo { margin-top: 0; max-width: 240px; }
+    }
+
+    @media (max-width: 900px) {
+      .desktop-nav { display: none; }
+      .mobile-menu-button { display: grid; place-items: center; }
+      .mobile-nav.open { display: block; }
+    }
+
+    @media (max-width: 768px) {
+      .navbar-inner { min-height: 76px; }
+      .wf-footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .navbar-inner { width: calc(100% - 32px); min-height: 70px; }
+      .brand-logo img { height: 39px; max-width: 138px; }
+      .nav-actions { gap: 6px; }
+      .search-button, .mobile-menu-button { width: 40px; height: 40px; }
+      .search-drawer { padding: 14px 16px; }
+      .search-form { gap: 7px; }
+      .search-form input { height: 45px; font-size: 13px; }
+      .search-form button { min-width: 76px; padding: 0 14px; }
+
+      .wf-footer { padding: 36px 20px 20px; }
+      .wf-footer-inner { gap: 28px 16px; }
+      .wf-brand { text-align: center; }
+      .wf-logo { margin: 0 auto; max-width: 240px; }
+      .wf-col { text-align: center; }
+      .wf-col a.wf-social { justify-content: center; }
+      .wf-copyright { margin-top: 30px; }
+    }
+
+    @media (max-width: 380px) {
+      .navbar-inner { width: calc(100% - 24px); }
+      .brand-logo img { max-width: 120px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ===================================================================
+       1. NAVBAR (same as home.html)
+  =================================================================== -->
+  <header class="navbar">
+
+    <div class="navbar-inner">
+
+      <a href="home.html" class="brand-logo" aria-label="Wafra Home">
+        <img src="images/Header-Logo.png" alt="Wafra Logo">
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a href="home.html" class="nav-link">Home</a>
+        <a href="about.html" class="nav-link">About</a>
+        <a href="find-food.html" class="nav-link">Explore Meals</a>
+        <a href="donation.html" class="nav-link">Donate</a>
+        <a href="business.html" class="nav-link">For Businesses</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+
+        <button class="search-button" id="search-toggle" type="button" aria-label="Open search" aria-expanded="false">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+        </button>
+
+        <!-- Notifications (the dot = unread; delete the <span> if none) -->
+        <a href="account.html#notifications" class="icon-button" aria-label="Notifications">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+          </svg>
+          <span class="notif-dot"></span>
+        </a>
+
+        <!-- My account -->
+        <a href="account.html" class="profile-button" aria-label="My account">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"></path>
+          </svg>
+        </a>
+
+        <button class="mobile-menu-button" id="mobile-menu-button" type="button" aria-label="Open menu" aria-expanded="false">
+          <span id="menu-symbol">☰</span>
+        </button>
+
+      </div>
+    </div>
+
+    <div class="search-drawer" id="search-drawer">
+      <form class="search-form" id="search-form">
+        <input type="search" id="search-input" placeholder="Search for meals, bakeries and food..." aria-label="Search meals and food">
+        <button type="submit">Find</button>
+      </form>
+    </div>
+
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
+      <a href="home.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="find-food.html">Explore Meals</a>
+      <a href="donation.html">Donate</a>
+      <a href="business.html">For Businesses</a>
+      <a href="contact.html">Contact</a>
+
+      <div class="mobile-auth">
+        <a href="account.html#notifications">Notifications</a>
+        <a href="account.html">My Account</a>
+      </div>
+    </nav>
+
+  </header>
+
+
+  <main>
+
+    <section class="flow-page">
+      <div class="flow-container account-layout">
+
+        <!-- ===========================================================
+             SIDEBAR
+        =========================================================== -->
+        <aside class="account-side" aria-label="My account">
+          <div class="side-user">
+            <span class="avatar sm" id="side-avatar"></span>
+            <div>
+              <b id="side-name">Sarah Ahmed</b>
+              <small id="side-email"></small>
+              <span class="acc-pill">Personal Account</span>
+            </div>
+          </div>
+
+          <nav class="side-nav">
+            <a href="#profile" data-tab="profile">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"></path></svg>
+              My Profile
+            </a>
+            <a href="#orders" data-tab="orders">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+              My Orders <span class="nav-count soft" id="orders-count" hidden></span>
+            </a>
+            <a href="#donations" data-tab="donations">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              My Donations
+            </a>
+            <a href="#addresses" data-tab="addresses">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+              Saved Addresses
+            </a>
+            <a href="#notifications" data-tab="notifications">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+              Notifications <span class="nav-count" id="notif-count" hidden></span>
+            </a>
+            <a href="#settings" data-tab="settings">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path></svg>
+              Settings
+            </a>
+          </nav>
+
+          <button type="button" class="side-logout" id="logout">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path></svg>
+            Log Out
+          </button>
+        </aside>
+
+
+        <div class="account-main">
+
+          <!-- =========================================================
+               1. MY PROFILE (view)
+          ========================================================= -->
+          <section class="tab" id="tab-profile" aria-labelledby="profile-title">
+
+            <div class="tab-head">
+              <div>
+                <p class="eyebrow">My Account</p>
+                <h1 id="profile-title">Welcome Back, Sarah!</h1>
+                <p>Manage your personal information, keep your details up to date, and access your Wafra activity.</p>
+              </div>
+              <span class="head-badge" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              </span>
+            </div>
+
+            <div class="profile-hero">
+              <span class="avatar lg" id="hero-avatar"></span>
+              <div class="info">
+                <h2><span id="hero-name"></span> <span class="acc-pill">Personal Account</span></h2>
+                <ul>
+                  <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 6-10 7L2 6"></path></svg><span id="hero-email"></span></li>
+                  <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg><span id="hero-phone"></span></li>
+                  <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg><span id="hero-since"></span></li>
+                </ul>
+              </div>
+              <a href="#profile-edit" class="btn solid">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>
+                Edit Profile
+              </a>
+            </div>
+
+            <!-- Your Wafra activity (from the checkout) -->
+            <div class="stats" id="profile-stats"></div>
+
+            <div class="acc-card">
+              <div class="card-top">
+                <div><h2>Personal Information</h2><p>Your personal details help us keep your Wafra account up to date.</p></div>
+                <a href="#profile-edit" class="btn">Edit Information</a>
+              </div>
+              <dl class="info-grid" id="info-grid"></dl>
+            </div>
+
+            <div class="acc-card">
+              <div class="card-top">
+                <div><h2>Default Delivery Address</h2><p>This is your preferred delivery address for personal orders.</p></div>
+              </div>
+              <div class="inset">
+                <span class="circle-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></span>
+                <div class="grow" id="default-address"></div>
+                <div class="actions">
+                  <button type="button" class="btn" id="edit-default-address">Edit Address</button>
+                  <a href="#addresses" class="btn">Manage Addresses</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="acc-card">
+              <div class="card-top"><div><h2>Account Security</h2><p>Keep your account protected.</p></div></div>
+              <div class="inset">
+                <span class="circle-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg></span>
+                <div class="grow"><b>Password</b><p id="pw-note">••••••••••••</p></div>
+                <a href="#change-password" class="btn">Change Password</a>
+              </div>
+            </div>
+          </section>
+
+
+          <!-- =========================================================
+               2. EDIT PROFILE (same tab, its own view)
+          ========================================================= -->
+          <section class="tab" id="tab-profile-edit" hidden aria-labelledby="edit-title">
+
+            <p class="crumbs"><a href="#profile">My Account</a> / <a href="#profile">My Profile</a> / <b>Edit Profile</b></p>
+            <div class="tab-head">
+              <div>
+                <h1 id="edit-title">Edit Your Profile</h1>
+                <p>Keep your personal information up to date to enjoy a smoother Wafra experience.</p>
+              </div>
+            </div>
+
+            <div class="acc-card">
+              <div class="photo-row">
+                <span class="avatar lg" id="edit-avatar">
+                  <span class="ring" id="photo-ring" hidden>
+                    <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="none" stroke="#DCE1D4" stroke-width="3"></circle><circle id="ring-bar" cx="18" cy="18" r="16" fill="none" stroke="#213A27" stroke-width="3" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="100.5"></circle></svg>
+                    <span id="ring-text">0%</span>
+                  </span>
+                </span>
+                <div>
+                  <h2>Profile Photo</h2>
+                  <p>JPG or PNG, up to 5 MB. A square image works best.</p>
+                  <div class="actions">
+                    <label class="btn" id="upload-label">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                      Upload Photo
+                      <input type="file" id="photo-input" accept="image/jpeg,image/png" hidden>
+                    </label>
+                    <button type="button" class="btn link" id="photo-remove">Remove Photo</button>
+                  </div>
+                  <p class="err" id="photo-err"></p>
+                </div>
+              </div>
+            </div>
+
+            <form class="acc-card" id="profile-form" novalidate>
+              <div class="card-top"><div><h2>Personal Information</h2><p>Update the details associated with your Wafra account.</p></div></div>
+
+              <p class="form-alert" id="profile-alert" role="alert" hidden>⚠ Something went wrong. Your changes couldn’t be saved. Please try again.</p>
+
+              <div class="form-grid2">
+                <div class="fld" id="f-first">
+                  <label for="in-first">First Name <span class="req">*</span></label>
+                  <div class="input"><input id="in-first" autocomplete="given-name" placeholder="Enter your first name"></div>
+                  <p class="err" id="e-first"></p>
+                </div>
+                <div class="fld" id="f-last">
+                  <label for="in-last">Last Name <span class="req">*</span></label>
+                  <div class="input"><input id="in-last" autocomplete="family-name" placeholder="Enter your last name"></div>
+                  <p class="err" id="e-last"></p>
+                </div>
+                <div class="fld" id="f-email">
+                  <label for="in-email">Email Address <span class="req">*</span></label>
+                  <div class="input"><input id="in-email" type="email" autocomplete="email" placeholder="name@example.com"><span class="chip-tag" id="email-tag" hidden>Not verified yet</span></div>
+                  <p class="err" id="e-email"></p>
+                </div>
+                <div class="fld" id="f-phone">
+                  <label for="in-phone">Phone Number <span class="req">*</span></label>
+                  <div class="input"><span class="prefix">+20</span><input id="in-phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="100 123 4567" maxlength="13"></div>
+                  <p class="err" id="e-phone"></p>
+                </div>
+                <div class="fld" id="f-dob">
+                  <label for="in-dob">Date of Birth <em>(optional)</em></label>
+                  <div class="input"><input id="in-dob" type="date"></div>
+                  <p class="err" id="e-dob"></p>
+                </div>
+
+                <!-- Shown only when the email is changed -->
+                <div class="verify full" id="verify" hidden>
+                  <h3>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 6-10 7L2 6"></path></svg>
+                    Verify your new email address
+                  </h3>
+                  <p id="verify-text"></p>
+                  <div class="code-boxes" id="code-boxes" role="group" aria-label="6-digit code"></div>
+                  <div class="row">
+                    <button type="button" class="btn solid" id="verify-btn">Verify Email</button>
+                    <span>Didn’t get it? <button type="button" class="btn link" id="resend">Resend code</button></span>
+                  </div>
+                  <p class="err" id="e-code"></p>
+                </div>
+              </div>
+
+              <div class="form-actions" style="margin-top:24px">
+                <button type="submit" class="btn solid big" id="save-profile" disabled>Save Changes</button>
+                <button type="button" class="btn big" id="cancel-profile">Cancel</button>
+              </div>
+            </form>
+          </section>
+
+
+          <!-- =========================================================
+               3. MY ORDERS  (#orders)  +  ORDER DETAILS  (#order/WF-1234)
+          ========================================================= -->
+          <section class="tab" id="tab-orders" hidden>
+            <div class="tab-head"><div>
+              <p class="eyebrow">My Account</p>
+              <h1>My Orders</h1>
+              <p>Keep track of your orders, check delivery updates, and revisit your favorite meals.</p>
+            </div></div>
+
+            <div class="stats" id="order-stats"></div>
+
+            <div class="toolbar">
+              <label class="search-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+                <input type="search" id="order-search" placeholder="Search by order number or meal name..." aria-label="Search orders">
+              </label>
+              <label class="select-box"><small>Status</small>
+                <select id="order-status"><option value="all">All Orders</option><option value="active">Active</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select>
+              </label>
+              <label class="select-box"><small>Date</small>
+                <select id="order-date"><option value="all">All Time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="year">This year</option></select>
+              </label>
+            </div>
+
+            <div id="orders-list" aria-live="polite"></div>
+          </section>
+
+          <section class="tab" id="tab-order" hidden>
+            <a href="#orders" class="back-button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>
+              Back to My Orders
+            </a>
+            <div class="tab-head detail-head">
+              <div><p class="eyebrow">Order Details</p><h1 id="od-title">Order</h1></div>
+              <span id="od-status"></span>
+            </div>
+            <div id="order-detail"></div>
+          </section>
+
+
+          <!-- =========================================================
+               4. MY DONATIONS  (#donations)  +  DONATION DETAILS  (#donation/WF-1234)
+          ========================================================= -->
+          <section class="tab" id="tab-donations" hidden>
+            <div class="tab-head"><div>
+              <p class="eyebrow">My Account</p>
+              <h1>My Donations</h1>
+              <p>Every meal you donate can make a difference. Keep track of your contributions and see the impact of your generosity.</p>
+            </div></div>
+
+            <div class="stats" id="donation-stats"></div>
+
+            <div class="acc-card">
+              <div class="card-top"><div><h2>Your Donation History</h2><p>View the details and status of your meal donations.</p></div></div>
+
+              <div class="toolbar">
+                <label class="search-box">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+                  <input type="search" id="donation-search" placeholder="Search by donation number or meal name..." aria-label="Search donations">
+                </label>
+                <label class="select-box"><small>Date</small>
+                  <select id="donation-date"><option value="all">All Time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="year">This year</option></select>
+                </label>
+              </div>
+
+              <div class="chips" id="donation-chips" role="group" aria-label="Filter by status">
+                <button type="button" data-status="all" class="on">All Donations</button>
+                <button type="button" data-status="confirmed">Confirmed</button>
+                <button type="button" data-status="pending">Pending</button>
+                <button type="button" data-status="completed">Completed</button>
+                <button type="button" data-status="cancelled">Cancelled</button>
+              </div>
+
+              <div id="donations-list" aria-live="polite"></div>
+            </div>
+          </section>
+
+          <section class="tab" id="tab-donation" hidden>
+            <a href="#donations" class="back-button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>
+              Back to My Donations
+            </a>
+            <div class="tab-head detail-head">
+              <div><p class="eyebrow">Donation Details</p><h1 id="dd-title">Donation</h1></div>
+              <span id="dd-status"></span>
+            </div>
+            <div id="donation-detail"></div>
+          </section>
+
+
+          <!-- =========================================================
+               5. SAVED ADDRESSES  (#addresses)  +  ADD / EDIT  (#address-new, #address-edit/ID)
+          ========================================================= -->
+          <section class="tab" id="tab-addresses" hidden>
+            <div class="tab-head">
+              <div>
+                <p class="eyebrow">My Account</p>
+                <h1>Saved Addresses</h1>
+                <p>Manage your delivery addresses and choose where you want your personal orders to be delivered.</p>
+              </div>
+              <a href="#address-new" class="btn solid big">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                Add New Address
+              </a>
+            </div>
+            <p class="soft-note">✓ Your default address is preselected at checkout for personal orders. Saved addresses are never used as donation destinations.</p>
+            <div class="address-grid2" id="address-list"></div>
+          </section>
+
+          <section class="tab" id="tab-address-form" hidden>
+            <p class="crumbs"><a href="#profile">My Account</a> / <a href="#addresses">Saved Addresses</a> / <b id="af-crumb">Add New Address</b></p>
+            <div class="tab-head"><div>
+              <h1 id="af-title">Add New Address</h1>
+              <p id="af-lead">Add a delivery address to make placing your personal orders easier.</p>
+            </div></div>
+
+            <form class="acc-card" id="address-form" novalidate>
+              <div class="form-grid2">
+                <div class="fld" id="fa-label"><label for="a-label">Address Label <span class="req">*</span></label>
+                  <div class="input"><select id="a-label">
+                    <option value="">Select a label</option><option>Home</option><option>Work</option><option>Parents' House</option><option>Friend's House</option><option>Other</option>
+                  </select></div><p class="err"></p></div>
+                <div class="fld" aria-hidden="true"></div>
+
+                <div class="fld" id="fa-name"><label for="a-name">Full Name <span class="req">*</span></label><div class="input"><input id="a-name" autocomplete="name" placeholder="Enter recipient’s full name"></div><p class="err"></p></div>
+                <div class="fld" id="fa-phone"><label for="a-phone">Phone Number <span class="req">*</span></label><div class="input"><span class="prefix">+20</span><input id="a-phone" type="tel" inputmode="numeric" maxlength="13" placeholder="Enter phone number"></div><p class="err"></p></div>
+
+                <div class="fld" id="fa-gov"><label for="a-gov">Governorate <span class="req">*</span></label><div class="input"><select id="a-gov"></select></div><p class="err"></p></div>
+                <div class="fld" id="fa-area"><label for="a-area">City / Area <span class="req">*</span></label><div class="input"><input id="a-area" placeholder="Enter city or area"></div><p class="err"></p></div>
+
+                <div class="fld" id="fa-street"><label for="a-street">Street Name <span class="req">*</span></label><div class="input"><input id="a-street" autocomplete="address-line1" placeholder="Enter street name"></div><p class="err"></p></div>
+                <div class="fld" id="fa-building"><label for="a-building">Building Number <span class="req">*</span></label><div class="input"><input id="a-building" placeholder="Enter building or house number"></div><p class="err"></p></div>
+
+                <div class="fld" id="fa-floor"><label for="a-floor">Floor Number <em>(optional)</em></label><div class="input"><input id="a-floor" placeholder="Optional"></div><p class="err"></p></div>
+                <div class="fld" id="fa-apartment"><label for="a-apartment">Apartment Number <em>(optional)</em></label><div class="input"><input id="a-apartment" placeholder="Optional"></div><p class="err"></p></div>
+
+                <div class="fld full" id="fa-notes"><label for="a-notes">Additional Delivery Instructions <em>(optional)</em></label>
+                  <textarea id="a-notes" class="textarea" maxlength="200" placeholder="Add directions or details to help the delivery person find your address"></textarea><p class="err"></p></div>
+
+                <label class="check full"><input type="checkbox" id="a-default"> Set as my default delivery address</label>
+              </div>
+            </form>
+            <div class="form-actions">
+              <button type="submit" form="address-form" class="btn solid big" id="address-save">Save Address</button>
+              <button type="button" class="btn big" id="address-cancel">Cancel</button>
+            </div>
+          </section>
+
+
+          <!-- =========================================================
+               6. NOTIFICATIONS  (#notifications)
+          ========================================================= -->
+          <section class="tab" id="tab-notifications" hidden>
+            <div class="tab-head">
+              <div>
+                <p class="eyebrow">My Account</p>
+                <h1>Notifications</h1>
+                <p>Stay updated on your orders, donations, and account activity.</p>
+                <span class="unread-pill" id="unread-pill"></span>
+              </div>
+              <button type="button" class="btn link" id="mark-all">✓ Mark All as Read</button>
+            </div>
+
+            <div class="tabs" role="tablist" aria-label="Show">
+              <button type="button" role="tab" data-view="all" aria-selected="true" class="on">All <span id="count-all"></span></button>
+              <button type="button" role="tab" data-view="unread" aria-selected="false">Unread <span id="count-unread"></span></button>
+            </div>
+
+            <div class="acc-card">
+              <div class="card-top"><div><h2>Your Notifications</h2></div></div>
+              <div id="notif-list" aria-live="polite"></div>
+              <div class="center"><button type="button" class="btn" id="load-more" hidden>Load More</button></div>
+            </div>
+          </section>
+
+
+          <!-- =========================================================
+               7. SETTINGS  (#settings)  +  CHANGE PASSWORD  +  DELETE ACCOUNT
+          ========================================================= -->
+          <section class="tab" id="tab-settings" hidden>
+            <div class="tab-head"><div>
+              <p class="eyebrow">My Account</p>
+              <h1>Settings</h1>
+              <p>Manage your account security, notification preferences, and privacy settings.</p>
+            </div></div>
+
+            <div class="acc-card">
+              <div class="card-top icon-top">
+                <span class="circle-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+                <div><h2>Account Security</h2><p>Keep your account secure by managing your login credentials.</p></div>
+              </div>
+              <div class="inset">
+                <div class="grow"><small class="muted-label">Password</small><p id="settings-pw-note">••••••••••</p></div>
+                <a href="#change-password" class="btn">Change Password</a>
+              </div>
+            </div>
+
+            <div class="acc-card">
+              <div class="card-top icon-top">
+                <span class="circle-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></span>
+                <div class="grow"><h2>Notification Preferences</h2><p>Choose which updates you would like to receive from Wafra.</p></div>
+                <span class="saved-pill" id="prefs-saved" aria-live="polite">✓ All changes saved</span>
+              </div>
+              <div id="prefs"></div>
+              <h3 class="sub-h">Notification Channels</h3>
+              <div id="channels"></div>
+              <p class="soft-note" style="margin-top:14px">ⓘ Essential account and security alerts may still be sent when necessary, even if you turn these off.</p>
+            </div>
+
+            <div class="acc-card">
+              <div class="card-top icon-top">
+                <span class="circle-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></span>
+                <div><h2>Privacy &amp; Legal</h2><p>Learn more about how Wafra protects your information and the terms that apply when using our platform.</p></div>
+              </div>
+              <a class="link-row" href="privacy.html"><span class="circle-icon sm">🛡</span><span class="grow"><b>Privacy Policy</b><small>Learn how Wafra collects, uses, stores, and protects your personal information.</small></span><span aria-hidden="true">›</span></a>
+              <a class="link-row" href="terms.html"><span class="circle-icon sm">📄</span><span class="grow"><b>Terms &amp; Conditions</b><small>Review the terms and conditions that govern your use of Wafra.</small></span><span aria-hidden="true">›</span></a>
+            </div>
+
+            <div class="acc-card danger-card">
+              <div class="card-top icon-top">
+                <span class="circle-icon danger">⚠</span>
+                <div><h2>Delete Account</h2><p>If you no longer wish to use Wafra, you can request to delete your account. Please review the consequences before continuing.</p></div>
+              </div>
+              <div class="inset danger-inset">
+                <p class="grow">This request needs extra confirmation and may not be reversible.</p>
+                <button type="button" class="btn danger" id="delete-start">Delete My Account</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="tab" id="tab-change-password" hidden>
+            <p class="crumbs"><a href="#profile">My Account</a> / <a href="#settings">Settings</a> / <b>Change Password</b></p>
+            <div class="tab-head"><div>
+              <h1>Change Password</h1>
+              <p>Update your password to help keep your Wafra account secure.</p>
+            </div></div>
+
+            <form class="acc-card" id="password-form" novalidate>
+              <p class="form-alert" id="pw-alert" role="alert" hidden>⚠ Something went wrong. Your password couldn’t be updated. Please try again.</p>
+              <div class="pw-stack">
+                <div class="fld" id="fp-current"><label for="pw-current">Current Password <span class="req">*</span></label><div class="input"><input id="pw-current" type="password" autocomplete="current-password" placeholder="Enter your current password"><button type="button" class="eye" data-eye="pw-current">Show</button></div><p class="err"></p></div>
+                <div class="fld" id="fp-new"><label for="pw-new">New Password <span class="req">*</span></label><div class="input"><input id="pw-new" type="password" autocomplete="new-password" placeholder="Enter your new password"><button type="button" class="eye" data-eye="pw-new">Show</button></div>
+                  <ul class="rules" id="pw-rules">
+                    <li data-rule="len">At least 8 characters</li>
+                    <li data-rule="case">Includes an uppercase and a lowercase letter</li>
+                    <li data-rule="num">Includes a number</li>
+                    <li data-rule="match">Confirmed password matches</li>
+                  </ul>
+                  <p class="err"></p></div>
+                <div class="fld" id="fp-confirm"><label for="pw-confirm">Confirm New Password <span class="req">*</span></label><div class="input"><input id="pw-confirm" type="password" autocomplete="new-password" placeholder="Confirm your new password"><button type="button" class="eye" data-eye="pw-confirm">Show</button></div><p class="err"></p></div>
+              </div>
+              <div class="form-actions" style="margin-top:22px">
+                <button type="submit" class="btn solid big" id="pw-save" disabled>Save Changes</button>
+                <a href="#settings" class="btn big">Cancel</a>
+              </div>
+            </form>
+
+            <div class="acc-card done-card" id="pw-done" hidden>
+              <span class="done-icon">✓</span>
+              <h2>Password Updated Successfully!</h2>
+              <p>Your account password has been changed successfully.</p>
+              <a href="#settings" class="btn solid big">Back to Settings</a>
+            </div>
+          </section>
+
+          <section class="tab" id="tab-delete-account" hidden>
+            <p class="crumbs"><a href="#profile">My Account</a> / <a href="#settings">Settings</a> / <b>Delete Account</b></p>
+            <div class="tab-head"><div>
+              <h1>Confirm Account Deletion</h1>
+              <p>Please review what will happen before you confirm.</p>
+            </div></div>
+
+            <form class="acc-card" id="delete-form" novalidate>
+              <ul class="consequences">
+                <li><b>Account information.</b> Your profile and account details will be permanently removed.</li>
+                <li><b>Saved addresses and preferences.</b> These will be deleted along with your account.</li>
+                <li><b>Order and donation history.</b> You will no longer see it. Some records may be kept where the law requires.</li>
+                <li><b>Pending orders or payments.</b> Active orders must be delivered or cancelled before you can delete your account.</li>
+              </ul>
+
+              <p class="form-alert" id="delete-alert" role="alert" hidden></p>
+
+              <div class="fld" id="fd-password" style="max-width:420px"><label for="del-password">Confirm Your Password <span class="req">*</span></label><div class="input"><input id="del-password" type="password" autocomplete="current-password" placeholder="Enter your password to confirm"><button type="button" class="eye" data-eye="del-password">Show</button></div><p class="err"></p></div>
+              <label class="check" style="margin-top:16px"><input type="checkbox" id="del-understand"> I understand this request may not be reversible.</label>
+
+              <div class="form-actions" style="margin-top:22px">
+                <button type="submit" class="btn danger-solid big" id="delete-confirm" disabled>Confirm Deletion</button>
+                <a href="#settings" class="btn big">Cancel</a>
+              </div>
+            </form>
+
+            <div class="acc-card done-card" id="delete-done" hidden>
+              <span class="done-icon">✓</span>
+              <h2>Your Deletion Request Has Been Processed</h2>
+              <p>You have been signed out. Thank you for being part of Wafra.</p>
+              <a href="home.html" class="btn solid big">Back to Home</a>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Confirm dialog (discard changes, cancel order, delete address / notification, log out) -->
+    <div class="dialog-overlay" id="dialog" hidden>
+      <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-text">
+        <span class="dialog-icon" id="dialog-icon"></span>
+        <h2 id="dialog-title"></h2>
+        <p id="dialog-text"></p>
+        <div class="row">
+          <button type="button" class="btn big" id="dialog-cancel"></button>
+          <button type="button" class="btn solid big" id="dialog-ok"></button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+
+  <!-- ===================================================================
+       4. FOOTER (same as home.html)
+  =================================================================== -->
+  <footer class="wf-footer" id="contact">
+
+    <div class="wf-footer-inner">
+
+      <div class="wf-brand">
+        <a href="home.html" aria-label="Wafra home">
+          <img class="wf-logo" src="images/Footer.png" alt="Wafra">
+        </a>
+      </div>
+
+      <div class="wf-col">
+        <h5>Quick links</h5>
+        <a href="about.html">About Wafra</a>
+        <a href="home.html#how-it-works">How it works</a>
+        <a href="find-food.html">Explore meals</a>
+        <a href="donation.html">Donate</a>
+      </div>
+
+      <div class="wf-col">
+        <h5>For businesses</h5>
+        <a href="business_signup.html">Join Wafra</a>
+        <a href="business-support.html">Business support</a>
+        <a href="business-faq.html">FAQs</a>
+        <a href="contact.html">Contact us</a>
+      </div>
+
+      <div class="wf-col">
+        <h5>Legal</h5>
+        <a href="privacy.html">Privacy policy</a>
+        <a href="terms.html">Terms and conditions</a>
+      </div>
+
+      <div class="wf-col">
+        <h5>Follow Us</h5>
+        <a class="wf-social" href="#" aria-label="Facebook">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.88v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/>
+          </svg>
+        </a>
+      </div>
+
+    </div>
+
+    <div class="wf-copyright">© 2026 Wafra. All rights reserved.</div>
+
+  </footer>
+
+
+  <script>
+
+    /* -----------------------------------------------------------------
+       1. MOBILE MENU (same as home.html)
+    ----------------------------------------------------------------- */
+
+    const menuButton = document.getElementById("mobile-menu-button");
+    const mobileNav  = document.getElementById("mobile-nav");
+    const menuSymbol = document.getElementById("menu-symbol");
+
+    function closeMobileMenu() {
+      mobileNav.classList.remove("open");
+      menuButton.setAttribute("aria-expanded", "false");
+      menuSymbol.textContent = "☰";
+    }
+
+    menuButton.addEventListener("click", function () {
+      const isOpen = mobileNav.classList.toggle("open");
+      menuButton.setAttribute("aria-expanded", isOpen);
+      menuSymbol.textContent = isOpen ? "×" : "☰";
+    });
+
+    mobileNav.querySelectorAll("a").forEach(function (link) {
+      link.addEventListener("click", closeMobileMenu);
+    });
+
+    window.addEventListener("resize", function () {
+      if (window.innerWidth > 900) closeMobileMenu();
+    });
+
+
+    /* -----------------------------------------------------------------
+       2. SEARCH (same as home.html)
+    ----------------------------------------------------------------- */
+
+    (function () {
+
+      const toggle = document.getElementById("search-toggle");
+      const drawer = document.getElementById("search-drawer");
+      const form   = document.getElementById("search-form");
+      const input  = document.getElementById("search-input");
+
+      if (!toggle || !drawer || !form || !input) return;
+
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "search-close";
+      closeBtn.setAttribute("aria-label", "Close search");
+      closeBtn.innerHTML =
+        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>';
+      form.appendChild(closeBtn);
+
+      function openSearch() {
+        drawer.style.display = "block";
+        toggle.setAttribute("aria-expanded", "true");
+        input.focus();
+      }
+
+      function closeSearch() {
+        drawer.style.display = "none";
+        toggle.setAttribute("aria-expanded", "false");
+        input.value = "";
+      }
+
+      toggle.addEventListener("click", function () {
+        drawer.style.display === "block" ? closeSearch() : openSearch();
+      });
+
+      closeBtn.addEventListener("click", closeSearch);
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && drawer.style.display === "block") closeSearch();
+      });
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const value = input.value.trim();
+        if (value !== "") {
+          window.location.href = "find-food.html?search=" + encodeURIComponent(value);
+        }
+      });
+
+    })();
+
+
+    /* -----------------------------------------------------------------
+       WAFRA FLOW DATA (shared by checkout → payment → card → tracking)
+       The cart is wafra_cart / wafra_checkout in localStorage (find-food.html, donation.html, checkout.html);
+       the rest is kept in sessionStorage for this prototype:
+         wafraDonationChoice  { mode: "own" | "wafra", charity }     (saved by checkout.html)
+         wafraDeliveryNotes   "text"                                 (saved by checkout.html)
+         wafraOrder           the placed order                       (saved by payment.html)
+       Card numbers are NEVER stored. Later: replace with your backend.
+    ----------------------------------------------------------------- */
+
+    const Wafra = (function () {
+
+      const CHARITIES = {
+        "egyptian-food-bank": { name: "Egyptian Food Bank",    arabic: "بنك الطعام المصري",    logo: "images/logobankeltaam.jpeg" },
+        "misr-el-kheir":      { name: "Misr El Kheir",         arabic: "مؤسسة مصر الخير",      logo: "images/logomasrelkherir.jpeg" },
+        "resala":             { name: "Resala Charity",        arabic: "جمعية رسالة",          logo: "images/logoresala.jpeg" },
+        "al-orman":           { name: "Al Orman Association",  arabic: "جمعية الأورمان",       logo: "images/logo-elorman.jpeg" },
+        "red-crescent":       { name: "Egyptian Red Crescent", arabic: "الهلال الأحمر المصري", logo: "images/logo-elhelal.jpeg" },
+        "life-makers":        { name: "Life Makers",           arabic: "صناع الحياة",          logo: "images/logolifemakers.jpeg" },
+        "ahl-masr":           { name: "Ahl Masr Foundation",   arabic: "مؤسسة أهل مصر",        logo: "images/logoahlmasr.jpeg" }
+      };
+
+      /* ---------- ACCOUNT DATA (account.html) ----------
+         localStorage: wafra_profile, wafra_addresses, wafra_orders, wafra_notifications, wafra_prefs
+         Later: replace these with calls to your backend. */
+
+      function readJSON(key, fallback) {
+        try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; }
+        catch (e) { return fallback; }
+      }
+
+      // Like readJSON but THROWS when the saved data is broken (used for the "couldn't load" states)
+      function loadJSON(key, fallback) {
+        const raw = localStorage.getItem(key);
+        if (raw == null) return fallback;
+        return JSON.parse(raw);
+      }
+
+      // Returns false if the browser refused to save (e.g. storage full)
+      function writeJSON(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+        catch (e) { return false; }
+      }
+
+      const DEFAULT_PROFILE = {
+        firstName: "Sarah", lastName: "Ahmed", email: "sarah.ahmed@example.com",
+        phone: "1001234567", dob: "", photo: "", memberSince: "2026-03-01"
+      };
+
+      function getProfile() { return Object.assign({}, DEFAULT_PROFILE, readJSON("wafra_profile", {})); }
+      function saveProfile(profile) { return writeJSON("wafra_profile", profile); }
+      function fullName(p) { return (p.firstName + " " + p.lastName).trim(); }
+      function initials(p) { return ((p.firstName[0] || "") + (p.lastName[0] || "")).toUpperCase(); }
+
+      // "1001234567" → "+20 100 123 4567"
+      function formatPhone(digits) {
+        const d = String(digits || "").replace(/\D/g, "").replace(/^(20|0)/, "");
+        return d ? "+20 " + d.slice(0, 3) + " " + d.slice(3, 6) + " " + d.slice(6) : "";
+      }
+
+      /* ---- Addresses: { id, label, fullName, phone, governorate, area, street, building,
+                           floor, apartment, instructions, isDefault } ---- */
+
+      function normalizeAddress(a) {
+        return Object.assign({ floor: "", apartment: "", instructions: "" }, a, {
+          governorate: a.governorate || a.city || "Cairo"
+        });
+      }
+
+      function getAddresses() {
+        let list = readJSON("wafra_addresses", null);
+        if (!Array.isArray(list) || !list.length) {
+          const p = getProfile();
+          list = [{ id: "home", label: "Home", fullName: fullName(p), phone: p.phone, governorate: "Cairo", area: "Nasr City",
+                    street: "12 Example Street", building: "12", floor: "3", apartment: "8",
+                    instructions: "Please ring the bell twice.", isDefault: true }];
+        }
+        return list.map(normalizeAddress);
+      }
+
+      function saveAddresses(list) { return writeJSON("wafra_addresses", list); }
+
+      // "12" → "Building 12" (free text stays as typed)
+      function buildingText(a) { return /^\d+[a-z]?$/i.test(a.building) ? "Building " + a.building : a.building; }
+      function floorText(a) {
+        const parts = [];
+        if (a.floor) parts.push(/^\d+$/.test(a.floor) ? "Floor " + a.floor : a.floor);
+        if (a.apartment) parts.push(/^\d+[a-z]?$/i.test(a.apartment) ? "Apartment " + a.apartment : a.apartment);
+        return parts.join(", ");
+      }
+
+      // The default address, in the shape the checkout / payment / tracking pages use
+      function getAddress() {
+        const list = getAddresses();
+        const a = list.find(function (x) { return x.isDefault; }) || list[0];
+        return Object.assign({}, a, {
+          phone: formatPhone(a.phone), city: a.governorate, country: "Egypt, " + a.governorate,
+          building: buildingText(a), floor: floorText(a)
+        });
+      }
+
+      /* ---- Orders ---- */
+
+      function getOrders() { return readJSON("wafra_orders", []); }
+      function loadOrders() { const v = loadJSON("wafra_orders", []); if (!Array.isArray(v)) throw new Error("bad orders"); return v; }
+      function saveOrders(list) { return writeJSON("wafra_orders", list.slice(0, 50)); }
+
+      // Delivery progress (same timing as track-delivery.html): 0 confirmed · 1 preparing · 2 on the way · 3 delivered
+      const TRACK_TIMES = { confirm: 4000, prepare: 12000, ride: 60000 };
+      const STAGE_AT = [0, TRACK_TIMES.confirm, TRACK_TIMES.confirm + TRACK_TIMES.prepare, TRACK_TIMES.confirm + TRACK_TIMES.prepare + TRACK_TIMES.ride];
+
+      function orderStage(order) {
+        const t = Date.now() - (order.placedAt || Date.now());
+        for (let s = 3; s > 0; s--) if (t >= STAGE_AT[s]) return s;
+        return 0;
+      }
+
+      /* ---- Notifications ----
+         kind  = orders | donations | payments | account | promos   (Settings → Notification Preferences)
+         link  = "order:ID" | "donation:ID" | "track:ID" | "#addresses" | "page.html" */
+
+      const DEFAULT_PREFS = { orders: true, donations: true, payments: true, account: true, promos: false, web: true, email: true };
+      function getPrefs() { return Object.assign({}, DEFAULT_PREFS, readJSON("wafra_prefs", {})); }
+
+      function getNotifications() {
+        return readJSON("wafra_notifications", [
+          { id: "welcome", icon: "heart", kind: "account", title: "Welcome to Wafra!", text: "Explore meals near you or donate a meal to someone in need.",
+            time: Date.parse("2026-03-01T10:00:00"), read: true, link: "find-food.html" }
+        ]);
+      }
+
+      function loadNotifications() { const v = loadJSON("wafra_notifications", null); if (v !== null && !Array.isArray(v)) throw new Error("bad notifications"); return getNotifications(); }
+
+      function saveNotifications(list) {
+        list.sort(function (a, b) { return b.time - a.time; });
+        const ok = writeJSON("wafra_notifications", list.slice(0, 60));
+        updateNotifDot();
+        return ok;
+      }
+
+      function addNotification(n) {
+        const prefs = getPrefs();
+        if (prefs.web === false) return;
+        if (n.kind && prefs[n.kind] === false) return;
+        const list = getNotifications();
+        list.push(Object.assign({ id: "n" + Date.now() + Math.random().toString(36).slice(2, 6), time: Date.now(), read: false }, n));
+        saveNotifications(list);
+      }
+
+      function donationId(order) { return "DON-" + String(order.id).replace(/^WF-/, ""); }
+
+      function charityText(order) {
+        const c = order.choice;
+        return c && c.mode === "own" && c.charity ? c.charity.name : "a charity selected by Wafra";
+      }
+
+      // Saves a placed order in the history (My Orders / My Donations) + its notifications
+      function recordOrder(order) {
+        order.notified = 0;
+        const orders = getOrders().filter(function (o) { return o.id !== order.id; });
+        orders.unshift(order);
+        saveOrders(orders);
+
+        if (order.personal.length) {
+          addNotification({ kind: "orders", icon: "clipboard", title: "Order Confirmed",
+            text: "Your order #" + order.id + " has been confirmed" + (order.method === "cash" ? ". You’ll pay in cash on delivery." : " and is being prepared."),
+            link: "order:" + order.id });
+        }
+        if (order.method === "card") {
+          addNotification({ kind: "payments", icon: "card", title: "Payment Successful",
+            text: "Your payment of " + money(order.personalTotal + order.donationTotal) + " for order #" + order.id + " was processed successfully.",
+            link: order.personal.length ? "order:" + order.id : "donation:" + order.id });
+        }
+        if (order.donation.length) {
+          addNotification({ kind: "donations", icon: "heart", title: "Donation Confirmed",
+            text: "Your meal donation #" + donationId(order) + " has been confirmed and will support " + charityText(order) + ".",
+            link: "donation:" + order.id });
+        }
+      }
+
+      // Adds "being prepared / on the way / delivered" notifications as orders move forward
+      function syncOrderNotifications() {
+        const orders = getOrders();
+        let changed = false;
+
+        orders.forEach(function (o) {
+          if (o.cancelled) return;
+          const stage = orderStage(o);
+          const done = o.notified || 0;
+          if (stage <= done) return;
+
+          for (let s = done + 1; s <= stage; s++) {
+            const time = (o.placedAt || Date.now()) + STAGE_AT[s];
+            if (o.personal.length) {
+              const msg = [null,
+                ["chef", "Your Order Is Being Prepared", "The restaurant has started preparing your order #" + o.id + "."],
+                ["scooter", "Your Order Is On The Way", "Your order #" + o.id + " is on its way. Follow its progress on the tracking page."],
+                ["check", "Order Delivered", "Your order #" + o.id + " has been delivered. Enjoy your meal!"]][s];
+              addNotification({ kind: "orders", icon: msg[0], title: msg[1], text: msg[2], time: time, link: s === 2 ? "track:" + o.id : "order:" + o.id });
+            }
+            if (s === 3 && o.donation.length) {
+              addNotification({ kind: "donations", icon: "heart", title: "Donation Completed", time: time,
+                text: "Your donated meals (#" + donationId(o) + ") were delivered to " + charityText(o) + ". Thank you!", link: "donation:" + o.id });
+            }
+          }
+          o.notified = stage;
+          changed = true;
+        });
+
+        if (changed) saveOrders(orders);
+      }
+
+      function unreadCount() { return getNotifications().filter(function (n) { return !n.read; }).length; }
+
+      // Navbar bell: show the dot only when there is something unread
+      function updateNotifDot() {
+        const n = unreadCount();
+        document.querySelectorAll(".notif-dot").forEach(function (dot) { dot.hidden = n === 0; });
+      }
+
+      const PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#DCE1D4"/>' +
+        '<g fill="none" stroke="#7D8866" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M28 24v14a4 4 0 0 0 4 4v14M36 24v14M44 24v14"/><path d="M54 24c-4 4-4 14 0 18v14"/></g></svg>'
+      );
+
+      function read(key, fallback) {
+        try {
+          const value = sessionStorage.getItem(key);
+          return value ? JSON.parse(value) : fallback;
+        } catch (e) { return fallback; }
+      }
+
+      function write(key, value) {
+        try { sessionStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+      }
+
+      function esc(text) {
+        return String(text).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      function money(number) { return "EGP " + Number(number).toLocaleString("en-US"); }
+
+      function subtotal(list) { return list.reduce(function (t, i) { return t + i.price * i.qty; }, 0); }
+      function quantity(list) { return list.reduce(function (t, i) { return t + i.qty; }, 0); }
+
+      function readLocal(key) {
+        try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : null; }
+        catch (e) { return null; }
+      }
+
+      function source() {
+        try { return localStorage.getItem("wafra_checkout_source") === "direct" ? "direct" : "cart"; }
+        catch (e) { return "cart"; }
+      }
+
+      // One cart item from find-food.html / donation.html → the shape these pages use
+      function normalize(i) {
+        return {
+          id: i.id, name: i.name, business: i.from || "", price: Number(i.price) || 0,
+          qty: Number(i.qty) || 1, image: i.img || "", details: i.details || "", unit: i.unit || "", mode: i.mode
+        };
+      }
+
+      // The items being checked out (same list checkout.html shows)
+      function getCart() {
+        const list = (source() === "direct" ? readLocal("wafra_checkout") : readLocal("wafra_cart")) || readLocal("wafra_checkout") || [];
+        return {
+          personal: list.filter(function (i) { return i.mode !== "donate"; }).map(normalize),
+          donation: list.filter(function (i) { return i.mode === "donate"; }).map(normalize)
+        };
+      }
+
+      // After an order is placed: empty what was bought (the whole cart, or only the "Donate now" items)
+      function clearCart() {
+        try {
+          if (source() === "cart") localStorage.removeItem("wafra_cart");
+          ["wafra_checkout", "wafra_checkout_order", "wafra_checkout_donation", "wafra_checkout_source"].forEach(function (k) { localStorage.removeItem(k); });
+          sessionStorage.removeItem("wafraDonationChoice");
+          sessionStorage.removeItem("wafraDeliveryNotes");
+        } catch (e) {}
+      }
+
+      // Returns { mode, charity: {id,name,arabic,logo} | null }
+      function getChoice() {
+        const choice = read("wafraDonationChoice", { mode: "wafra", charity: null });
+        let charity = choice.charity;
+        if (typeof charity === "string") charity = CHARITIES[charity] ? Object.assign({ id: charity }, CHARITIES[charity]) : null;
+        return { mode: choice.mode === "own" && charity ? "own" : "wafra", charity: charity || null };
+      }
+
+      // One meal row
+      function lineHTML(item) {
+        return (
+          '<article class="order-line">' +
+            '<img src="' + esc(item.image || PLACEHOLDER) + '" alt="' + esc(item.name) + '" onerror="this.onerror=null;this.src=Wafra.PLACEHOLDER">' +
+            '<div><p class="name">' + esc(item.name) + '</p><p class="biz">' + esc(item.business) + '</p>' +
+              (item.details ? '<p class="biz">' + esc(item.details) + '</p>' : '') + '</div>' +
+            '<span class="unit">' + money(item.price) + ' × ' + item.qty + '</span>' +
+            '<span class="line-total">Item subtotal: <strong>' + money(item.price * item.qty) + '</strong></span>' +
+          '</article>'
+        );
+      }
+
+      function rowHTML(label, value, muted) {
+        return '<div class="sum-row"><span>' + label + '</span><span' + (muted ? ' class="muted"' : '') + '>' + value + '</span></div>';
+      }
+
+      function toast(message) {
+        let el = document.querySelector(".toast");
+        if (!el) {
+          el = document.createElement("div");
+          el.className = "toast";
+          el.setAttribute("role", "status");
+          document.body.appendChild(el);
+        }
+        el.textContent = message;
+        el.classList.add("show");
+        clearTimeout(el._timer);
+        el._timer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+      }
+
+      return {
+        CHARITIES: CHARITIES, PLACEHOLDER: PLACEHOLDER,
+        readJSON: readJSON, writeJSON: writeJSON,
+        getProfile: getProfile, saveProfile: saveProfile, fullName: fullName, initials: initials, formatPhone: formatPhone,
+        getAddresses: getAddresses, saveAddresses: saveAddresses, getAddress: getAddress, buildingText: buildingText, floorText: floorText,
+        getOrders: getOrders, loadOrders: loadOrders, saveOrders: saveOrders, recordOrder: recordOrder,
+        orderStage: orderStage, TRACK_TIMES: TRACK_TIMES, donationId: donationId, charityText: charityText,
+        getPrefs: getPrefs, getNotifications: getNotifications, loadNotifications: loadNotifications,
+        saveNotifications: saveNotifications, addNotification: addNotification, syncOrderNotifications: syncOrderNotifications,
+        unreadCount: unreadCount, updateNotifDot: updateNotifDot,
+        read: read, write: write, esc: esc, money: money,
+        subtotal: subtotal, quantity: quantity,
+        getCart: getCart, clearCart: clearCart, getChoice: getChoice,
+        lineHTML: lineHTML, rowHTML: rowHTML, toast: toast
+      };
+
+    })();
+
+    Wafra.syncOrderNotifications();
+    Wafra.updateNotifDot();
+
+
+    /* -----------------------------------------------------------------
+       ACCOUNT PAGE
+       One page, one sidebar. Every view is a #hash:
+         #profile  #profile-edit
+         #orders   #order/WF-1234
+         #donations  #donation/WF-1234
+         #addresses  #address-new  #address-edit/ID
+         #notifications
+         #settings  #change-password  #delete-account
+       Orders, donations and notifications come from the checkout flow
+       (Wafra.recordOrder). The default address is used at checkout.
+    ----------------------------------------------------------------- */
+
+    (function () {
+
+      const $ = function (id) { return document.getElementById(id); };
+      const esc = Wafra.esc, money = Wafra.money;
+
+      let profile = Wafra.getProfile();
+
+      const svg = function (body, size) {
+        return '<svg width="' + (size || 18) + '" height="' + (size || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+      };
+
+      const ICONS = {
+        bag:       svg('<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path>'),
+        heart:     svg('<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>'),
+        pin:       svg('<path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"></path><circle cx="12" cy="10" r="2.5"></circle>'),
+        house:     svg('<path d="M3 11 12 3l9 8"></path><path d="M5 10v10h14V10"></path><path d="M10 20v-6h4v6"></path>'),
+        work:      svg('<rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>'),
+        scooter:   svg('<circle cx="6" cy="17" r="3"></circle><circle cx="18" cy="17" r="3"></circle><path d="M6 17h6l3-8h3"></path><path d="M12 17 10 11H7"></path>'),
+        chef:      svg('<path d="M7 2v8a3 3 0 0 0 3 3v9M10 2v8M13 2v8"></path><path d="M19 2c-2 2-2 8 0 10v10"></path>'),
+        clipboard: svg('<rect x="5" y="4" width="14" height="18" rx="2"></rect><path d="M9 2h6v4H9z"></path><path d="m9 14 2 2 4-4"></path>'),
+        card:      svg('<rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20"></path>'),
+        check:     svg('<path d="m5 12 5 5L20 7"></path>'),
+        x:         svg('<circle cx="12" cy="12" r="10"></circle><path d="m15 9-6 6M9 9l6 6"></path>'),
+        alert:     svg('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4M12 17h.01"></path>'),
+        user:      svg('<circle cx="12" cy="8" r="4"></circle><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"></path>'),
+        lock:      svg('<rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path>'),
+        bell:      svg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>'),
+        search:    svg('<circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>'),
+        list:      svg('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path>'),
+        clock:     svg('<circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path>'),
+        fork:      svg('<path d="M7 2v8a3 3 0 0 0 3 3v9M10 2v8M13 2v8"></path><path d="M19 2c-2 2-2 8 0 10v10"></path>'),
+        trash:     svg('<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"></path>', 15),
+        edit:      svg('<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path>', 14),
+        reorder:   svg('<path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path>', 14)
+      };
+
+      function fmtDate(t, withTime) {
+        const o = { day: "2-digit", month: "short", year: "numeric" };
+        let s = new Date(t).toLocaleDateString("en-GB", o);
+        if (withTime) s += " · " + new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+        return s;
+      }
+
+      function ago(t) {
+        const m = Math.round((Date.now() - t) / 60000);
+        if (m < 1) return "Just now";
+        if (m < 60) return m + (m === 1 ? " minute ago" : " minutes ago");
+        if (m < 1440) { const h = Math.round(m / 60); return h + (h === 1 ? " hour ago" : " hours ago"); }
+        if (m < 2880) return "Yesterday";
+        return fmtDate(t);
+      }
+
+      function inRange(t, v) {
+        if (v === "all") return true;
+        if (v === "year") return new Date(t).getFullYear() === new Date().getFullYear();
+        return Date.now() - t <= Number(v) * 86400000;
+      }
+
+      // "1001234567" → "100 123 4567" (what the phone inputs show)
+      function phoneInput(v) {
+        const d = String(v || "").replace(/\D/g, "").replace(/^(20|0)/, "").slice(0, 10);
+        return [d.slice(0, 3), d.slice(3, 6), d.slice(6)].filter(Boolean).join(" ");
+      }
+      const PHONE_OK = /^1[0125]\d{8}$/;          // Egyptian mobile numbers
+      const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+      function state(icon, title, text, button) {
+        return '<div class="state"><span class="state-icon">' + icon + '</span><h3>' + title + '</h3><p>' + text + '</p>' + (button || '') + '</div>';
+      }
+
+      function skeleton(n) {
+        let s = "";
+        for (let i = 0; i < n; i++) s += '<div class="skeleton" aria-hidden="true"><i class="box"></i><div><i style="width:40%"></i><i style="width:25%"></i><i style="width:60%"></i><i style="width:30%"></i></div><div><i></i><i style="width:70%"></i></div></div>';
+        return '<div aria-busy="true" aria-label="Loading">' + s + '</div>';
+      }
+
+      function img(src, alt) {
+        return '<img src="' + esc(src || Wafra.PLACEHOLDER) + '" alt="' + esc(alt || "") + '" onerror="this.onerror=null;this.src=Wafra.PLACEHOLDER">';
+      }
+
+
+      /* ================= CONFIRM DIALOG ================= */
+
+      function ask(o) {
+        return new Promise(function (resolve) {
+          const box = $("dialog"), keep = $("dialog-cancel"), ok = $("dialog-ok"), icon = $("dialog-icon");
+          $("dialog-title").textContent = o.title;
+          $("dialog-text").textContent = o.text;
+          icon.innerHTML = o.icon || "";
+          icon.className = "dialog-icon" + (o.danger ? " danger" : "");
+          keep.textContent = o.keep;
+          ok.textContent = o.ok;
+          keep.className = "btn big" + (o.danger ? "" : " solid");
+          ok.className = "btn big" + (o.danger ? " danger-solid" : "");
+          box.hidden = false;
+          keep.focus();
+
+          function done(value) {
+            box.hidden = true;
+            keep.onclick = ok.onclick = null;
+            document.removeEventListener("keydown", onKey);
+            resolve(value);
+          }
+          function onKey(e) { if (e.key === "Escape") done(false); }
+
+          keep.onclick = function () { done(false); };
+          ok.onclick = function () { done(true); };
+          document.addEventListener("keydown", onKey);
+        });
+      }
+
+
+      /* ================= USER (sidebar) ================= */
+
+      function avatarInner(p, photo) {
+        const src = photo === undefined ? p.photo : photo;
+        return src ? '<img src="' + esc(src) + '" alt="">' : esc(Wafra.initials(p));
+      }
+
+      function paintUser() {
+        $("side-avatar").innerHTML = avatarInner(profile);
+        $("side-name").textContent = Wafra.fullName(profile);
+        $("side-email").textContent = profile.email;
+
+        const unread = Wafra.unreadCount();
+        $("notif-count").textContent = unread;
+        $("notif-count").hidden = unread === 0;
+
+        const active = Wafra.getOrders().filter(function (o) { return o.personal.length && orderStatus(o).key === "active"; }).length;
+        $("orders-count").textContent = active;
+        $("orders-count").title = active + " active";
+        $("orders-count").hidden = active === 0;
+
+        Wafra.updateNotifDot();
+      }
+
+
+      /* ================= ROUTING ================= */
+
+      const VIEWS = {
+        "profile": "profile", "profile-edit": "profile-edit",
+        "orders": "orders", "order": "order",
+        "donations": "donations", "donation": "donation",
+        "addresses": "addresses", "address-new": "address-form", "address-edit": "address-form",
+        "notifications": "notifications",
+        "settings": "settings", "change-password": "change-password", "delete-account": "delete-account"
+      };
+      const NAV = { "profile-edit": "profile", order: "orders", donation: "donations", "address-new": "addresses", "address-edit": "addresses", "change-password": "settings", "delete-account": "settings" };
+
+      const RENDER = {};
+      let current = null, param = null, currentHash = "";
+      let skipNextHash = false;
+
+      // Forms that would lose typed data
+      function unsavedForm() {
+        if (current === "profile-edit") return edit.dirty;
+        if (current === "address-new" || current === "address-edit") return addr.dirty;
+        if (current === "change-password") return pw.dirty;
+        return false;
+      }
+
+      async function route() {
+        if (skipNextHash) { skipNextHash = false; return; }
+
+        const parts = location.hash.slice(1).split("/");
+        let view = parts[0] || "profile";
+        if (!VIEWS[view]) view = "profile";
+
+        if (unsavedForm() && location.hash !== currentHash) {
+          const leave = await ask({
+            icon: "✎", title: "Discard your changes?",
+            text: "You have unsaved changes. If you leave now, they won’t be saved.",
+            keep: "Keep Editing", ok: "Discard Changes"
+          });
+          if (!leave) { skipNextHash = true; location.hash = currentHash; return; }
+          edit.dirty = addr.dirty = pw.dirty = false;
+        }
+
+        show(view, parts[1] ? decodeURIComponent(parts[1]) : null);
+      }
+
+      function show(view, p) {
+        current = view;
+        param = p;
+        currentHash = location.hash || "#profile";
+        const section = VIEWS[view];
+        document.querySelectorAll(".account-main > .tab").forEach(function (t) { t.hidden = t.id !== "tab-" + section; });
+
+        const navTab = NAV[view] || view;
+        document.querySelectorAll(".side-nav a").forEach(function (a) {
+          const on = a.dataset.tab === navTab;
+          a.classList.toggle("active", on);
+          if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+        });
+
+        if (RENDER[view]) RENDER[view](p);
+        if (window.scrollY > 200) window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      window.addEventListener("hashchange", route);
+      window.addEventListener("beforeunload", function (e) {
+        if (unsavedForm()) { e.preventDefault(); e.returnValue = ""; }
+      });
+
+
+      /* ================= ORDER + DONATION STATUS ================= */
+
+      const STAGES = [
+        { key: "active", label: "Confirmed", cls: "live", icon: "clipboard" },
+        { key: "active", label: "Preparing", cls: "live", icon: "chef" },
+        { key: "active", label: "On the Way", cls: "dark", icon: "scooter" },
+        { key: "delivered", label: "Delivered", cls: "", icon: "check" }
+      ];
+
+      function orderStatus(o) {
+        if (o.cancelled) return { key: "cancelled", label: "Cancelled", cls: "off", icon: "x" };
+        return STAGES[Wafra.orderStage(o)];
+      }
+
+      function donationStatus(o) {
+        if (o.cancelled) return { key: "cancelled", label: "Cancelled", cls: "off", icon: "x" };
+        const s = Wafra.orderStage(o);
+        if (s === 0) return { key: "pending", label: "Pending", cls: "wait", icon: "clock" };
+        if (s < 3) return { key: "confirmed", label: "Confirmed", cls: "live", icon: "check" };
+        return { key: "completed", label: "Completed", cls: "dark", icon: "heart" };
+      }
+
+      function pill(st) {
+        return '<span class="status ' + st.cls + '">' + ICONS[st.icon].replace(/width="18" height="18"/, 'width="12" height="12"') + st.label + '</span>';
+      }
+
+      function paymentLabel(o) {
+        if (o.cancelled) return o.method === "cash" ? "Not charged" : "Refunded";
+        if (o.method === "cash") return Wafra.orderStage(o) === 3 ? "✓ Paid on delivery" : "Payment on Delivery";
+        return "✓ Paid";
+      }
+
+      function findOrder(id) { return Wafra.getOrders().find(function (o) { return o.id === id; }); }
+
+      function openTracking(order) {
+        Wafra.write("wafraOrder", order);
+        location.href = "track-delivery.html";
+      }
+
+      // Puts items back in the shared cart (find-food / donation pages) and opens checkout
+      function orderAgain(items, mode) {
+        let cart = Wafra.readJSON("wafra_cart", []);
+        if (!Array.isArray(cart)) cart = [];
+        items.forEach(function (i) {
+          const id = i.id || i.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+          const same = cart.find(function (c) { return c.id === id && c.mode === mode; });
+          if (same) same.qty += i.qty;
+          else cart.push({ id: id, name: i.name, from: i.business, price: i.price, img: i.image, qty: i.qty, mode: mode, details: i.details || "", unit: i.unit || "" });
+        });
+        Wafra.writeJSON("wafra_cart", cart);
+        try { localStorage.setItem("wafra_checkout_source", "cart"); } catch (e) {}
+        location.href = "checkout.html";
+      }
+
+      async function cancelOrder(o) {
+        const both = o.personal.length && o.donation.length;
+        const yes = await ask({
+          danger: true, icon: "!", title: "Cancel this order?",
+          text: (both ? "This order was paid together with your meal donation, so both will be cancelled. " : "") +
+                (o.method === "cash" ? "You won’t be charged." : "Your payment will be refunded to your card."),
+          keep: "Keep Order", ok: "Cancel Order"
+        });
+        if (!yes) return;
+
+        const orders = Wafra.getOrders();
+        const saved = orders.find(function (x) { return x.id === o.id; });
+        if (!saved || Wafra.orderStage(saved) >= 2) { Wafra.toast("⚠ This order is already on its way and can’t be cancelled."); RENDER.order(o.id); return; }
+        saved.cancelled = true;
+        saved.cancelledAt = Date.now();
+        if (!Wafra.saveOrders(orders)) { Wafra.toast("⚠ Something went wrong. Please try again."); return; }
+
+        Wafra.addNotification({ kind: "orders", icon: "x", title: "Order Cancelled",
+          text: "Your order #" + saved.id + " has been cancelled." + (saved.method === "card" ? " Your refund is on its way." : ""), link: "order:" + saved.id });
+        paintUser();
+        Wafra.toast("Order #" + saved.id + " cancelled");
+        RENDER.order(saved.id);
+      }
+
+
+      /* ================= 1. PROFILE ================= */
+
+      RENDER.profile = function () {
+        profile = Wafra.getProfile();
+        paintUser();
+
+        $("profile-title").textContent = "Welcome Back, " + profile.firstName + "!";
+        $("hero-avatar").innerHTML = avatarInner(profile);
+        $("hero-name").textContent = Wafra.fullName(profile);
+        $("hero-email").textContent = profile.email;
+        $("hero-phone").textContent = Wafra.formatPhone(profile.phone);
+        $("hero-since").textContent = "Member since " + new Date(profile.memberSince).toLocaleString("en-GB", { month: "long", year: "numeric" });
+
+        const rows = [
+          ["Full Name", Wafra.fullName(profile)],
+          ["Email Address", profile.email],
+          ["Phone Number", Wafra.formatPhone(profile.phone)],
+          ["Date of Birth <em style=\"font-style:normal;color:#7a8579\">(optional)</em>", profile.dob ? fmtDate(profile.dob) : ""]
+        ];
+        $("info-grid").innerHTML = rows.map(function (r) {
+          return '<div><dt>' + r[0] + '</dt><dd' + (r[1] ? '>' + esc(r[1]) : ' class="empty">Not provided') + '</dd></div>';
+        }).join("");
+
+        const a = Wafra.getAddress();
+        $("default-address").innerHTML =
+          '<b>' + esc(a.label) + '</b><span class="tag-dark">Default Address</span>' +
+          '<p>' + esc([a.street, a.building].join(", ")) + (a.floor ? '<br>' + esc(a.floor) : '') +
+          '<br>' + esc(a.area + ", " + a.city + " Governorate") + '</p>';
+
+        const orders = Wafra.getOrders();
+        let meals = 0;
+        orders.forEach(function (o) { if (!o.cancelled) meals += Wafra.quantity(o.donation); });
+        $("profile-stats").innerHTML =
+          '<a class="stat" href="#orders"><small>Orders placed</small><strong>' + orders.filter(function (o) { return o.personal.length; }).length + '</strong></a>' +
+          '<a class="stat" href="#donations"><small>Meals donated</small><strong>' + meals + '</strong></a>' +
+          '<a class="stat" href="#addresses"><small>Saved addresses</small><strong>' + Wafra.getAddresses().length + '</strong></a>';
+
+        const changed = Wafra.readJSON("wafra_pw_changed", null);
+        $("pw-note").textContent = changed ? "Last changed on " + fmtDate(changed) : "••••••••••••";
+      };
+
+      $("edit-default-address").addEventListener("click", function () {
+        location.hash = "#address-edit/" + encodeURIComponent(Wafra.getAddress().id);
+      });
+
+
+      /* ================= 2. EDIT PROFILE ================= */
+
+      const edit = { dirty: false, photo: undefined, verifiedEmail: null, code: null, codeFor: null, resendTimer: null };
+      const F = { first: $("in-first"), last: $("in-last"), email: $("in-email"), phone: $("in-phone"), dob: $("in-dob") };
+
+      function setEditAvatar() {
+        const box = $("edit-avatar");
+        const ring = $("photo-ring");
+        const photo = edit.photo === undefined ? profile.photo : edit.photo;
+        box.innerHTML = photo ? avatarInner(profile, photo) : ICONS.user.replace(/width="18" height="18"/, 'width="30" height="30"');
+        box.appendChild(ring);
+        $("photo-remove").hidden = !photo;
+      }
+
+      function fieldError(key, message) {
+        $("f-" + key).classList.toggle("invalid", !!message);
+        $("e-" + key).textContent = message ? "⚠ " + message : "";
+      }
+
+      RENDER["profile-edit"] = function () {
+        if (edit.dirty) return;
+        profile = Wafra.getProfile();
+
+        F.first.value = profile.firstName;
+        F.last.value = profile.lastName;
+        F.email.value = profile.email;
+        F.phone.value = phoneInput(profile.phone);
+        F.dob.value = profile.dob || "";
+        F.dob.max = new Date().toISOString().slice(0, 10);
+
+        edit.photo = undefined;
+        edit.verifiedEmail = edit.code = edit.codeFor = null;
+        $("verify").hidden = true;
+        $("email-tag").hidden = true;
+        $("profile-alert").hidden = true;
+        $("photo-err").textContent = "";
+        Object.keys(F).forEach(function (k) { fieldError(k, ""); });
+
+        setEditAvatar();
+        updateDirty();
+        setTimeout(function () { F.first.focus(); }, 50);
+      };
+
+      function formValues() {
+        return {
+          firstName: F.first.value.trim(), lastName: F.last.value.trim(),
+          email: F.email.value.trim().toLowerCase(), phone: F.phone.value.replace(/\D/g, ""), dob: F.dob.value
+        };
+      }
+
+      function updateDirty() {
+        const v = formValues();
+        edit.dirty = edit.photo !== undefined ||
+          v.firstName !== profile.firstName || v.lastName !== profile.lastName ||
+          v.email !== profile.email || v.phone !== profile.phone || v.dob !== (profile.dob || "");
+        $("save-profile").disabled = !edit.dirty;
+      }
+
+      Object.keys(F).forEach(function (k) {
+        F[k].addEventListener("input", function () {
+          if (k === "phone") F.phone.value = phoneInput(F.phone.value);
+          fieldError(k, "");
+          $("profile-alert").hidden = true;
+          if (k === "email") onEmailInput();
+          updateDirty();
+        });
+      });
+
+      // ---- Email change → verification code ----
+
+      function emailNeedsCheck() {
+        const email = F.email.value.trim().toLowerCase();
+        return email !== profile.email && email !== edit.verifiedEmail;
+      }
+
+      function onEmailInput() {
+        const email = F.email.value.trim().toLowerCase();
+        const tag = $("email-tag");
+        if (email === profile.email) {
+          tag.hidden = true;
+          $("verify").hidden = true;
+        } else if (email === edit.verifiedEmail) {
+          tag.hidden = false; tag.textContent = "Verified"; tag.classList.add("ok");
+          $("verify").hidden = true;
+        } else {
+          tag.hidden = false; tag.textContent = "Not verified yet"; tag.classList.remove("ok");
+          $("verify").hidden = email !== edit.codeFor;
+        }
+      }
+
+      F.email.addEventListener("blur", function () {
+        const email = F.email.value.trim().toLowerCase();
+        if (emailNeedsCheck() && EMAIL_OK.test(email) && email !== edit.codeFor) sendCode();
+      });
+
+      const boxes = [];
+      for (let i = 0; i < 6; i++) {
+        const b = document.createElement("input");
+        b.inputMode = "numeric";
+        b.maxLength = 1;
+        b.setAttribute("aria-label", "Digit " + (i + 1));
+        b.addEventListener("input", function () {
+          b.value = b.value.replace(/\D/g, "").slice(-1);
+          $("code-boxes").classList.remove("bad");
+          $("e-code").textContent = "";
+          if (b.value && boxes[i + 1]) boxes[i + 1].focus();
+          if (codeValue().length === 6) $("verify-btn").focus();
+        });
+        b.addEventListener("keydown", function (e) {
+          if (e.key === "Backspace" && !b.value && boxes[i - 1]) boxes[i - 1].focus();
+        });
+        b.addEventListener("paste", function (e) {
+          const digits = (e.clipboardData.getData("text") || "").replace(/\D/g, "").slice(0, 6);
+          if (!digits) return;
+          e.preventDefault();
+          boxes.forEach(function (x, j) { x.value = digits[j] || ""; });
+          (boxes[digits.length] || $("verify-btn")).focus();
+        });
+        boxes.push(b);
+        $("code-boxes").appendChild(b);
+      }
+
+      function codeValue() { return boxes.map(function (b) { return b.value; }).join(""); }
+
+      function sendCode() {
+        const email = F.email.value.trim().toLowerCase();
+        edit.code = String(Math.floor(100000 + Math.random() * 900000));
+        edit.codeFor = email;
+        boxes.forEach(function (b) { b.value = ""; });
+        $("e-code").textContent = "";
+        $("verify-text").textContent = "We’ve sent a 6-digit confirmation code to " + email +
+          ". Enter it below to confirm the change. Your email stays " + profile.email + " until then.";
+        $("verify").hidden = false;
+
+        // PROTOTYPE ONLY: there is no email server, so the code is shown here.
+        Wafra.toast("Prototype: your code is " + edit.code);
+
+        const resend = $("resend");
+        let left = 30;
+        resend.disabled = true;
+        resend.textContent = "Resend code (" + left + "s)";
+        clearInterval(edit.resendTimer);
+        edit.resendTimer = setInterval(function () {
+          left--;
+          resend.textContent = left > 0 ? "Resend code (" + left + "s)" : "Resend code";
+          if (left <= 0) { clearInterval(edit.resendTimer); resend.disabled = false; }
+        }, 1000);
+      }
+
+      $("resend").addEventListener("click", sendCode);
+
+      $("verify-btn").addEventListener("click", function () {
+        if (codeValue().length < 6) { $("e-code").textContent = "⚠ Enter all 6 digits."; return; }
+        if (codeValue() !== edit.code) {
+          $("code-boxes").classList.add("bad");
+          $("e-code").textContent = "⚠ That code isn’t right. Check your email and try again.";
+          return;
+        }
+        edit.verifiedEmail = F.email.value.trim().toLowerCase();
+        onEmailInput();
+        Wafra.toast("✓ Email verified. Save your changes to finish.");
+        $("save-profile").focus();
+      });
+
+      // ---- Photo ----
+
+      $("photo-input").addEventListener("change", function () {
+        const file = this.files[0];
+        this.value = "";
+        $("photo-err").textContent = "";
+        if (!file) return;
+
+        if (!/^image\/(jpeg|png)$/.test(file.type)) { $("photo-err").textContent = "⚠ Please choose a JPG or PNG image."; return; }
+        if (file.size > 5 * 1024 * 1024) { $("photo-err").textContent = "⚠ This photo is larger than 5 MB. Please choose a smaller one."; return; }
+
+        const ring = $("photo-ring"), bar = $("ring-bar"), text = $("ring-text"), label = $("upload-label");
+        ring.hidden = false;
+        label.style.pointerEvents = "none";
+        label.style.opacity = ".5";
+
+        let shown = 0;
+        function setProgress(p) {
+          shown = p;
+          bar.style.strokeDashoffset = 100.5 * (1 - p / 100);
+          text.textContent = Math.round(p) + "%";
+        }
+        setProgress(0);
+        const fake = setInterval(function () { if (shown < 90) setProgress(shown + 6); }, 60);
+
+        function finish(dataUrl, error) {
+          clearInterval(fake);
+          setProgress(100);
+          setTimeout(function () {
+            ring.hidden = true;
+            label.style.pointerEvents = "";
+            label.style.opacity = "";
+            if (error) { $("photo-err").textContent = "⚠ " + error; return; }
+            edit.photo = dataUrl;
+            setEditAvatar();
+            updateDirty();
+          }, 250);
+        }
+
+        const reader = new FileReader();
+        reader.onerror = function () { finish(null, "We couldn’t read this photo. Please try another one."); };
+        reader.onload = function () {
+          const image = new Image();
+          image.onerror = function () { finish(null, "We couldn’t read this photo. Please try another one."); };
+          image.onload = function () {
+            // Square crop, 256 px: small enough to keep in the browser
+            const size = 256, s = Math.min(image.width, image.height);
+            const canvas = document.createElement("canvas");
+            canvas.width = canvas.height = size;
+            canvas.getContext("2d").drawImage(image, (image.width - s) / 2, (image.height - s) / 2, s, s, 0, 0, size, size);
+            finish(canvas.toDataURL("image/jpeg", 0.85));
+          };
+          image.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      $("photo-remove").addEventListener("click", function () {
+        edit.photo = "";
+        setEditAvatar();
+        updateDirty();
+      });
+
+      // ---- Validate + save ----
+
+      function validateProfile() {
+        const v = formValues();
+        const errors = {};
+        if (!v.firstName) errors.first = "Please enter your first name.";
+        else if (!/^[\p{L} '-]{2,}$/u.test(v.firstName)) errors.first = "Use letters only.";
+        if (!v.lastName) errors.last = "Please enter your last name.";
+        else if (!/^[\p{L} '-]{2,}$/u.test(v.lastName)) errors.last = "Use letters only.";
+        if (!EMAIL_OK.test(v.email)) errors.email = "Please enter a valid email address, like name@example.com.";
+        if (!PHONE_OK.test(v.phone)) errors.phone = "Please enter a valid Egyptian phone number, e.g. 100 123 4567.";
+        if (v.dob) {
+          const d = new Date(v.dob);
+          if (d > new Date()) errors.dob = "Date of birth can’t be in the future.";
+          else if (d.getFullYear() < 1900) errors.dob = "Please check the year.";
+        }
+        Object.keys(F).forEach(function (k) { fieldError(k, errors[k] || ""); });
+        const first = Object.keys(F).find(function (k) { return errors[k]; });
+        if (first) F[first].focus();
+        return !first;
+      }
+
+      $("profile-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!validateProfile()) return;
+
+        if (emailNeedsCheck()) {
+          if (edit.codeFor !== F.email.value.trim().toLowerCase()) sendCode();
+          $("e-code").textContent = "⚠ Please verify your new email before saving.";
+          boxes[0].focus();
+          return;
+        }
+
+        const save = $("save-profile"), cancel = $("cancel-profile");
+        save.disabled = cancel.disabled = true;
+        save.innerHTML = '<span class="spinner" aria-hidden="true"></span> Saving…';
+
+        // Simulated server call. Replace with your backend.
+        setTimeout(function () {
+          const v = formValues();
+          const old = profile;
+          const next = Object.assign({}, profile, v, { photo: edit.photo === undefined ? profile.photo : edit.photo });
+
+          save.textContent = "Save Changes";
+          cancel.disabled = false;
+
+          if (!Wafra.saveProfile(next)) {
+            $("profile-alert").hidden = false;
+            save.disabled = false;
+            return;
+          }
+
+          // Addresses that used the old name / phone get the new ones
+          Wafra.saveAddresses(Wafra.getAddresses().map(function (a) {
+            if (a.fullName === Wafra.fullName(old)) a.fullName = Wafra.fullName(next);
+            if (a.phone === old.phone) a.phone = next.phone;
+            return a;
+          }));
+
+          Wafra.addNotification({ kind: "account", icon: "user", title: "Profile Updated", text: "Your profile information has been successfully updated.", link: "#profile" });
+          profile = next;
+          edit.dirty = false;
+          Wafra.toast("✓ Profile updated successfully");
+          location.hash = "#profile";
+        }, 900);
+      });
+
+      $("cancel-profile").addEventListener("click", function () { location.hash = "#profile"; });
+
+
+      /* ================= 3. MY ORDERS ================= */
+
+      const orderFilter = { q: "", status: "all", date: "all" };
+
+      function ordersMatching(list) {
+        const q = orderFilter.q.toLowerCase();
+        return list.filter(function (o) {
+          const st = orderStatus(o).key;
+          if (orderFilter.status !== "all" && st !== orderFilter.status) return false;
+          if (!inRange(o.placedAt, orderFilter.date)) return false;
+          if (!q) return true;
+          return o.id.toLowerCase().indexOf(q) !== -1 ||
+            o.personal.some(function (i) { return i.name.toLowerCase().indexOf(q) !== -1; });
+        });
+      }
+
+      function orderCard(o) {
+        const st = orderStatus(o);
+        const names = o.personal.map(function (i) { return i.name; });
+        const shops = o.personal.map(function (i) { return i.business; }).filter(function (b, i, a) { return b && a.indexOf(b) === i; });
+        const n = Wafra.quantity(o.personal);
+        const id = esc(o.id);
+
+        return (
+          '<article class="ocard' + (o.cancelled ? " muted" : "") + '">' +
+            '<div class="pic">' + img(o.personal[0].image, o.personal[0].name) + '</div>' +
+            '<div>' +
+              '<div class="head"><b>Order #' + id + '</b>' + pill(st) + '</div>' +
+              '<p class="when">' + fmtDate(o.placedAt, true) + '</p>' +
+              '<p class="names">' + esc(names.slice(0, 3).join(", ")) + (names.length > 3 ? " +" + (names.length - 3) + " more" : "") + '</p>' +
+              '<p class="from">' + esc(shops.join(" · ")) + '</p>' +
+              '<span class="mini-pill">' + n + (n === 1 ? " item" : " items") + '</span>' +
+            '</div>' +
+            '<div class="side">' +
+              '<small>Total</small>' +
+              '<span class="total">' + money(o.personalTotal) + ' + charges</span>' +
+              '<span class="pay">' + paymentLabel(o) + '</span>' +
+              (st.key === "active" ? '<button type="button" class="btn solid" data-act="track" data-id="' + id + '">' + ICONS.scooter.replace(/width="18" height="18"/, 'width="14" height="14"') + ' Track Order</button>' : '') +
+              '<a class="btn" href="#order/' + encodeURIComponent(o.id) + '">View Details</a>' +
+              (st.key !== "active" ? '<button type="button" class="btn" data-act="reorder" data-id="' + id + '">' + ICONS.reorder + ' Reorder</button>' : '') +
+            '</div>' +
+          '</article>'
+        );
+      }
+
+      let liveTimer = null;
+
+      function drawOrders() {
+        const box = $("orders-list");
+        let all;
+        try { all = Wafra.loadOrders(); }
+        catch (e) {
+          $("order-stats").innerHTML = "";
+          box.innerHTML = state(ICONS.alert, "We Couldn’t Load Your Orders", "Something went wrong while loading your order history. Please try again.",
+            '<button type="button" class="btn solid big" id="orders-retry">' + ICONS.reorder + ' Try Again</button>');
+          $("orders-retry").onclick = function () { RENDER.orders(); };
+          return;
+        }
+
+        const orders = all.filter(function (o) { return o.personal.length; });
+        const count = function (k) { return orders.filter(function (o) { return orderStatus(o).key === k; }).length; };
+        $("order-stats").innerHTML =
+          '<div class="stat icon"><span class="circle-icon">' + ICONS.list + '</span><div><strong>' + orders.length + '</strong><small>Total Orders</small></div></div>' +
+          '<div class="stat icon"><span class="circle-icon">' + ICONS.scooter + '</span><div><strong>' + count("active") + '</strong><small>Active Orders</small></div></div>' +
+          '<div class="stat icon"><span class="circle-icon">' + ICONS.check + '</span><div><strong>' + count("delivered") + '</strong><small>Completed Orders</small></div></div>';
+
+        if (!orders.length) {
+          box.innerHTML = state(ICONS.bag, "No Orders Yet", "You haven’t placed any orders yet. Discover delicious meals and find your next favorite.",
+            '<a href="find-food.html" class="btn solid big">Explore Meals →</a>');
+          return;
+        }
+
+        const shown = ordersMatching(orders);
+        if (!shown.length) {
+          box.innerHTML = orderFilter.q
+            ? state(ICONS.search, "No Results Found", "We couldn’t find any orders matching “" + esc(orderFilter.q) + "”. Try a different order number or meal name.",
+                '<button type="button" class="btn big" id="clear-order-search">Clear Search</button>')
+            : state(ICONS.list, "No Orders Match These Filters", "There are no orders for the filters you picked. Try changing your filters to see more.",
+                '<button type="button" class="btn big" id="reset-order-filters">Reset Filters</button>');
+          const c = $("clear-order-search"), r = $("reset-order-filters");
+          if (c) c.onclick = function () { orderFilter.q = ""; $("order-search").value = ""; drawOrders(); $("order-search").focus(); };
+          if (r) r.onclick = function () { orderFilter.status = orderFilter.date = "all"; $("order-status").value = $("order-date").value = "all"; drawOrders(); };
+          return;
+        }
+
+        box.innerHTML = shown.map(orderCard).join("");
+      }
+
+      $("orders-list").addEventListener("click", function (e) {
+        const t = e.target.closest("[data-act]");
+        if (!t) return;
+        const o = findOrder(t.dataset.id);
+        if (!o) return;
+        if (t.dataset.act === "track") openTracking(o);
+        if (t.dataset.act === "reorder") orderAgain(o.personal, "buy");
+      });
+
+      $("order-search").addEventListener("input", function () { orderFilter.q = this.value.trim(); drawOrders(); });
+      $("order-status").addEventListener("change", function () { orderFilter.status = this.value; drawOrders(); });
+      $("order-date").addEventListener("change", function () { orderFilter.date = this.value; drawOrders(); });
+
+      RENDER.orders = function () {
+        $("orders-list").innerHTML = skeleton(2);
+        setTimeout(drawOrders, 350);     // later: replace with the real request to your backend
+      };
+
+      // ---- Order details ----
+
+      RENDER.order = function (id) {
+        const o = findOrder(id);
+        const box = $("order-detail");
+        if (!o || !o.personal.length) {
+          $("od-title").textContent = "Order not found";
+          $("od-status").innerHTML = "";
+          box.innerHTML = state(ICONS.search, "We Couldn’t Find This Order", "It may have been removed from your history.", '<a href="#orders" class="btn solid big">Back to My Orders</a>');
+          return;
+        }
+
+        const st = orderStatus(o);
+        const stage = Wafra.orderStage(o);
+        const a = o.address || {};
+        $("od-title").textContent = "Order #" + o.id;
+        $("od-status").innerHTML = pill(st);
+
+        let eta = "—";
+        if (!o.cancelled) {
+          if (stage < 2) eta = '25–35 minutes <small>(sample estimate)</small>';
+          else if (stage === 2) {
+            const p = (Date.now() - o.placedAt - Wafra.TRACK_TIMES.confirm - Wafra.TRACK_TIMES.prepare) / Wafra.TRACK_TIMES.ride;
+            const m = Math.max(1, Math.round(25 * (1 - p)));
+            eta = "About " + m + (m === 1 ? " minute" : " minutes") + " <small>(sample estimate)</small>";
+          } else {
+            eta = "Delivered at " + new Date(o.placedAt + Wafra.TRACK_TIMES.confirm + Wafra.TRACK_TIMES.prepare + Wafra.TRACK_TIMES.ride).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+          }
+        }
+
+        const payStatus = o.cancelled ? (o.method === "cash" ? "Not charged" : "Refunded")
+          : o.method === "cash" ? (stage === 3 ? "Paid on delivery" : "Pay on delivery") : "Paid";
+
+        const totalLabel = o.cancelled ? (o.method === "cash" ? "Total (not charged)" : "Total Refunded")
+          : o.method === "cash" && stage < 3 ? "Total to Pay on Delivery" : "Total Paid";
+
+        box.innerHTML =
+          '<div class="acc-card"><div class="card-top"><div><h2>Order Information</h2></div></div><dl class="kv">' +
+            '<div><dt>Order Number</dt><dd>#' + esc(o.id) + '</dd></div>' +
+            '<div><dt>Order Date</dt><dd>' + fmtDate(o.placedAt, true) + '</dd></div>' +
+            '<div><dt>Order Status</dt><dd>' + st.label + '</dd></div>' +
+            '<div><dt>Payment Method</dt><dd>' + (o.method === "cash" ? "Cash on Delivery" : (o.cardBrand ? o.cardBrand + " card" : "Credit / Debit Card")) + '</dd></div>' +
+            '<div><dt>Payment Status</dt><dd>' + payStatus + '</dd></div>' +
+            (o.cancelled ? '<div><dt>Cancelled On</dt><dd>' + fmtDate(o.cancelledAt, true) + '</dd></div>' : '') +
+          '</dl></div>' +
+
+          '<div class="acc-card"><div class="card-top"><div><h2>Ordered Items</h2></div></div>' + o.personal.map(Wafra.lineHTML).join("") + '</div>' +
+
+          '<div class="acc-card"><div class="card-top"><div><h2>Delivery Information</h2></div></div><dl class="kv two">' +
+            '<div><dt>Delivering To</dt><dd>' + esc(a.fullName || "") + '<p>' + esc([a.street, a.building, a.floor].filter(Boolean).join(", ")) + '<br>' + esc([a.area, a.city ? a.city + " Governorate" : ""].filter(Boolean).join(", ")) + '</p></dd></div>' +
+            '<div><dt>Delivery Status</dt><dd>' + st.label + '</dd></div>' +
+            '<div><dt>Estimated Arrival</dt><dd>' + eta + '</dd></div>' +
+            '<div><dt>Delivery Fee</dt><dd>According to the applicable delivery rules</dd></div>' +
+            (o.directions ? '<div><dt>Delivery Instructions</dt><dd><p>' + esc(o.directions) + '</p></dd></div>' : '') +
+          '</dl></div>' +
+
+          '<div class="acc-card"><div class="card-top"><div><h2>Payment Summary</h2></div></div>' +
+            Wafra.rowHTML("Subtotal", money(o.personalTotal)) +
+            Wafra.rowHTML("Delivery Fee", "According to the applicable delivery rules", true) +
+            (o.combined ? Wafra.rowHTML("Meal Donation (#" + Wafra.donationId(o) + ")", money(o.donationTotal)) : '') +
+            '<div class="sum-row total"><span>' + totalLabel + '</span><span>' + money(o.personalTotal + (o.combined ? o.donationTotal : 0)) + ' + applicable charges</span></div>' +
+            (o.donation.length ? '<p class="linked">♡ This order also included a meal donation. <a href="#donation/' + encodeURIComponent(o.id) + '">View donation #' + Wafra.donationId(o) + '</a></p>' : '') +
+          '</div>' +
+
+          '<div class="detail-actions">' +
+            (st.key === "active" ? '<button type="button" class="btn solid big" id="od-track">' + ICONS.scooter.replace(/width="18" height="18"/, 'width="15" height="15"') + ' Track Order</button>' : '') +
+            (st.key !== "active" ? '<button type="button" class="btn solid big" id="od-reorder">' + ICONS.reorder + ' Reorder</button>' : '') +
+            (!o.cancelled && stage < 2 ? '<button type="button" class="btn danger big" id="od-cancel">Cancel Order</button>' : '') +
+          '</div>';
+
+        if ($("od-track")) $("od-track").onclick = function () { openTracking(o); };
+        if ($("od-reorder")) $("od-reorder").onclick = function () { orderAgain(o.personal, "buy"); };
+        if ($("od-cancel")) $("od-cancel").onclick = function () { cancelOrder(o); };
+      };
+
+
+      /* ================= 4. MY DONATIONS ================= */
+
+      const donationFilter = { q: "", status: "all", date: "all" };
+
+      function donationCard(o) {
+        const st = donationStatus(o);
+        const c = o.choice;
+        const own = c && c.mode === "own" && c.charity;
+        const n = Wafra.quantity(o.donation);
+        const items = o.donation.slice(0, 3).map(function (i) {
+          return '<p class="dline">' + esc(i.name) + '<small>' + esc(i.business) + ' · ' + money(i.price) + ' × ' + i.qty + '</small></p>';
+        }).join("") + (o.donation.length > 3 ? '<p class="from">+' + (o.donation.length - 3) + ' more</p>' : '');
+
+        return (
+          '<article class="ocard' + (o.cancelled ? " muted" : "") + '">' +
+            '<div class="pic' + (o.donation.length > 1 ? " two" : "") + '">' + img(o.donation[0].image, o.donation[0].name) + (o.donation[1] ? img(o.donation[1].image, o.donation[1].name) : '') + '</div>' +
+            '<div>' +
+              '<div class="head"><b>Donation #' + esc(Wafra.donationId(o)) + '</b>' + pill(st) + '</div>' +
+              '<p class="when">' + fmtDate(o.placedAt, true) + '</p>' +
+              items +
+              '<span class="mini-pill">' + n + (n === 1 ? " meal" : " meals") + (o.cancelled ? " · not donated" : " donated") + '</span>' +
+              (st.key === "pending" ? ' <span class="mini-pill wait">⏱ Waiting for confirmation</span>' : '') +
+              '<div class="charity">' +
+                (own ? '<span class="logo-box">' + ICONS.heart + '<img src="' + esc(c.charity.logo) + '" alt="" onerror="this.remove()"></span><span>Selected charity: <b>' + esc(c.charity.name) + '</b></span>'
+                     : '<span class="circle-icon sm">' + ICONS.heart + '</span><b>Selected by Wafra</b>') +
+              '</div>' +
+            '</div>' +
+            '<div class="side">' +
+              '<small>Donation Total</small><span class="total">' + money(o.donationTotal) + '</span>' +
+              '<a class="btn" href="#donation/' + encodeURIComponent(o.id) + '">View Donation Details</a>' +
+              (st.key === "completed" || st.key === "cancelled" ? '<button type="button" class="btn" data-again="' + esc(o.id) + '">' + ICONS.heart.replace(/width="18" height="18"/, 'width="13" height="13"') + ' Donate Again</button>' : '') +
+            '</div>' +
+          '</article>'
+        );
+      }
+
+      function drawDonations() {
+        const box = $("donations-list");
+        let all;
+        try { all = Wafra.loadOrders(); }
+        catch (e) {
+          $("donation-stats").innerHTML = "";
+          box.innerHTML = state(ICONS.alert, "We Couldn’t Load Your Donations", "Something went wrong while loading your donation history. Please try again.",
+            '<button type="button" class="btn solid big" id="donations-retry">' + ICONS.reorder + ' Try Again</button>');
+          $("donations-retry").onclick = function () { RENDER.donations(); };
+          return;
+        }
+
+        const list = all.filter(function (o) { return o.donation.length; });
+        let meals = 0, pending = 0;
+        list.forEach(function (o) {
+          const st = donationStatus(o).key;
+          if (st !== "cancelled") meals += Wafra.quantity(o.donation);
+          if (st === "pending") pending++;
+        });
+
+        $("donation-stats").innerHTML =
+          '<div class="stat icon"><span class="circle-icon">' + ICONS.fork + '</span><div><strong>' + meals + '</strong><small>Total Meals Donated</small></div></div>' +
+          '<div class="stat icon"><span class="circle-icon">' + ICONS.heart + '</span><div><strong>' + list.length + '</strong><small>Donation Orders</small></div></div>' +
+          '<div class="stat icon"><span class="circle-icon">' + ICONS.clock + '</span><div><strong>' + pending + '</strong><small>Pending Donations</small></div></div>';
+
+        if (!list.length) {
+          box.innerHTML = state(ICONS.heart, "No Donations Yet", "Choose a meal to donate and it will reach someone in need through a charity you trust.",
+            '<a href="donation.html" class="btn solid big">Donate a Meal →</a>');
+          return;
+        }
+
+        const q = donationFilter.q.toLowerCase();
+        const shown = list.filter(function (o) {
+          if (donationFilter.status !== "all" && donationStatus(o).key !== donationFilter.status) return false;
+          if (!inRange(o.placedAt, donationFilter.date)) return false;
+          if (!q) return true;
+          return Wafra.donationId(o).toLowerCase().indexOf(q) !== -1 || o.id.toLowerCase().indexOf(q) !== -1 ||
+            o.donation.some(function (i) { return i.name.toLowerCase().indexOf(q) !== -1; });
+        });
+
+        if (!shown.length) {
+          box.innerHTML = q
+            ? state(ICONS.search, "No Results Found", "We couldn’t find any donations matching “" + esc(donationFilter.q) + "”.", '<button type="button" class="btn big" id="clear-don-search">Clear Search</button>')
+            : state(ICONS.list, "No Donations Match These Filters", "Try a different status or date to see more.", '<button type="button" class="btn big" id="reset-don-filters">Reset Filters</button>');
+          const c = $("clear-don-search"), r = $("reset-don-filters");
+          if (c) c.onclick = function () { donationFilter.q = ""; $("donation-search").value = ""; drawDonations(); };
+          if (r) r.onclick = function () { setDonationChip("all"); donationFilter.date = "all"; $("donation-date").value = "all"; drawDonations(); };
+          return;
+        }
+
+        box.innerHTML = shown.map(donationCard).join("");
+      }
+
+      function setDonationChip(status) {
+        donationFilter.status = status;
+        document.querySelectorAll("#donation-chips button").forEach(function (b) {
+          const on = b.dataset.status === status;
+          b.classList.toggle("on", on);
+          b.setAttribute("aria-pressed", on);
+        });
+      }
+
+      $("donation-chips").addEventListener("click", function (e) {
+        const b = e.target.closest("button");
+        if (!b) return;
+        setDonationChip(b.dataset.status);
+        drawDonations();
+      });
+      $("donation-search").addEventListener("input", function () { donationFilter.q = this.value.trim(); drawDonations(); });
+      $("donation-date").addEventListener("change", function () { donationFilter.date = this.value; drawDonations(); });
+      $("donations-list").addEventListener("click", function (e) {
+        const t = e.target.closest("[data-again]");
+        if (t) { const o = findOrder(t.dataset.again); if (o) orderAgain(o.donation, "donate"); }
+      });
+
+      RENDER.donations = function () {
+        $("donations-list").innerHTML = skeleton(2);
+        setTimeout(drawDonations, 350);
+      };
+
+      // ---- Donation details ----
+
+      RENDER.donation = function (id) {
+        const o = findOrder(id);
+        const box = $("donation-detail");
+        if (!o || !o.donation.length) {
+          $("dd-title").textContent = "Donation not found";
+          $("dd-status").innerHTML = "";
+          box.innerHTML = state(ICONS.search, "We Couldn’t Find This Donation", "It may have been removed from your history.", '<a href="#donations" class="btn solid big">Back to My Donations</a>');
+          return;
+        }
+
+        const st = donationStatus(o);
+        const c = o.choice;
+        const own = c && c.mode === "own" && c.charity;
+        $("dd-title").textContent = "Donation #" + Wafra.donationId(o);
+        $("dd-status").innerHTML = pill(st);
+
+        const what = {
+          pending: "We’re confirming your donation with the charity.",
+          confirmed: "Your meals are being prepared and will be delivered to the charity.",
+          completed: "Your meals were delivered to the charity. Thank you for making a difference!",
+          cancelled: o.method === "cash" ? "This donation was cancelled." : "This donation was cancelled and your payment will be refunded."
+        }[st.key];
+
+        box.innerHTML =
+          '<div class="acc-card"><div class="card-top"><div><h2>Donation Information</h2></div></div><dl class="kv">' +
+            '<div><dt>Donation Number</dt><dd>#' + esc(Wafra.donationId(o)) + '</dd></div>' +
+            '<div><dt>Donation Date</dt><dd>' + fmtDate(o.placedAt, true) + '</dd></div>' +
+            '<div><dt>Status</dt><dd>' + st.label + '<p>' + what + '</p></dd></div>' +
+            '<div><dt>Payment Method</dt><dd>' + (o.cardBrand ? o.cardBrand + " card" : "Credit / Debit Card") + '</dd></div>' +
+            '<div><dt>Meals Donated</dt><dd>' + Wafra.quantity(o.donation) + '</dd></div>' +
+            (o.personal.length ? '<div><dt>Paid Together With</dt><dd><a class="btn link" href="#order/' + encodeURIComponent(o.id) + '">Order #' + esc(o.id) + '</a></dd></div>' : '') +
+          '</dl></div>' +
+
+          '<div class="acc-card"><div class="card-top"><div><h2>Donated Meals</h2></div></div>' + o.donation.map(Wafra.lineHTML).join("") + '</div>' +
+
+          '<div class="acc-card"><div class="card-top"><div><h2>Charity</h2></div></div>' +
+            '<div class="donation-row">' +
+              (own ? '<span class="logo-box">' + ICONS.heart + '<img src="' + esc(c.charity.logo) + '" alt="" onerror="this.remove()"></span>' : '<span class="logo-box">' + ICONS.heart + '</span>') +
+              '<div class="grow"><b>' + (own ? esc(c.charity.name) : "Selected by Wafra") + '</b>' +
+              (own ? '<p lang="ar" dir="rtl" style="text-align:left">' + esc(c.charity.arabic) + '</p>' : '') +
+              '<p>' + (own ? "Wafra delivers your donated meals directly to this charity." : "Wafra matches your meals with a trusted partner charity that needs them most.") + '</p></div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="acc-card"><div class="card-top"><div><h2>Payment Summary</h2></div></div>' +
+            Wafra.rowHTML("Donation Subtotal", money(o.donationTotal)) +
+            '<div class="sum-row total"><span>' + (o.cancelled ? "Total Refunded" : "Total Paid") + '</span><span>' + money(o.donationTotal) + '</span></div>' +
+            '<p class="fine" style="margin-top:12px;color:#526055;font-size:12px">Donated meals are food items purchased for donation. They are not a monetary donation to Wafra.</p>' +
+          '</div>' +
+
+          '<div class="detail-actions">' +
+            '<button type="button" class="btn solid big" id="dd-again">' + ICONS.heart.replace(/width="18" height="18"/, 'width="14" height="14"') + ' Donate Again</button>' +
+            (o.personal.length ? '<a class="btn big" href="#order/' + encodeURIComponent(o.id) + '">View Order</a>' : '') +
+          '</div>';
+
+        $("dd-again").onclick = function () { orderAgain(o.donation, "donate"); };
+      };
+
+
+      /* ================= 5. SAVED ADDRESSES ================= */
+
+      const GOVERNORATES = ["Cairo", "Giza", "Alexandria", "Qalyubia", "Sharqia", "Dakahlia", "Gharbia", "Monufia", "Beheira", "Kafr El Sheikh",
+        "Damietta", "Port Said", "Ismailia", "Suez", "Faiyum", "Beni Suef", "Minya", "Asyut", "Sohag", "Qena", "Luxor", "Aswan",
+        "Red Sea", "Matrouh", "North Sinai", "South Sinai", "New Valley"];
+
+      $("a-gov").innerHTML = '<option value="">Select a governorate</option>' +
+        GOVERNORATES.map(function (g) { return '<option value="' + g + '">' + g + ' Governorate</option>'; }).join("");
+
+      function labelIcon(label) {
+        if (label === "Home") return ICONS.house;
+        if (label === "Work") return ICONS.work;
+        return ICONS.pin;
+      }
+
+      RENDER.addresses = function () {
+        const list = Wafra.getAddresses();
+
+        $("address-list").innerHTML = list.map(function (a) {
+          const id = esc(a.id);
+          return (
+            '<article class="addr-card' + (a.isDefault ? " is-default" : "") + '">' +
+              '<h3><span class="circle-icon sm">' + labelIcon(a.label) + '</span>' + esc(a.label) +
+                (a.isDefault ? '<span class="tag-dark">Default Address</span>' : '<span class="tag-soft">Saved Address</span>') + '</h3>' +
+              '<div class="who"><b>' + esc(a.fullName) + '</b><span>' + esc(Wafra.formatPhone(a.phone)) + '</span></div>' +
+              '<p>' + esc(a.street + ", " + Wafra.buildingText(a)) + (Wafra.floorText(a) ? '<br>' + esc(Wafra.floorText(a)) : '') +
+                '<br>' + esc(a.area + ", " + a.governorate + " Governorate") + '</p>' +
+              (a.instructions ? '<div class="instr"><small>DELIVERY INSTRUCTIONS</small>' + esc(a.instructions) + '</div>' : '') +
+              '<div class="actions">' +
+                '<a class="btn" href="#address-edit/' + encodeURIComponent(a.id) + '">' + ICONS.edit + ' Edit</a>' +
+                (list.length > 1 ? '<button type="button" class="btn danger" data-delete="' + id + '">' + ICONS.trash + ' Delete</button>' : '') +
+                (a.isDefault ? '' : '<button type="button" class="btn" data-default="' + id + '">Set as Default</button>') +
+              '</div>' +
+            '</article>'
+          );
+        }).join("") +
+        '<a class="addr-add" href="#address-new"><span><span class="plus">' + ICONS.check.replace('<path d="m5 12 5 5L20 7"></path>', '<path d="M12 5v14M5 12h14"></path>') + '</span>Add New Address<small>Save another place for your personal orders.</small></span></a>';
+      };
+
+      $("address-list").addEventListener("click", async function (e) {
+        const t = e.target.closest("button");
+        if (!t) return;
+        const list = Wafra.getAddresses();
+
+        if (t.dataset.default) {
+          list.forEach(function (a) { a.isDefault = a.id === t.dataset.default; });
+          if (!Wafra.saveAddresses(list)) { Wafra.toast("⚠ Something went wrong. Please try again."); return; }
+          const a = list.find(function (x) { return x.isDefault; });
+          Wafra.addNotification({ kind: "account", icon: "pin", title: "Default Address Updated", text: "“" + a.label + "” is now your default delivery address.", link: "#addresses" });
+          paintUser();
+          RENDER.addresses();
+          Wafra.toast("✓ Default address updated. It will be used at checkout.");
+        }
+
+        if (t.dataset.delete) {
+          const target = list.find(function (a) { return a.id === t.dataset.delete; });
+          const yes = await ask({ danger: true, icon: "🗑", title: "Delete this address?", text: "“" + target.label + "” will be removed from your saved addresses.", keep: "Keep Address", ok: "Delete" });
+          if (!yes) return;
+          const rest = list.filter(function (a) { return a !== target; });
+          if (target.isDefault && rest.length) rest[0].isDefault = true;
+          if (!Wafra.saveAddresses(rest)) { Wafra.toast("⚠ Something went wrong. Please try again."); return; }
+          RENDER.addresses();
+          Wafra.toast("Address deleted");
+        }
+      });
+
+      // ---- Add / edit address view ----
+
+      const addr = { dirty: false, editing: null, snapshot: "" };
+      const A = {
+        label: $("a-label"), name: $("a-name"), phone: $("a-phone"), gov: $("a-gov"), area: $("a-area"),
+        street: $("a-street"), building: $("a-building"), floor: $("a-floor"), apartment: $("a-apartment"), notes: $("a-notes")
+      };
+
+      function addrValues() {
+        return {
+          label: A.label.value, fullName: A.name.value.trim(), phone: A.phone.value.replace(/\D/g, ""), governorate: A.gov.value,
+          area: A.area.value.trim(), street: A.street.value.trim(), building: A.building.value.trim(),
+          floor: A.floor.value.trim(), apartment: A.apartment.value.trim(), instructions: A.notes.value.trim(),
+          isDefault: $("a-default").checked
+        };
+      }
+
+      function addrError(key, message) {
+        const f = $("fa-" + key);
+        f.classList.toggle("invalid", !!message);
+        f.querySelector(".err").textContent = message ? "⚠ " + message : "";
+      }
+
+      function addrDirtyCheck() { addr.dirty = JSON.stringify(addrValues()) !== addr.snapshot; }
+
+      Object.keys(A).forEach(function (k) {
+        A[k].addEventListener("input", function () {
+          if (k === "phone") A.phone.value = phoneInput(A.phone.value);
+          addrError(k, "");
+          addrDirtyCheck();
+        });
+        A[k].addEventListener("change", addrDirtyCheck);
+      });
+      $("a-default").addEventListener("change", addrDirtyCheck);
+
+      function openAddressForm(a) {
+        addr.editing = a ? a.id : null;
+        $("af-crumb").textContent = $("af-title").textContent = a ? "Edit Address" : "Add New Address";
+        $("af-lead").textContent = a ? "Update your saved delivery address information." : "Add a delivery address to make placing your personal orders easier.";
+        $("address-save").textContent = a ? "Save Changes" : "Save Address";
+
+        A.label.value = a ? (Array.from(A.label.options).some(function (o) { return o.value === a.label; }) ? a.label : "Other") : "";
+        A.name.value = a ? a.fullName : Wafra.fullName(profile);
+        A.phone.value = phoneInput(a ? a.phone : profile.phone);
+        A.gov.value = a ? a.governorate : "";
+        A.area.value = a ? a.area : "";
+        A.street.value = a ? a.street : "";
+        A.building.value = a ? a.building : "";
+        A.floor.value = a ? a.floor : "";
+        A.apartment.value = a ? a.apartment : "";
+        A.notes.value = a ? a.instructions : "";
+
+        const box = $("a-default");
+        const list = Wafra.getAddresses();
+        box.checked = a ? !!a.isDefault : false;
+        box.disabled = !!(a && a.isDefault);   // the default stays default until another one is chosen
+
+        Object.keys(A).forEach(function (k) { addrError(k, ""); });
+        addr.snapshot = JSON.stringify(addrValues());
+        addr.dirty = false;
+        setTimeout(function () { (a ? A.street : A.label).focus(); }, 60);
+        return list;
+      }
+
+      RENDER["address-new"] = function () { if (!addr.dirty) openAddressForm(null); };
+      RENDER["address-edit"] = function (id) {
+        if (addr.dirty) return;
+        const a = Wafra.getAddresses().find(function (x) { return x.id === id; });
+        if (!a) { location.replace("#addresses"); return; }
+        openAddressForm(a);
+      };
+
+      $("address-cancel").addEventListener("click", function () { location.hash = "#addresses"; });
+
+      $("address-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const v = addrValues();
+        const errors = {};
+        if (!v.label) errors.label = "Please choose a label.";
+        if (v.fullName.length < 3) errors.name = "Please enter the recipient’s full name.";
+        if (!PHONE_OK.test(v.phone)) errors.phone = "Please enter a valid Egyptian phone number, e.g. 100 123 4567.";
+        if (!v.governorate) errors.gov = "Please select a governorate.";
+        if (!v.area) errors.area = "Please enter the city or area.";
+        if (!v.street) errors.street = "Please enter the street name.";
+        if (!v.building) errors.building = "Please enter the building or house number.";
+        Object.keys(A).forEach(function (k) { addrError(k, errors[k] || ""); });
+        const first = Object.keys(A).find(function (k) { return errors[k]; });
+        if (first) { A[first].focus(); return; }
+
+        const btn = $("address-save");
+        const label = btn.textContent;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Saving…';
+
+        setTimeout(function () {
+          let list = Wafra.getAddresses();
+          const makeDefault = v.isDefault;
+          delete v.isDefault;
+
+          if (addr.editing) list = list.map(function (a) { return a.id === addr.editing ? Object.assign(a, v) : a; });
+          else list.push(Object.assign({ id: "a" + Date.now(), isDefault: false }, v));
+
+          const savedId = addr.editing || list[list.length - 1].id;
+          if (makeDefault) list.forEach(function (a) { a.isDefault = a.id === savedId; });
+          if (!list.some(function (a) { return a.isDefault; })) list[0].isDefault = true;
+
+          btn.disabled = false;
+          btn.textContent = label;
+
+          if (!Wafra.saveAddresses(list)) { Wafra.toast("⚠ Something went wrong. Your address couldn’t be saved."); return; }
+
+          Wafra.addNotification({ kind: "account", icon: "pin", title: addr.editing ? "Address Updated" : "New Address Added",
+            text: "Your saved delivery address “" + v.label + "” has been successfully " + (addr.editing ? "updated." : "added."), link: "#addresses" });
+          Wafra.toast(addr.editing ? "✓ Address updated" : "✓ Address added");
+          addr.dirty = false;
+          paintUser();
+          location.hash = "#addresses";
+        }, 500);
+      });
+
+
+      /* ================= 6. NOTIFICATIONS ================= */
+
+      const notifView = { tab: "all", shown: 8 };
+
+      function goToLink(link) {
+        if (!link) return;
+        if (link.indexOf("track:") === 0) { const o = findOrder(link.slice(6)); if (o) openTracking(o); return; }
+        if (link.indexOf("order:") === 0) { location.hash = "#order/" + encodeURIComponent(link.slice(6)); return; }
+        if (link.indexOf("donation:") === 0) { location.hash = "#donation/" + encodeURIComponent(link.slice(9)); return; }
+        if (link.charAt(0) === "#") { location.hash = link; return; }
+        location.href = link;
+      }
+
+      function drawNotifications() {
+        const box = $("notif-list");
+        let all;
+        try { all = Wafra.loadNotifications(); }
+        catch (e) {
+          box.innerHTML = state(ICONS.alert, "Couldn’t Load Notifications", "We’re having trouble loading your notifications. Please try again.",
+            '<button type="button" class="btn solid big" id="notif-retry">' + ICONS.reorder + ' Try Again</button>');
+          $("notif-retry").onclick = function () { RENDER.notifications(); };
+          $("load-more").hidden = true;
+          return;
+        }
+
+        const unread = all.filter(function (n) { return !n.read; });
+        $("unread-pill").textContent = unread.length ? unread.length + " Unread Notification" + (unread.length === 1 ? "" : "s") : "";
+        $("count-all").textContent = all.length;
+        $("count-unread").textContent = unread.length;
+        $("mark-all").disabled = unread.length === 0;
+
+        const list = notifView.tab === "unread" ? unread : all;
+
+        if (!list.length) {
+          box.innerHTML = notifView.tab === "unread"
+            ? state(ICONS.check, "You’re All Caught Up!", "You have no unread notifications. Check back later for updates.")
+            : state(ICONS.bell, "No Notifications Yet", "There’s nothing here right now. We’ll let you know when there’s something new.");
+          $("load-more").hidden = true;
+          return;
+        }
+
+        box.innerHTML = list.slice(0, notifView.shown).map(function (n) {
+          const id = esc(n.id);
+          return (
+            '<div class="nrow' + (n.read ? "" : " unread") + '">' +
+              '<span class="circle-icon">' + (ICONS[n.icon] || ICONS.bell) + '</span>' +
+              '<button type="button" class="nbody" data-open="' + id + '"><b>' + esc(n.title) + '</b><p>' + esc(n.text) + '</p></button>' +
+              '<time datetime="' + new Date(n.time).toISOString() + '">' + ago(n.time) + '</time>' +
+              (n.read ? '' : '<span class="dot" aria-label="Unread"></span>') +
+              '<button type="button" class="more" data-menu="' + id + '" aria-label="More options" aria-expanded="false" aria-haspopup="menu">⋯</button>' +
+              '<div class="nmenu" role="menu" id="menu-' + id + '" hidden>' +
+                '<button type="button" role="menuitem" data-toggle="' + id + '">' + ICONS.check.replace(/width="18" height="18"/, 'width="14" height="14"') + (n.read ? " Mark as unread" : " Mark as read") + '</button>' +
+                '<button type="button" role="menuitem" class="danger" data-remove="' + id + '">' + ICONS.trash + ' Delete notification</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+
+        $("load-more").hidden = list.length <= notifView.shown;
+      }
+
+      function closeMenus() {
+        document.querySelectorAll(".nmenu").forEach(function (m) { m.hidden = true; });
+        document.querySelectorAll(".nrow .more").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
+      }
+
+      function updateNotification(id, change) {
+        const all = Wafra.getNotifications();
+        const n = all.find(function (x) { return x.id === id; });
+        if (!n) return null;
+        const result = change(all, n);
+        if (!Wafra.saveNotifications(result || all)) { Wafra.toast("⚠ Something went wrong. We couldn’t update this notification."); return null; }
+        paintUser();
+        return n;
+      }
+
+      $("notif-list").addEventListener("click", async function (e) {
+        const menuBtn = e.target.closest("[data-menu]");
+        if (menuBtn) {
+          const menu = $("menu-" + menuBtn.dataset.menu);
+          const open = menu.hidden;
+          closeMenus();
+          menu.hidden = !open;
+          menuBtn.setAttribute("aria-expanded", open);
+          if (open) menu.querySelector("button").focus();
+          return;
+        }
+
+        const toggle = e.target.closest("[data-toggle]");
+        if (toggle) { updateNotification(toggle.dataset.toggle, function (all, n) { n.read = !n.read; }); drawNotifications(); return; }
+
+        const remove = e.target.closest("[data-remove]");
+        if (remove) {
+          closeMenus();
+          const yes = await ask({ danger: true, icon: "🗑", title: "Delete Notification?", text: "Are you sure you want to delete this notification?", keep: "Cancel", ok: "Delete" });
+          if (!yes) return;
+          updateNotification(remove.dataset.remove, function (all, n) { return all.filter(function (x) { return x !== n; }); });
+          drawNotifications();
+          Wafra.toast("Notification deleted");
+          return;
+        }
+
+        const open = e.target.closest("[data-open]");
+        if (open) {
+          const n = updateNotification(open.dataset.open, function (all, x) { x.read = true; });
+          if (n && n.link) goToLink(n.link); else drawNotifications();
+        }
+      });
+
+      document.addEventListener("click", function (e) { if (!e.target.closest(".nmenu, [data-menu]")) closeMenus(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenus(); });
+
+      document.querySelectorAll(".tabs button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          notifView.tab = b.dataset.view;
+          notifView.shown = 8;
+          document.querySelectorAll(".tabs button").forEach(function (x) {
+            const on = x === b;
+            x.classList.toggle("on", on);
+            x.setAttribute("aria-selected", on);
+          });
+          drawNotifications();
+        });
+      });
+
+      $("load-more").addEventListener("click", function () { notifView.shown += 8; drawNotifications(); });
+
+      $("mark-all").addEventListener("click", function () {
+        const all = Wafra.getNotifications();
+        if (!all.some(function (n) { return !n.read; })) return;
+        if (!Wafra.saveNotifications(all.map(function (n) { n.read = true; return n; }))) { Wafra.toast("⚠ Something went wrong. Please try again."); return; }
+        paintUser();
+        drawNotifications();
+        Wafra.toast("✓ All notifications marked as read");
+      });
+
+      RENDER.notifications = function () {
+        $("notif-list").innerHTML = skeleton(3);
+        setTimeout(drawNotifications, 300);
+      };
+
+
+      /* ================= 7. SETTINGS ================= */
+
+      const PREFS = [
+        ["orders", "Order Updates", "Receive updates about your personal orders, including confirmation, preparation, delivery, and cancellation."],
+        ["donations", "Donation Updates", "Stay informed about the status of your meal donations."],
+        ["payments", "Payment Updates", "Receive notifications about successful and unsuccessful payment transactions."],
+        ["account", "Account Activity", "Receive important updates about changes to your profile and account."],
+        ["promos", "Promotional Emails", "Receive occasional updates about Wafra news, announcements, and promotional content."]
+      ];
+
+      function switchRow(key, title, text, on) {
+        return '<div class="switch-row"><div><b id="pl-' + key + '">' + title + '</b><small>' + text + '</small></div>' +
+               '<label class="switch"><input type="checkbox" data-pref="' + key + '" aria-labelledby="pl-' + key + '"' + (on ? " checked" : "") + '><span></span></label></div>';
+      }
+
+      RENDER.settings = function () {
+        profile = Wafra.getProfile();
+        const prefs = Wafra.getPrefs();
+        $("prefs").innerHTML = PREFS.map(function (p) { return switchRow(p[0], p[1], p[2], prefs[p[0]]); }).join("");
+        $("channels").innerHTML =
+          switchRow("web", "Website Notifications", "Show updates in your Wafra notification center.", prefs.web) +
+          switchRow("email", "Email Notifications", "Receive updates at " + esc(profile.email) + ".", prefs.email);
+        const changed = Wafra.readJSON("wafra_pw_changed", null);
+        $("settings-pw-note").textContent = changed ? "Last changed on " + fmtDate(changed) : "••••••••••";
+      };
+
+      let savedTimer = null;
+      document.querySelector("#tab-settings").addEventListener("change", function (e) {
+        const box = e.target.closest("[data-pref]");
+        if (!box) return;
+        const pill = $("prefs-saved");
+        pill.textContent = "Saving…";
+        pill.classList.add("saving");
+
+        const prefs = Wafra.getPrefs();
+        prefs[box.dataset.pref] = box.checked;
+        clearTimeout(savedTimer);
+        savedTimer = setTimeout(function () {
+          pill.classList.remove("saving");
+          if (Wafra.writeJSON("wafra_prefs", prefs)) {
+            pill.textContent = "✓ All changes saved";
+          } else {
+            box.checked = !box.checked;
+            pill.textContent = "⚠ Couldn’t save. Please try again.";
+          }
+        }, 400);
+      });
+
+      // ---- Change password ----
+
+      const pw = { dirty: false };
+      const P = { current: $("pw-current"), new: $("pw-new"), confirm: $("pw-confirm") };
+
+      // Show / hide password (every eye button on the page)
+      document.querySelectorAll("[data-eye]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          const input = $(b.dataset.eye);
+          const show = input.type === "password";
+          input.type = show ? "text" : "password";
+          b.textContent = show ? "Hide" : "Show";
+        });
+      });
+
+      function pwError(key, message) {
+        const f = $("fp-" + key);
+        f.classList.toggle("invalid", !!message);
+        f.querySelector(".err").textContent = message ? "⚠ " + message : "";
+      }
+
+      function pwRules() {
+        const v = P.new.value;
+        return {
+          len: v.length >= 8,
+          case: /[a-z]/.test(v) && /[A-Z]/.test(v),
+          num: /\d/.test(v),
+          match: !!v && v === P.confirm.value
+        };
+      }
+
+      function paintRules() {
+        const r = pwRules();
+        document.querySelectorAll("#pw-rules li").forEach(function (li) { li.classList.toggle("ok", r[li.dataset.rule]); });
+        $("pw-save").disabled = !(P.current.value && P.new.value && P.confirm.value);
+        pw.dirty = !!(P.current.value || P.new.value || P.confirm.value);
+      }
+
+      Object.keys(P).forEach(function (k) {
+        P[k].addEventListener("input", function () { pwError(k, ""); $("pw-alert").hidden = true; paintRules(); });
+      });
+
+      RENDER["change-password"] = function () {
+        if (pw.dirty) return;
+        $("password-form").reset();
+        $("password-form").hidden = false;
+        $("pw-done").hidden = true;
+        Object.keys(P).forEach(function (k) { pwError(k, ""); P[k].type = "password"; });
+        document.querySelectorAll("#password-form [data-eye]").forEach(function (b) { b.textContent = "Show"; });
+        paintRules();
+        setTimeout(function () { P.current.focus(); }, 60);
+      };
+
+      $("password-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const r = pwRules();
+        const errors = {};
+        if (!P.current.value) errors.current = "Please enter your current password.";
+        if (!r.len || !r.case || !r.num) errors.new = "Your new password doesn’t meet all the requirements below.";
+        else if (P.new.value === P.current.value) errors.new = "Your new password must be different from the current one.";
+        if (!errors.new && !r.match) errors.confirm = "The passwords don’t match.";
+        Object.keys(P).forEach(function (k) { pwError(k, errors[k] || ""); });
+        const first = Object.keys(P).find(function (k) { return errors[k]; });
+        if (first) { P[first].focus(); return; }
+
+        const btn = $("pw-save");
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Saving…';
+
+        // Send to your backend here. Passwords are NEVER saved in the browser.
+        setTimeout(function () {
+          btn.textContent = "Save Changes";
+          if (!Wafra.writeJSON("wafra_pw_changed", Date.now())) {
+            $("pw-alert").hidden = false;
+            btn.disabled = false;
+            return;
+          }
+          Wafra.addNotification({ kind: "account", icon: "lock", title: "Password Changed", text: "Your account password was changed. If this wasn’t you, contact Wafra support.", link: "#settings" });
+          paintUser();
+          $("password-form").reset();
+          pw.dirty = false;
+          $("password-form").hidden = true;
+          $("pw-done").hidden = false;
+        }, 900);
+      });
+
+      // ---- Delete account ----
+
+      $("delete-start").addEventListener("click", async function () {
+        const yes = await ask({
+          danger: true, icon: "⚠", title: "Are You Sure You Want to Delete Your Account?",
+          text: "Deleting your account will permanently remove your profile and saved information. This action may not be reversible.",
+          keep: "Cancel", ok: "Continue to Delete Account"
+        });
+        if (yes) location.hash = "#delete-account";
+      });
+
+      function deleteReady() {
+        const blocked = $("delete-form").dataset.blocked === "1";
+        $("delete-confirm").disabled = blocked || !($("del-password").value && $("del-understand").checked);
+      }
+
+      $("del-password").addEventListener("input", function () { $("fd-password").classList.remove("invalid"); $("fd-password").querySelector(".err").textContent = ""; deleteReady(); });
+      $("del-understand").addEventListener("change", deleteReady);
+
+      RENDER["delete-account"] = function () {
+        const form = $("delete-form");
+        form.reset();
+        form.hidden = false;
+        $("delete-done").hidden = true;
+
+        const active = Wafra.getOrders().filter(function (o) { return o.personal.length && orderStatus(o).key === "active"; });
+        const alert = $("delete-alert");
+        form.dataset.blocked = active.length ? "1" : "0";
+        alert.hidden = !active.length;
+        if (active.length) alert.innerHTML = "⚠ You have " + active.length + " active order" + (active.length === 1 ? "" : "s") +
+          ". Please wait until " + (active.length === 1 ? "it is" : "they are") + " delivered or cancel " + (active.length === 1 ? "it" : "them") + " in <a href=\"#orders\" style=\"text-decoration:underline\">My Orders</a> first.";
+        deleteReady();
+      };
+
+      $("delete-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        if ($("delete-confirm").disabled) return;
+        if ($("del-password").value.length < 6) {
+          $("fd-password").classList.add("invalid");
+          $("fd-password").querySelector(".err").textContent = "⚠ The password you entered is incorrect.";
+          $("del-password").focus();
+          return;
+        }
+
+        const btn = $("delete-confirm");
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Processing…';
+
+        // Send the request to your backend here. Prototype: clear everything saved in this browser.
+        setTimeout(function () {
+          try {
+            Object.keys(localStorage).forEach(function (k) { if (k.indexOf("wafra") === 0) localStorage.removeItem(k); });
+            Object.keys(sessionStorage).forEach(function (k) { if (k.indexOf("wafra") === 0) sessionStorage.removeItem(k); });
+          } catch (err) {
+            btn.textContent = "Confirm Deletion";
+            btn.disabled = false;
+            $("delete-alert").hidden = false;
+            $("delete-alert").textContent = "⚠ We couldn’t process your request. Your account is still active. Please try again.";
+            return;
+          }
+          btn.textContent = "Confirm Deletion";
+          $("delete-form").hidden = true;
+          $("delete-done").hidden = false;
+          document.querySelector(".account-side").style.visibility = "hidden";
+          Wafra.updateNotifDot();
+        }, 1000);
+      });
+
+
+      /* ================= LOG OUT ================= */
+
+      $("logout").addEventListener("click", async function () {
+        const yes = await ask({ icon: "↪", title: "Log out of Wafra?", text: "You can log back in anytime to see your orders and donations.", keep: "Stay Logged In", ok: "Log Out" });
+        if (yes) location.href = "login.html";
+      });
+
+
+      /* ================= LIVE UPDATES ================= */
+
+      // Orders move forward on their own (simulated delivery): keep counts + open views fresh
+      setInterval(function () {
+        const before = Wafra.unreadCount();
+        Wafra.syncOrderNotifications();
+        paintUser();
+        if (current === "orders" && !document.activeElement.closest("#tab-orders .toolbar")) drawOrders();
+        if (current === "donations" && !document.activeElement.closest("#tab-donations .toolbar")) drawDonations();
+        if ((current === "order" || current === "donation") && $("dialog").hidden) RENDER[current](param);
+        if (current === "notifications" && Wafra.unreadCount() !== before) drawNotifications();
+      }, 4000);
+
+
+      /* ================= START ================= */
+
+      paintUser();
+      route();
+
+    })();
+
+  </script>
+
+</body>
+</html>
