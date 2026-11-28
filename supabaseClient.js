@@ -55,14 +55,26 @@ window.getWafraUserProfile = async function() {
     .eq("id", session.user.id)
     .single();
 
-  if (error) {
-    console.warn("Could not fetch user profile:", error.message);
-    return {
-      id: session.user.id,
-      email: session.user.email,
-      name: session.user.user_metadata?.name || "User",
-      role: session.user.user_metadata?.role || "customer"
+  if (error || !profile) {
+    // Auto-provision profile row in public.users (e.g. for Google OAuth users)
+    const u = session.user;
+    const name = u.user_metadata?.full_name || u.user_metadata?.name || (u.email ? u.email.split("@")[0] : "User");
+    const fallbackProfile = {
+      id: u.id,
+      email: u.email,
+      name: name,
+      phone: u.phone || u.user_metadata?.phone || "",
+      role: u.user_metadata?.role || "customer",
+      is_active: true
     };
+
+    try {
+      await window.sb.from("users").upsert(fallbackProfile);
+      return fallbackProfile;
+    } catch (e) {
+      console.warn("Could not auto-create profile:", e);
+      return fallbackProfile;
+    }
   }
 
   return profile;
