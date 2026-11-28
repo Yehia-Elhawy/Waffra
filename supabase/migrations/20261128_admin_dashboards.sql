@@ -137,6 +137,91 @@ END;
 $$;
 
 -- ---------------------------------------------------------------------
+-- 2b. Safety: recreate helpers immediately before the policies.
+-- This makes the script self-healing if the first section was skipped or
+-- rolled back in a previous SQL Editor run.
+-- ---------------------------------------------------------------------
+
+CREATE OR REPLACE FUNCTION public.wafra_is_admin()
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.users u
+    WHERE u.id = auth.uid() AND u.role::text = 'admin'
+  );
+$$;
+
+CREATE OR REPLACE FUNCTION public.my_partner_id()
+RETURNS bigint
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT p.id::bigint FROM public.partners p
+  WHERE p.user_id = auth.uid() LIMIT 1;
+$$;
+
+CREATE OR REPLACE FUNCTION public.my_charity_id()
+RETURNS bigint
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT c.id::bigint FROM public.charities c
+  WHERE c.user_id = auth.uid() LIMIT 1;
+$$;
+
+CREATE OR REPLACE FUNCTION public.wafra_partner_order_ids()
+RETURNS SETOF bigint
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT DISTINCT o.id::bigint
+  FROM public.orders o
+  LEFT JOIN public.order_items oi ON oi.order_id = o.id
+  LEFT JOIN public.menu_items mi ON mi.id = oi.menu_item_id
+  WHERE o.partner_id = public.my_partner_id()
+     OR mi.partner_id = public.my_partner_id();
+$$;
+
+CREATE OR REPLACE FUNCTION public.wafra_partner_donation_ids()
+RETURNS SETOF bigint
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT DISTINCT d.id::bigint
+  FROM public.donations d
+  JOIN public.donation_items di ON di.donation_id = d.id
+  JOIN public.menu_items mi ON mi.id = di.menu_item_id
+  WHERE mi.partner_id = public.my_partner_id();
+$$;
+
+CREATE OR REPLACE FUNCTION public.wafra_charity_donation_ids()
+RETURNS SETOF bigint
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT d.id::bigint FROM public.donations d
+  WHERE d.charity_id = public.my_charity_id();
+$$;
+
+CREATE OR REPLACE FUNCTION public.wafra_user_directory(ids uuid[])
+RETURNS TABLE (id uuid, name text, email text)
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT u.id, u.name, u.email FROM public.users u WHERE u.id = ANY(ids);
+$$;
+
+GRANT EXECUTE ON FUNCTION public.wafra_is_admin() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.my_partner_id() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.my_charity_id() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.wafra_partner_order_ids() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.wafra_partner_donation_ids() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.wafra_charity_donation_ids() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.wafra_user_directory(uuid[]) TO authenticated;
+
+-- ---------------------------------------------------------------------
 -- 3. Website admin — full oversight of dashboard tables
 -- ---------------------------------------------------------------------
 
