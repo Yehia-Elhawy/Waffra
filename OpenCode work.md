@@ -114,6 +114,17 @@ This document records the work performed by **OpenCode** on the Wafra frontend. 
 
 ---
 
+### Phase 9: Direct Supabase application attempt
+1. The user changed the requirement again: instead of manually running the SQL, the assistant should take access itself and apply the database changes directly.
+2. Local checks found no usable Supabase service-role key, database password, Management API token, or CLI login. The browser session was not logged in to the Supabase dashboard either.
+3. Confirmed the correct Management API route: `POST https://api.supabase.com/v1/projects/{ref}/database/query` with body `{ "query": "...", "read_only": false }` and `Authorization: Bearer <access_token>`. A scoped PAT needs `database:write`.
+4. Prepared `wafra-apply-supabase.mjs` in the temp folder. It reads the token from `SUPABASE_ACCESS_TOKEN`, applies `supabase/migrations/20261128_admin_dashboards.sql`, then verifies helper functions, `wafra_dash_*` policies, and anon/authenticated grants. It never prints the token and supports `--verify-only`.
+5. **Blocked:** the user chose to supply a Supabase access token but has not pasted/generated it yet. No live database changes have been applied in this phase.
+
+**Status:** Ready to apply the migration as soon as the access token is supplied. After that: verify functions/policies/grants, retry temporary role accounts if the email rate limit has cleared, verify live CRUD for all three dashboards, update this log, and push any repo changes to `origin`.
+
+---
+
 ## ⏸️ Deferred (user asked to leave for later)
 
 - Broken/missing pages: `privacy.html`, `terms.html`, `business-support.html`, `business-faq.html`, `faqs.html`, `forbusinesses.html`, `forgot-password.html`, `how-it-works.html`, `join.html`, `dashboard.html`, `page.html`.
