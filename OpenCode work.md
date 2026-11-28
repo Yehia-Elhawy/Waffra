@@ -149,7 +149,12 @@ This document records the work performed by **OpenCode** on the Wafra frontend. 
 3. Added helpers to `adminCommon.js`: `deleteRow()`, `uploadImage()` (sanitised filename, `<folder>/<timestamp>-<file>` path, returns public URL) and `removeImage()`; exported all three alongside the existing `asList()`.
 4. Added a "Upload a menu item" form to `business-admin.html` (name, price, stock, description, photo with live preview, availability) that writes directly to `menu_items`. The menu table now shows a photo thumbnail and Edit/Delete actions. Editing pre-fills the form, keeps the current photo unless replaced, removes the old storage object after a successful replacement, and cleans up a newly uploaded file if the DB write fails. Delete confirms, removes the `menu_items` row then its storage object. Stock ± and availability toggles remain.
 5. Added menu uploader + thumbnail styles to `admin.css` with responsive stacking below 900px. Syntax checks pass for all six files.
-6. Pending: commit/push to `origin main`, wait for Vercel, then end-to-end browser test of upload/edit/delete with a generated meal photo and verify the live row/storage object.
+6. Committed/pushed as `b772662`; Vercel deployment succeeded. End-to-end browser test on the deployed partner desk passed with zero console errors:
+   - Uploaded `QA Uploaded Salad` (EGP 32.50, stock 7) with a PNG photo; row appeared with a working thumbnail and the public URL returned HTTP 200 (valid 74-byte PNG).
+   - Edited it to `QA Edited Salad` (EGP 41.75, stock 5) with a replacement photo; old storage object became inaccessible (HTTP 400) and the new URL returned HTTP 200.
+   - Stock `+` → 6 and availability toggle → `Paused`; both verified in the live `menu_items` row.
+   - Delete confirmation removed the row and its storage object. Final checks: `menu_items` has no QA upload row and `storage.objects` has no objects in `menu-images` (no orphans).
+7. The temporary QA accounts/data from Phase 10 remain for repeat testing; the menu-uploader test item was removed after verification.
 
 ---
 
