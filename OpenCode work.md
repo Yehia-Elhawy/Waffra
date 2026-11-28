@@ -135,7 +135,11 @@ This document records the work performed by **OpenCode** on the Wafra frontend. 
    - charity can read its charities, donations, donation items and deliveries; can update donation status and insert a delivery.
 4. Signed in as admin on the deployed `https://waffra.vercel.app/login.html` and confirmed `admin.html` shows the live-session banner. Found a production console error: `order.payments` is a to-one object because payments have a unique `order_id`, while the code treated it as an array.
 5. Added `WafraAdmin.asList()` to `adminCommon.js` and used it in `admin.html` (`withPayment`, KPI paid-value) and `business-admin.html` (KPI paid-value) so both object and array embed shapes work. Syntax checks pass for all six files.
-6. **Pending:** commit/push this fix, wait for Vercel, then re-run the deployed browser checks for admin/partner/charity and clean up temporary QA data/accounts.
+6. Committed/pushed as `34546e5`; Vercel deployment succeeded. Re-ran deployed browser checks with zero console errors:
+   - `admin.html` as admin: 6 KPIs, live banner, 2 verification rows, 1 paid order (`paid` badge), 2 donations; Approve on the pending partner → `approved` with toast.
+   - `business-admin.html` as partner: 6 KPIs, 1 incoming order, 1 menu item (stock 10), paid value `EGP 25`; Accept on the order → `confirmed`.
+   - `charity.html` as charity: 6 KPIs, 2 donations, 1 picked-up donation; Accept on the pending donation → `accepted`; delivery form for the picked-up donation with 18 beneficiaries → `delivered` with proof and activity toast.
+7. Temporary QA accounts/data remain in the live project so the user can repeat the checks. They are clearly namespaced (`opencode-*@wafra.test`, test partner/charity names, `QA Meal Box`) and can be removed on request.
 
 ---
 
