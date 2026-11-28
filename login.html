@@ -872,20 +872,35 @@
         --------------------------------- */
 
         document.getElementById("googleBtn").addEventListener("click", async () => {
+            const errBox = document.getElementById("loginErr");
+            errBox.style.display = "none";
+
             if (!window.sb) {
-                alert("Supabase client is not initialized.");
+                errBox.textContent = "Supabase client is not initialized.";
+                errBox.style.display = "block";
                 return;
             }
+
+            // Check if running from file:// protocol
+            if (window.location.protocol === "file:") {
+                const msg = "Google Sign-In requires running through a local server (like VS Code Live Server) or a web URL.\n\nOpening directly via file:// is blocked by Google OAuth security.\n\nPlease right-click login.html in VS Code and click 'Open with Live Server'.";
+                errBox.textContent = msg;
+                errBox.style.display = "block";
+                alert(msg);
+                return;
+            }
+
             try {
+                const redirectTarget = new URL("account.html", window.location.href).href;
+
                 const { error } = await sb.auth.signInWithOAuth({
                     provider: "google",
                     options: {
-                        redirectTo: window.location.origin + window.location.pathname.replace("login.html", "account.html")
+                        redirectTo: redirectTarget
                     }
                 });
                 if (error) throw error;
             } catch (err) {
-                const errBox = document.getElementById("loginErr");
                 errBox.textContent = window.friendlyAuthError(err);
                 errBox.style.display = "block";
             }
