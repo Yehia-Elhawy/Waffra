@@ -56,6 +56,49 @@
         </div>
       </section>
 
+      <section class="panel" style="margin-bottom:22px">
+        <div class="panel-head">
+          <div><h2 class="panel-title">Upload a menu item</h2><p class="panel-sub">Add the meal photo, name, price, stock and description. Use Edit in the menu table to update an item.</p></div>
+          <span class="tag" id="menu-form-mode">New item</span>
+        </div>
+        <form class="panel-body menu-form-grid" id="menu-form">
+          <div class="field">
+            <label for="menu-name">Meal name *</label>
+            <input id="menu-name" name="name" type="text" maxlength="120" required placeholder="e.g. Surplus vegetable bowls">
+          </div>
+          <div class="field">
+            <label for="menu-price">Price (EGP) *</label>
+            <input id="menu-price" name="price" type="number" min="0" step="0.01" required placeholder="25.00">
+          </div>
+          <div class="field">
+            <label for="menu-stock">Stock quantity</label>
+            <input id="menu-stock" name="stock" type="number" min="0" step="1" value="10">
+          </div>
+          <div class="field full">
+            <label for="menu-description">Description</label>
+            <textarea id="menu-description" name="description" maxlength="400" placeholder="Ingredients, portion size, pickup notes…"></textarea>
+          </div>
+          <div class="field full">
+            <label for="menu-photo">Meal photo (JPG, PNG or WEBP, max 5 MB)</label>
+            <div class="menu-photo-row">
+              <img class="menu-photo-preview" id="menu-photo-preview" alt="Selected meal" hidden>
+              <span class="menu-photo-empty" id="menu-photo-empty">No photo</span>
+              <div>
+                <input id="menu-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+                <span class="menu-file-name" id="menu-photo-name">Leave empty to keep the current photo.</span>
+              </div>
+            </div>
+          </div>
+          <div class="field full">
+            <label style="display:flex;align-items:center;gap:8px"><input id="menu-available" name="available" type="checkbox" checked style="width:auto;min-height:auto"> Available to customers</label>
+          </div>
+          <div class="form-actions">
+            <button class="btn solid" id="menu-submit" type="submit">Upload menu item</button>
+            <button class="btn" id="menu-cancel" type="button" hidden>Cancel edit</button>
+          </div>
+        </form>
+      </section>
+
       <div class="split">
         <section class="panel">
           <div class="panel-head">
@@ -63,7 +106,7 @@
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Item</th><th>Price</th><th>Stock</th><th>Available</th></tr></thead>
+              <thead><tr><th>Photo</th><th>Item</th><th>Price</th><th>Stock</th><th>Available</th><th>Actions</th></tr></thead>
               <tbody id="menu-body"></tbody>
             </table>
           </div>
@@ -97,6 +140,10 @@
       var orders = [];
       var directory = {};
       var filter = "all";
+      var editingMenuId = null;
+      var editingImagePath = null;
+      var menuActivity = [];
+      var MENU_BUCKET = "menu-images";
       var NEXT = { pending: "confirmed", confirmed: "preparing", preparing: "ready", ready: "completed" };
       var NEXT_LABEL = { pending: "Accept", confirmed: "Start preparing", preparing: "Mark ready", ready: "Complete" };
 
@@ -113,6 +160,13 @@
         var ids = menu.map(function (row) { return String(row.id); });
         return (order.order_items || []).some(function (item) { return ids.indexOf(String(item.menu_item_id)) !== -1; })
           || (partner && String(order.partner_id) === String(partner.id));
+      }
+
+      function storagePathFromUrl(url) {
+        if (!url) return null;
+        var marker = "/storage/v1/object/public/" + MENU_BUCKET + "/";
+        var at = String(url).indexOf(marker);
+        return at === -1 ? null : decodeURIComponent(String(url).slice(at + marker.length));
       }
 
       async function load() {
@@ -193,14 +247,19 @@
 
       function renderMenu() {
         var body = document.getElementById("menu-body");
-        if (!menu.length) { body.innerHTML = A.emptyRow(4, partner ? "Add menu items on your public business page." : "No partner profile found for this account."); return; }
+        if (!menu.length) { body.innerHTML = A.emptyRow(6, partner ? "Use the form above to upload your first menu item." : "No partner profile found for this account."); return; }
         body.innerHTML = menu.map(function (row) {
           var stock = Number(row.stock_quantity || 0);
+          var photo = row.image_url
+            ? '<img class="menu-thumb" src="' + A.esc(row.image_url) + '" alt="' + A.esc(row.name) + '">'
+            : '<span class="menu-thumb-empty">No photo</span>';
           return `<tr>
+            <td>${photo}</td>
             <td><span class="cell-title">${A.esc(row.name)}</span><span class="cell-sub">${A.esc(row.description || ("Item #" + row.id))}</span></td>
             <td>${A.money(row.price)}</td>
             <td><span class="stock-control"><button type="button" data-stock="${row.id}" data-delta="-1" aria-label="Decrease stock">−</button><b${stock <= 3 ? ' style="color:#A6283D"' : ""}>${stock}</b><button type="button" data-stock="${row.id}" data-delta="1" aria-label="Increase stock">+</button></span></td>
             <td><button class="filter-btn ${row.is_available ? "active" : ""}" type="button" data-toggle="${row.id}">${row.is_available ? "Available" : "Paused"}</button></td>
+            <td><div class="actions"><button class="btn small" type="button" data-edit-menu="${row.id}">Edit</button><button class="btn small danger" type="button" data-delete-menu="${row.id}">Delete</button></div></td>
           </tr>`;
         }).join("");
       }
@@ -231,9 +290,126 @@
       }
 
       function renderActivity() {
-        A.renderActivity(orders.map(function (row) {
+        var orderActivity = orders.map(function (row) {
           return { text: "Order WF-" + String(row.id).padStart(4, "0") + " placed (" + row.status + ").", at: row.created_at };
-        }));
+        });
+        A.renderActivity(orderActivity.concat(menuActivity));
+      }
+
+      function resetMenuForm() {
+        var form = document.getElementById("menu-form");
+        form.reset();
+        document.getElementById("menu-stock").value = "10";
+        document.getElementById("menu-available").checked = true;
+        document.getElementById("menu-photo-preview").hidden = true;
+        document.getElementById("menu-photo-preview").removeAttribute("src");
+        document.getElementById("menu-photo-empty").hidden = false;
+        document.getElementById("menu-photo-name").textContent = "Leave empty to keep the current photo.";
+        document.getElementById("menu-submit").textContent = "Upload menu item";
+        document.getElementById("menu-form-mode").textContent = "New item";
+        document.getElementById("menu-cancel").hidden = true;
+        editingMenuId = null;
+        editingImagePath = null;
+      }
+
+      function startMenuEdit(row) {
+        editingMenuId = row.id;
+        editingImagePath = storagePathFromUrl(row.image_url);
+        document.getElementById("menu-name").value = row.name || "";
+        document.getElementById("menu-price").value = row.price != null ? Number(row.price).toFixed(2) : "";
+        document.getElementById("menu-stock").value = row.stock_quantity != null ? row.stock_quantity : 0;
+        document.getElementById("menu-description").value = row.description || "";
+        document.getElementById("menu-available").checked = !!row.is_available;
+        document.getElementById("menu-photo").value = "";
+        document.getElementById("menu-photo-name").textContent = row.image_url ? "Current photo kept unless you choose a new one." : "No current photo.";
+        var preview = document.getElementById("menu-photo-preview");
+        if (row.image_url) {
+          preview.src = row.image_url;
+          preview.hidden = false;
+          document.getElementById("menu-photo-empty").hidden = true;
+        } else {
+          preview.hidden = true;
+          preview.removeAttribute("src");
+          document.getElementById("menu-photo-empty").hidden = false;
+        }
+        document.getElementById("menu-submit").textContent = "Save changes";
+        document.getElementById("menu-form-mode").textContent = "Editing item #" + row.id;
+        document.getElementById("menu-cancel").hidden = false;
+        document.getElementById("menu-name").focus();
+      }
+
+      async function handleMenuSubmit(event) {
+        event.preventDefault();
+        if (!partner) { A.toast("Complete partner signup before uploading a menu.", true); return; }
+
+        var name = document.getElementById("menu-name").value.trim();
+        var price = Number(document.getElementById("menu-price").value);
+        var stock = Number(document.getElementById("menu-stock").value || 0);
+        if (!name) { A.toast("Enter a meal name.", true); return; }
+        if (!isFinite(price) || price < 0) { A.toast("Enter a valid price.", true); return; }
+        if (!isFinite(stock) || stock < 0) { A.toast("Enter a valid stock quantity.", true); return; }
+
+        var file = document.getElementById("menu-photo").files[0];
+        var imageUrl = null;
+        if (file) {
+          if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { A.toast("Choose a JPG, PNG or WEBP photo.", true); return; }
+          if (file.size > 5 * 1024 * 1024) { A.toast("Photo must be 5 MB or smaller.", true); return; }
+          var uploaded = await A.uploadImage(MENU_BUCKET, String(partner.id), file);
+          if (!uploaded.ok) { A.reportError(uploaded.error, "Photo upload"); return; }
+          imageUrl = uploaded.url;
+        }
+
+        var existing = editingMenuId ? menu.find(function (row) { return String(row.id) === String(editingMenuId); }) : null;
+        var payload = {
+          name: name,
+          description: document.getElementById("menu-description").value.trim() || null,
+          price: price,
+          stock_quantity: stock,
+          is_available: document.getElementById("menu-available").checked,
+          image_url: file ? imageUrl : (existing ? existing.image_url || null : null)
+        };
+
+        var result;
+        if (editingMenuId) {
+          result = await A.updateRow("menu_items", payload, { id: editingMenuId, partner_id: partner.id });
+        } else {
+          payload.partner_id = partner.id;
+          result = await A.insertRow("menu_items", payload);
+        }
+
+        if (!result.ok) {
+          A.reportError(result.error, editingMenuId ? "Menu update" : "Menu upload");
+          if (file && imageUrl) await A.removeImage(MENU_BUCKET, storagePathFromUrl(imageUrl));
+          return;
+        }
+
+        if (file && editingImagePath && imageUrl && storagePathFromUrl(imageUrl) !== editingImagePath) {
+          await A.removeImage(MENU_BUCKET, editingImagePath);
+        }
+
+        menuActivity.unshift({
+          text: (editingMenuId ? "Updated " : "Uploaded ") + name + " to the menu.",
+          at: new Date().toISOString()
+        });
+        A.toast(editingMenuId ? name + " updated." : name + " added to your menu.");
+        resetMenuForm();
+        await load();
+        renderAll();
+      }
+
+      async function deleteMenuItem(id) {
+        var item = menu.find(function (row) { return String(row.id) === String(id); });
+        if (!item) return;
+        if (!window.confirm("Delete " + item.name + " from your menu?")) return;
+        var result = await A.deleteRow("menu_items", { id: item.id, partner_id: partner.id });
+        if (!result.ok) { A.reportError(result.error, "Menu delete"); return; }
+        var path = storagePathFromUrl(item.image_url);
+        if (path) await A.removeImage(MENU_BUCKET, path);
+        menuActivity.unshift({ text: "Deleted " + item.name + " from the menu.", at: new Date().toISOString() });
+        A.toast(item.name + " deleted.");
+        if (editingMenuId === item.id) resetMenuForm();
+        await load();
+        renderAll();
       }
 
       function renderAll() {
@@ -245,6 +421,18 @@
       }
 
       document.addEventListener("click", async function (event) {
+        var editMenuBtn = event.target.closest("[data-edit-menu]");
+        if (editMenuBtn) {
+          var editRow = menu.find(function (row) { return String(row.id) === String(editMenuBtn.getAttribute("data-edit-menu")); });
+          if (editRow) startMenuEdit(editRow);
+          return;
+        }
+
+        var deleteMenuBtn = event.target.closest("[data-delete-menu]");
+        if (deleteMenuBtn) { await deleteMenuItem(deleteMenuBtn.getAttribute("data-delete-menu")); return; }
+
+        if (event.target.closest("#menu-cancel")) { resetMenuForm(); return; }
+
         var filterBtn = event.target.closest("[data-filter]");
         if (filterBtn) {
           filter = filterBtn.getAttribute("data-filter");
@@ -296,6 +484,26 @@
           renderAll();
           A.toast("Business dashboard refreshed from Supabase.");
         }
+      });
+
+      document.getElementById("menu-form").addEventListener("submit", handleMenuSubmit);
+      document.getElementById("menu-photo").addEventListener("change", function () {
+        var file = this.files[0];
+        var preview = document.getElementById("menu-photo-preview");
+        var empty = document.getElementById("menu-photo-empty");
+        if (!file) {
+          preview.hidden = true;
+          preview.removeAttribute("src");
+          empty.hidden = false;
+          document.getElementById("menu-photo-name").textContent = editingMenuId
+            ? "Current photo kept unless you choose a new one."
+            : "Leave empty to keep the current photo.";
+          return;
+        }
+        document.getElementById("menu-photo-name").textContent = file.name + " · " + Math.max(1, Math.round(file.size / 1024)) + " KB";
+        preview.src = URL.createObjectURL(file);
+        preview.hidden = false;
+        empty.hidden = true;
       });
 
       A.init(["partner"]).then(async function () {

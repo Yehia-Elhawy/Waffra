@@ -143,6 +143,16 @@ This document records the work performed by **OpenCode** on the Wafra frontend. 
 
 ---
 
+### Phase 11: Partner menu uploader (photos, names, prices)
+1. User requested that a business be able to upload meal photos, names and prices — i.e. upload their whole menu — from `/business-admin.html`, using live Supabase only.
+2. Created and directly applied `supabase/migrations/20261128_menu_image_uploads.sql`: public Storage bucket `menu-images` (5 MB, JPG/PNG/WEBP) plus four `wafra_menu_*` policies so a signed-in partner can insert/update/delete files only inside `/<partner_id>/` and anyone can read them. Verified bucket + policies live. Confirmed `menu_items` already has partner SELECT/INSERT/UPDATE/DELETE RLS (including `menu_items_delete_own`) and admin SELECT.
+3. Added helpers to `adminCommon.js`: `deleteRow()`, `uploadImage()` (sanitised filename, `<folder>/<timestamp>-<file>` path, returns public URL) and `removeImage()`; exported all three alongside the existing `asList()`.
+4. Added a "Upload a menu item" form to `business-admin.html` (name, price, stock, description, photo with live preview, availability) that writes directly to `menu_items`. The menu table now shows a photo thumbnail and Edit/Delete actions. Editing pre-fills the form, keeps the current photo unless replaced, removes the old storage object after a successful replacement, and cleans up a newly uploaded file if the DB write fails. Delete confirms, removes the `menu_items` row then its storage object. Stock ± and availability toggles remain.
+5. Added menu uploader + thumbnail styles to `admin.css` with responsive stacking below 900px. Syntax checks pass for all six files.
+6. Pending: commit/push to `origin main`, wait for Vercel, then end-to-end browser test of upload/edit/delete with a generated meal photo and verify the live row/storage object.
+
+---
+
 ## ⏸️ Deferred (user asked to leave for later)
 
 - Broken/missing pages: `privacy.html`, `terms.html`, `business-support.html`, `business-faq.html`, `faqs.html`, `forbusinesses.html`, `forgot-password.html`, `how-it-works.html`, `join.html`, `dashboard.html`, `page.html`.

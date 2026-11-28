@@ -126,6 +126,33 @@
     return { ok: !result.error && !!(result.data && result.data.length), row: result.data && result.data[0], error: result.error || null };
   }
 
+  async function deleteRow(table, match) {
+    if (!window.sb) return { ok: false, error: new Error("Supabase client is not available") };
+    var query = window.sb.from(table).delete();
+    Object.keys(match || {}).forEach(function (key) { query = query.eq(key, match[key]); });
+    var result = await query.select();
+    return { ok: !result.error && !!(result.data && result.data.length), rows: result.data || [], error: result.error || null };
+  }
+
+  async function uploadImage(bucket, folder, file) {
+    if (!window.sb) return { ok: false, error: new Error("Supabase client is not available") };
+    var safe = String(file.name || "image").replace(/[^a-zA-Z0-9._-]/g, "_");
+    var path = folder + "/" + Date.now() + "-" + safe;
+    var result = await window.sb.storage.from(bucket).upload(path, file, {
+      contentType: file.type,
+      upsert: false
+    });
+    if (result.error) return { ok: false, error: result.error };
+    var publicUrl = window.sb.storage.from(bucket).getPublicUrl(path);
+    return { ok: true, path: path, url: publicUrl.data && publicUrl.data.publicUrl };
+  }
+
+  async function removeImage(bucket, path) {
+    if (!window.sb || !path) return { ok: false };
+    var result = await window.sb.storage.from(bucket).remove([path]);
+    return { ok: !result.error, error: result.error || null };
+  }
+
   /* A SECURITY DEFINER RPC exposes only id / name / email of user ids,
      so role desks can label records without reading the whole users table. */
   async function directory(ids) {
@@ -409,6 +436,9 @@
     fetchRows: fetchRows,
     updateRow: updateRow,
     insertRow: insertRow,
+    deleteRow: deleteRow,
+    uploadImage: uploadImage,
+    removeImage: removeImage,
     directory: directory,
     setKpis: setKpis,
     renderActivity: renderActivity,

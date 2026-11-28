@@ -487,6 +487,59 @@ tbody tr:hover { background: #FAFAF3; }
 }
 .stock-control b { min-width: 26px; text-align: center; }
 
+/* Menu uploader (business dashboard) */
+.menu-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 18px;
+}
+.menu-form-grid .field.full { grid-column: 1 / -1; }
+.menu-form-grid textarea { min-height: 84px; resize: vertical; }
+.menu-photo-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.menu-photo-preview {
+  width: 72px;
+  height: 72px;
+  border: 1px dashed var(--sage);
+  border-radius: 12px;
+  background: var(--cream);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.menu-photo-empty {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--sage);
+  border-radius: 12px;
+  background: var(--cream);
+  color: var(--muted);
+  font-size: 11px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.menu-file-name { font-size: 12px; color: var(--muted); word-break: break-all; }
+.form-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.menu-thumb {
+  width: 54px;
+  height: 54px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  background: var(--cream);
+}
+.menu-thumb-empty {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--sage);
+  border-radius: 10px;
+  background: var(--cream);
+  color: var(--muted);
+  font-size: 10px;
+}
+
 /* =====================================================================
    FOOTER (matches home.html, links limited to existing pages)
    ===================================================================== */
@@ -548,6 +601,7 @@ tbody tr:hover { background: #FAFAF3; }
 }
 
 @media (max-width: 900px) {
+  .menu-form-grid { grid-template-columns: 1fr; }
   .navbar-inner { width: min(100% - 32px, 1440px); min-height: 76px; }
   .desktop-nav { display: none; }
   .nav-actions > .auth-button, .nav-actions > .profile-chip { display: none; }
