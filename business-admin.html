@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wafra | Business Admin</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kaf+Gulzar&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+  <div id="site-header"></div>
+
+  <main class="dash-page">
+    <div class="dash-container dash-content">
+
+      <section class="dash-hero">
+        <div class="hero-copy">
+          <p class="eyebrow">PARTNER WORKSPACE</p>
+          <h1 class="display-title">Business dashboard</h1>
+          <p>Track incoming orders, move them through preparation, and keep your surplus menu stock accurate in Supabase.</p>
+          <p style="margin-top:12px"><span class="tag" id="biz-tag">Partner account</span></p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn" href="business.html">Public business page</a>
+          <a class="btn solid" href="business_signup.html">Partner details</a>
+          <button class="btn" type="button" id="refresh-btn">Refresh data</button>
+        </div>
+      </section>
+
+      <div class="mode-banner" id="mode-banner" hidden></div>
+
+      <section class="kpi-grid" id="kpi-grid" aria-label="Business key figures"></section>
+
+      <section class="panel" style="margin-bottom:22px">
+        <div class="panel-head">
+          <div><h2 class="panel-title">Incoming orders</h2><p class="panel-sub">Accept new orders and advance their preparation status.</p></div>
+          <span class="tag" id="new-count">0 new</span>
+        </div>
+        <div class="toolbar" role="group" aria-label="Filter business orders">
+          <button class="filter-btn active" type="button" data-filter="all">All</button>
+          <button class="filter-btn" type="button" data-filter="pending">New</button>
+          <button class="filter-btn" type="button" data-filter="confirmed">Confirmed</button>
+          <button class="filter-btn" type="button" data-filter="preparing">Preparing</button>
+          <button class="filter-btn" type="button" data-filter="ready">Ready</button>
+          <button class="filter-btn" type="button" data-filter="completed">Completed</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Placed</th><th>Action</th></tr></thead>
+            <tbody id="orders-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="split">
+        <section class="panel">
+          <div class="panel-head">
+            <div><h2 class="panel-title">Menu &amp; stock</h2><p class="panel-sub">Low-stock items are highlighted so you can restock in time.</p></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Item</th><th>Price</th><th>Stock</th><th>Available</th></tr></thead>
+              <tbody id="menu-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="panel">
+          <div class="panel-head"><div><h2 class="panel-title">Partner profile</h2><p class="panel-sub">Details loaded from your Supabase partner record.</p></div></div>
+          <div class="panel-body" id="partner-profile"></div>
+          <div class="panel-head"><div><h2 class="panel-title">Kitchen flow</h2><p class="panel-sub">Share of orders still awaiting handover.</p></div></div>
+          <div class="panel-body" id="kitchen-flow"></div>
+          <div class="panel-head"><div><h2 class="panel-title">Recent activity</h2><p class="panel-sub">Newest orders first.</p></div></div>
+          <div class="panel-body"><div class="activity-list" id="activity-list"></div></div>
+        </aside>
+      </div>
+
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="supabaseClient.js"></script>
+  <script src="adminCommon.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var A = window.WafraAdmin;
+      var partner = null;
+      var menu = [];
+      var orders = [];
+      var directory = {};
+      var filter = "all";
+      var NEXT = { pending: "confirmed", confirmed: "preparing", preparing: "ready", ready: "completed" };
+      var NEXT_LABEL = { pending: "Accept", confirmed: "Start preparing", preparing: "Mark ready", ready: "Complete" };
+
+      function itemNames(order) {
+        var items = order.order_items || [];
+        if (!items.length) return "See order items";
+        return items.map(function (item) {
+          var found = menu.find(function (row) { return String(row.id) === String(item.menu_item_id); });
+          return (item.quantity || 1) + " × " + (found ? found.name : "Menu item #" + item.menu_item_id);
+        }).join(", ");
+      }
+
+      function menuHasOrder(order) {
+        var ids = menu.map(function (row) { return String(row.id); });
+        return (order.order_items || []).some(function (item) { return ids.indexOf(String(item.menu_item_id)) !== -1; })
+          || (partner && String(order.partner_id) === String(partner.id));
+      }
+
+      async function load() {
+        menu = [];
+        orders = [];
+        partner = null;
+
+        var partnerResult = await A.fetchRows(
+          "partners",
+          "id,user_id,business_name,business_type,address,city,license_number,is_verified",
+          { user_id: A.state.profile && A.state.profile.id }
+        );
+        if (partnerResult.error) { A.reportError(partnerResult.error, "Partner lookup"); return; }
+        if (!partnerResult.rows.length) return;
+        partner = partnerResult.rows[0];
+
+        var menuResult = await A.fetchRows("menu_items", "id,partner_id,name,description,price,stock_quantity,is_available,image_url", { partner_id: partner.id });
+        if (menuResult.error) A.reportError(menuResult.error, "Menu load");
+        else menu = menuResult.rows;
+
+        var orderResult = await A.fetchRows(
+          "orders",
+          "id,customer_id,partner_id,order_type,status,total_amount,created_at,order_items(quantity,unit_price,menu_item_id),payments(status,amount)",
+          null
+        );
+        if (orderResult.error) A.reportError(orderResult.error, "Orders load");
+        else orders = (orderResult.rows || []).filter(menuHasOrder);
+
+        var ids = orders.map(function (row) { return row.customer_id; });
+        directory = await A.directory(ids.filter(Boolean));
+      }
+
+      function renderKpis() {
+        var newCount = orders.filter(function (row) { return row.status === "pending"; }).length;
+        var preparing = orders.filter(function (row) { return ["confirmed", "preparing", "ready"].indexOf(row.status) !== -1; }).length;
+        var paidValue = 0;
+        orders.forEach(function (order) {
+          (order.payments || []).forEach(function (payment) {
+            if (payment.status === "paid") paidValue += Number(payment.amount || order.total_amount || 0);
+          });
+        });
+        var lowStock = menu.filter(function (row) { return Number(row.stock_quantity || 0) <= 3; }).length;
+
+        A.setKpis([
+          { label: "New orders", value: newCount, note: "Need your acceptance", accent: true },
+          { label: "In preparation", value: preparing, note: "Confirmed through ready" },
+          { label: "Paid order value", value: A.money(paidValue), note: "From payment records" },
+          { label: "Menu items", value: menu.length, note: "Surplus listings" },
+          { label: "Low stock", value: lowStock, note: "3 items or fewer" },
+          { label: "Completed", value: orders.filter(function (row) { return row.status === "completed"; }).length, note: "Handed to delivery" }
+        ]);
+      }
+
+      function renderOrders() {
+        var body = document.getElementById("orders-body");
+        var rows = orders.filter(function (row) { return filter === "all" || row.status === filter; });
+        document.getElementById("new-count").textContent = orders.filter(function (row) { return row.status === "pending"; }).length + " new";
+
+        if (!rows.length) { body.innerHTML = A.emptyRow(7, partner ? "No orders in this view." : "Complete business signup to see your orders."); return; }
+
+        body.innerHTML = rows.map(function (row) {
+          var next = NEXT[row.status];
+          var action = next
+            ? '<button class="btn small solid" type="button" data-advance="' + row.id + '">' + NEXT_LABEL[row.status] + "</button>"
+            : '<span class="muted">' + A.esc(row.status) + "</span>";
+          var customer = directory[String(row.customer_id)];
+          return `<tr>
+            <td class="cell-title">WF-${String(row.id).padStart(4, "0")}</td>
+            <td>${A.esc(customer ? (customer.name || customer.email) : "Customer")}<span class="cell-sub">${A.esc(row.customer_id ? String(row.customer_id).slice(0, 8) : "—")}</span></td>
+            <td>${A.esc(itemNames(row))}</td>
+            <td><strong>${A.money(row.total_amount)}</strong></td>
+            <td>${A.badge(row.status)}</td>
+            <td>${A.esc(A.timeAgo(row.created_at))}</td>
+            <td>${action}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      function renderMenu() {
+        var body = document.getElementById("menu-body");
+        if (!menu.length) { body.innerHTML = A.emptyRow(4, partner ? "Add menu items on your public business page." : "No partner profile found for this account."); return; }
+        body.innerHTML = menu.map(function (row) {
+          var stock = Number(row.stock_quantity || 0);
+          return `<tr>
+            <td><span class="cell-title">${A.esc(row.name)}</span><span class="cell-sub">${A.esc(row.description || ("Item #" + row.id))}</span></td>
+            <td>${A.money(row.price)}</td>
+            <td><span class="stock-control"><button type="button" data-stock="${row.id}" data-delta="-1" aria-label="Decrease stock">−</button><b${stock <= 3 ? ' style="color:#A6283D"' : ""}>${stock}</b><button type="button" data-stock="${row.id}" data-delta="1" aria-label="Increase stock">+</button></span></td>
+            <td><button class="filter-btn ${row.is_available ? "active" : ""}" type="button" data-toggle="${row.id}">${row.is_available ? "Available" : "Paused"}</button></td>
+          </tr>`;
+        }).join("");
+      }
+
+      function renderProfile() {
+        var box = document.getElementById("partner-profile");
+        var tag = document.getElementById("biz-tag");
+        if (!partner) {
+          if (tag) tag.textContent = "Partner account";
+          box.innerHTML = '<p class="muted">No partner profile is linked to this account. Complete <a href="business_signup.html" style="text-decoration:underline">partner signup</a> to use this desk.</p>';
+        } else {
+          if (tag) tag.textContent = partner.is_verified ? "Verified partner" : "Pending verification";
+          box.innerHTML = `
+            <div class="health-row"><span><strong>${A.esc(partner.business_name || "Your business")}</strong></span>${A.badge(partner.is_verified ? "approved" : "pending")}</div>
+            <div class="health-row"><span>Type</span><span>${A.esc(partner.business_type || "—")}</span></div>
+            <div class="health-row"><span>City</span><span>${A.esc(partner.city || "—")}</span></div>
+            <div class="health-row"><span>Address</span><span>${A.esc(partner.address || "—")}</span></div>
+            <div class="health-row"><span>License</span><span>${A.esc(partner.license_number || "—")}</span></div>
+            <div class="health-row"><span>Signed in as</span><span>${A.esc((A.state.profile && A.state.profile.email) || "—")}</span></div>`;
+        }
+
+        var flow = document.getElementById("kitchen-flow");
+        var total = orders.length || 1;
+        var done = orders.filter(function (row) { return row.status === "completed"; }).length;
+        var pct = Math.round((done / total) * 100);
+        flow.innerHTML = '<div class="progress" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + pct + '%"></span></div>' +
+          '<p class="panel-sub" style="margin-top:10px">' + pct + "% of visible orders completed (" + done + " of " + orders.length + ").</p>";
+      }
+
+      function renderActivity() {
+        A.renderActivity(orders.map(function (row) {
+          return { text: "Order WF-" + String(row.id).padStart(4, "0") + " placed (" + row.status + ").", at: row.created_at };
+        }));
+      }
+
+      function renderAll() {
+        renderKpis();
+        renderOrders();
+        renderMenu();
+        renderProfile();
+        renderActivity();
+      }
+
+      document.addEventListener("click", async function (event) {
+        var filterBtn = event.target.closest("[data-filter]");
+        if (filterBtn) {
+          filter = filterBtn.getAttribute("data-filter");
+          document.querySelectorAll("[data-filter]").forEach(function (btn) { btn.classList.toggle("active", btn === filterBtn); });
+          renderOrders();
+          return;
+        }
+
+        var advanceBtn = event.target.closest("[data-advance]");
+        if (advanceBtn) {
+          var order = orders.find(function (row) { return String(row.id) === String(advanceBtn.getAttribute("data-advance")); });
+          if (!order || !NEXT[order.status]) return;
+          advanceBtn.disabled = true;
+          var from = order.status;
+          var result = await A.updateRow("orders", { status: NEXT[from] }, { id: order.id });
+          if (!result.ok) { A.reportError(result.error, "Order update"); advanceBtn.disabled = false; return; }
+          order.status = NEXT[from];
+          A.toast("WF-" + String(order.id).padStart(4, "0") + " → " + order.status.replace(/_/g, " "));
+          renderAll();
+          return;
+        }
+
+        var stockBtn = event.target.closest("[data-stock]");
+        if (stockBtn) {
+          var item = menu.find(function (row) { return String(row.id) === String(stockBtn.getAttribute("data-stock")); });
+          if (!item) return;
+          var nextStock = Math.max(0, Number(item.stock_quantity || 0) + Number(stockBtn.getAttribute("data-delta")));
+          var stockResult = await A.updateRow("menu_items", { stock_quantity: nextStock }, { id: item.id });
+          if (!stockResult.ok) { A.reportError(stockResult.error, "Stock update"); return; }
+          item.stock_quantity = nextStock;
+          renderAll();
+          return;
+        }
+
+        var toggleBtn = event.target.closest("[data-toggle]");
+        if (toggleBtn) {
+          var toggleItem = menu.find(function (row) { return String(row.id) === String(toggleBtn.getAttribute("data-toggle")); });
+          if (!toggleItem) return;
+          var toggleResult = await A.updateRow("menu_items", { is_available: !toggleItem.is_available }, { id: toggleItem.id });
+          if (!toggleResult.ok) { A.reportError(toggleResult.error, "Availability update"); return; }
+          toggleItem.is_available = !toggleItem.is_available;
+          A.toast(toggleItem.name + (toggleItem.is_available ? " marked available." : " paused."));
+          renderAll();
+          return;
+        }
+
+        if (event.target.closest("#refresh-btn")) {
+          await load();
+          renderAll();
+          A.toast("Business dashboard refreshed from Supabase.");
+        }
+      });
+
+      A.init(["partner"]).then(async function () {
+        if (!A.isLive()) return;
+        await load();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>

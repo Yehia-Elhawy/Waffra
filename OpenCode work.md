@@ -1,0 +1,125 @@
+# OpenCode Work Log — Wafra (وفرة) Project
+
+This document records the work performed by **OpenCode** on the Wafra frontend. It mirrors the format of `Antigravity work.md` and will be updated after every subsequent task.
+
+---
+
+## 📌 Session Context
+
+- **Repository:** `E:\Waffra\Waffra` (branch `main`, working tree)
+- **Backend:** Supabase project `jejpxpvqtxfxbwvhkmsz` (Auth, PostgreSQL/RLS, Edge Functions)
+- **Existing frontend:** 16 standalone HTML pages with inline CSS/JS + `supabaseClient.js`
+- **User role architecture in DB:** `customer`, `partner`, `charity`, `admin` (documented in `Antigravity work.md`)
+
+---
+
+## 🛠️ Step-by-Step Changelog
+
+### Phase 1: Project onboarding & browser setup
+1. Read every text file in the workspace: 16 HTML pages, `supabaseClient.js`, `Antigravity work.md`, `README.md`, `.gitattributes`; inventoried 62 image/video assets.
+2. Installed `browse` 0.1.5 with `irm https://opencode.ai/browse/install.ps1 | iex`; extension paired to **Brave on this computer** and verified with `browse status` (connected, protocol v3).
+3. Recorded baseline findings: localStorage-driven cart/checkout flow, mock account/payment behaviour, repeated `Wafra` helper objects, and dead links/assets (explicitly deferred by user for this pass).
+
+### Phase 2: Requirements & architecture decisions
+1. User requested three dashboards:
+   - `admin.html` — website administrator
+   - `business-admin.html` — business/partner administrator
+   - `charity.html` — charity desk for new donations
+2. User selected **Hybrid** data layer: real Supabase auth/profile/role resolution + local demo records with clean seams for future live CRUD.
+3. User asked to defer site-wide broken-link/asset fixes and focus on the dashboards first.
+4. User asked for this work log, modelled on `Antigravity work.md`.
+
+### Phase 3: Shared admin theme & helper layer
+1. Created `admin.css`:
+   - Reuses exact Wafra tokens from `home.html`/`account.html`: cream `#F6F5EB`, green `#213A27`, green-dark `#182B1D`, sage `#DCE1D4`, lime `#E6F8C1`, pink/red accents; DM Sans body + Kaf Gulzar display headings.
+   - Shared navbar, search drawer, mobile menu, dashboard hero, KPI cards, panels, tables, status badges, filter buttons, progress bars, toast and footer; responsive breakpoints at 1100/900/600px plus reduced-motion support.
+2. Created `adminCommon.js` (`window.WafraAdmin`):
+   - Mounts the shared navbar/footer into `#site-header` / `#site-footer`; wires search redirect to `find-food.html?search=…`, mobile menu, role-based link visibility, profile chip and Supabase sign-out.
+   - `init(requiredRoles)` resolves the live profile with `getWafraUserProfile()`, enforces role access (`admin` can preview all desks), and falls back to a clearly labelled **demo mode** when signed out.
+   - Local seed collections: verifications, orders, donations, menu items, activity log (keys prefixed `wafra_admin_`).
+   - Utilities: `esc`, `money`, `dateLabel`, `timeAgo`, `badge`, `toast`, `setKpis`, `renderActivity`, `logAction`.
+   - Supabase wrappers `liveFetch`, `liveUpdate`, `liveInsert` are only active for an authorised live profile; tables that do not exist or fail return errors so pages can fall back to local records without mixing data sources.
+
+### Phase 4: `admin.html` — website administrator
+1. Hero, mode banner, six KPI cards (users, pending verification, active orders, donations in flight, paid value, delivered donations).
+2. Verification queue for partners/charities with All/Pending/Approved/Rejected filters and Approve/Reject actions; writes to `partners.is_verified` / `charities.is_verified` in live mode and to localStorage in demo mode.
+3. Recent orders and donation pipeline tables, recent activity feed, and a system-health panel (Supabase client, role, data source, Edge Functions, last sync).
+4. Refresh button re-reads live tables where available.
+
+### Phase 5: `business-admin.html` — business administrator
+1. Partner workspace with KPI cards (new orders, in preparation, paid value, menu items, low stock, completed).
+2. Incoming-orders table with status filters and next-step buttons implementing the DB status ladder `pending → confirmed → preparing → ready → completed`; live updates go to `orders.status`.
+3. Menu/stock table with stock steppers and availability toggles; live updates go to `menu_items.stock` / `menu_items.is_available`.
+4. Partner profile card (business name, type, city, license, verification) and kitchen-flow progress indicator.
+5. Live mode filters orders by the partner's `menu_items` via `order_items`; if the joined data is unavailable, the page stays on local demo data rather than showing another business's orders.
+
+### Phase 6: `charity.html` — charity desk
+1. Charity workspace with KPI cards (new donations, accepted, picked up, delivered, meal boxes, beneficiaries).
+2. Donation table with status filters, Accept/Decline for new requests, and Mark-picked-up for accepted ones; live updates go to `donations.status`.
+3. Delivery confirmation form: selected picked-up donation, beneficiary count, optional proof image URL. Live mode inserts a `deliveries` row with `donation_id`, `charity_id`, `beneficiaries_count`, `proof_image_url`, `delivered_at`.
+4. Charity profile card (organisation name, registration, city, verification), distribution progress bar, and activity feed.
+5. Live mode filters `donations` by the signed-in charity's `charities.id`.
+
+### Phase 7: Verification and fixes
+1. **Syntax validation:** Extracted the inline scripts into temporary files and ran `node --check` on `admin.js`, `adminCommon.js`, `business-admin.js`, and `charity.js`. Found and fixed an unescaped double quote in `admin.html`'s verification-table template string (`SyntaxError: Unexpected identifier 'cell'`). All four files now pass.
+2. **Seed-data fix:** `read()` looked up `SEED[key]` with the full storage key (`wafra_admin_verifications`), so every collection seeded empty. Changed it to strip the `wafra_admin_` prefix before lookup (`SEED[seedKey]`).
+3. **Browser smoke tests** (Brave via `browse`, `http://127.0.0.1:8765`, demo mode, storage cleared before each run):
+   - `admin.html` — 6 KPIs, 5 verification rows, 6 orders, 5 donations, 3 activity items. Approve on `p-1` set `approved` and logged “Approved partner Green Basket.”; Pending filter reduced the queue to 3 rows.
+   - `business-admin.html` — 6 KPIs, 6 orders, 5 menu rows. Accept on `WF-4821` → `confirmed`; stock `+` on `MI-3` → 3; availability toggle on `MI-5` → available. All three changes logged in the activity feed.
+   - `charity.html` — 6 KPIs, 5 donations. Accept on `DN-1041` → `accepted`; Decline on `DN-1042` → `rejected`; delivery form for `DN-1039` with 24 beneficiaries → `delivered` with `beneficiaries: 24` and activity “Delivery confirmed for DN-1039 (24 beneficiaries).”; Pending filter reduced the table to 1 row.
+4. **Console:** Error capture was started before every run; all three dashboards produced zero console errors or uncaught exceptions.
+5. **Responsive:** Emulated a 390×844 mobile viewport on each page — burger button `grid`, desktop nav `none`, single-column footer, and `scrollWidth === clientWidth` (no horizontal overflow). Desktop viewport (1382×703) rendered without clipping.
+6. **Test-harness note:** The delivery form initially appeared broken during coordinate-based clicks. It was traced to Google Fonts shifting row positions mid-click, causing the click to land on a neighbouring row. Re-running with DOM-level clicks confirmed the handler works correctly; no product change was required.
+7. **Cleanup:** All `wafra_admin_*` demo keys were cleared and the browser tabs/console captures closed after verification. No commits were made.
+
+**Status (Phase 1–7):** All three dashboards were complete and verified in demo mode. Live Supabase CRUD seams were in place but still required real tables and role accounts.
+
+---
+
+### Phase 8: Supabase-only dashboards, SQL policies and GitHub deployment
+1. **Requirement change:** The user replaced the earlier hybrid decision — all three dashboards must now be fully live Supabase, with no demo records and no `localStorage` data. Every change must be pushed to `origin` so `https://waffra.vercel.app` works for every role.
+2. **Live schema introspection:** Probed the Supabase project over the anon REST API to confirm the real tables and columns:
+   - `users(id, email, name, phone, role, created_at, is_active)`
+   - `partners(id, user_id, business_name, business_type, address, city, license_number, is_verified)`
+   - `charities(id, user_id, name, registration_number, address, city, description, is_verified)`
+   - `menu_items(id, partner_id, name, description, price, stock_quantity, is_available, image_url)`
+   - `orders(id, customer_id, partner_id, order_type, status, total_amount, created_at)`
+   - `order_items(id, order_id, menu_item_id, quantity, unit_price)`
+   - `payments(id, order_id, amount, status, method, transaction_ref, idempotency_key, paid_at)`
+   - `donations(id, donor_user_id, donor_type, charity_id, forwarded_from_id, status, created_at)`
+   - `donation_items(id, donation_id, menu_item_id, quantity)`
+   - `deliveries(id, donation_id, charity_id, beneficiaries_count, proof_image_url, delivered_at, notes)`
+   - Verified the exact PostgREST join syntax for `payments`, `order_items`, `donation_items` and nested `menu_items(name)`.
+3. **Rewrote `adminCommon.js` as a live-only helper:**
+   - `init(requiredRoles)` resolves the live Supabase profile/role and blocks access for signed-out users or the wrong role; `admin` can still preview all desks.
+   - `fetchRows`, `updateRow`, `insertRow` and `directory` wrap Supabase directly; every table operation is authorised by RLS.
+   - Removed all seed collections, `wafra_admin_*` storage keys, demo banners and local fallbacks.
+   - Kept the Wafra navbar/footer, search drawer, mobile menu, role-aware links, profile chip, toasts, KPI cards and activity feed.
+4. **Rewrote the three dashboards against live tables only:**
+   - `admin.html`: KPIs from real users/orders/donations/payments, verification queue with direct `partners.is_verified` / `charities.is_verified` updates, recent orders and donation pipeline.
+   - `business-admin.html`: partner profile from `partners`, menu from `menu_items`, order ladder on `orders.status`, stock via `menu_items.stock_quantity`, availability toggles, payments and customer names via the limited user directory.
+   - `charity.html`: charity profile from `charities`, assigned donations from `donations`, status ladder, decline action, delivery form inserting `deliveries` and updating `donations.status`.
+5. **Added `supabase/migrations/20261128_admin_dashboards.sql`:** idempotent `SECURITY DEFINER` helpers, limited `wafra_user_directory(uuid[])`, role-specific SELECT/UPDATE/INSERT policies and supporting indexes. The user must run this file once in Supabase SQL Editor; no live database changes were applied directly by this session.
+6. **Updated `login.html` redirects:** `partner → business-admin.html`, `charity → charity.html`, `admin → admin.html` after successful sign-in.
+7. **Verification completed:**
+   - Extracted every inline script and ran `node --check`/`vm.Script`; `admin.html`, `business-admin.html`, `charity.html`, `login.html`, `adminCommon.js` and `supabaseClient.js` all pass.
+   - Browser smoke tests on `http://127.0.0.1:4173` with signed-out storage: all three dashboards show **“Sign in required”**, hide the dashboard content and role-specific links, show the sign-in button, read zero `localStorage` keys, and produce zero console errors.
+8. **Verification still pending:** Temporary account creation for authenticated role flows was blocked by Supabase `over_email_send_rate_limit` / `email rate limit exceeded` (HTTP 429). Authenticated CRUD and RLS behaviour must be exercised after the SQL file is run and the rate limit clears, or with credentials supplied by the user.
+9. **Divergent remote handling:** `origin/main` had advanced with newer deployed versions of the shared auth files. The local commit was preserved as `backup/opencode-local-main`, the dashboard work was reapplied on top of `origin/main`, and all locally tracked videos were restored so nothing was lost. A whitespace-insensitive comparison confirmed the only overlapping functional change was the login role redirect.
+10. **Deployment:** All changes are committed to `main` and pushed only to `origin` (`https://github.com/Yehia-Elhawy/Waffra.git`). Pushing `main` triggers the automatic Vercel deployment for `https://waffra.vercel.app`.
+
+**Status:** Dashboards are Supabase-only, syntax-clean and signed-out verified. Next required user action: run the SQL migration in Supabase SQL Editor, then test admin/partner/charity login and CRUD on the deployed site.
+
+---
+
+## ⏸️ Deferred (user asked to leave for later)
+
+- Broken/missing pages: `privacy.html`, `terms.html`, `business-support.html`, `business-faq.html`, `faqs.html`, `forbusinesses.html`, `forgot-password.html`, `how-it-works.html`, `join.html`, `dashboard.html`, `page.html`.
+- Missing images in `index.html`: `images/Header pic.png`, `images/Donate-pic.png`.
+- Windows backslash asset paths across several pages.
+- Mock/prototype gaps in `account.html`, `payment.html`, `card-payment.html`, and signup flows.
+- Dead code/duplicated CSS in `home.html`, `contact.html`, `explore-meals.html`, and repeated `Wafra` helper blocks.
+
+---
+
+*This file will be updated automatically with every subsequent task completed.*

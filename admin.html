@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wafra | Website Admin</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kaf+Gulzar&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+  <div id="site-header"></div>
+
+  <main class="dash-page">
+    <div class="dash-container dash-content">
+
+      <section class="dash-hero">
+        <div class="hero-copy">
+          <p class="eyebrow">WAFRA CONTROL CENTER</p>
+          <h1 class="display-title">Website overview</h1>
+          <p>Verify new partners and charities, watch live order and donation activity, and keep the platform running smoothly.</p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn solid" href="business-admin.html" data-role-link="partner">Business desk →</a>
+          <a class="btn" href="charity.html" data-role-link="charity">Charity desk →</a>
+          <button class="btn" type="button" id="refresh-btn">Refresh data</button>
+        </div>
+      </section>
+
+      <div class="mode-banner" id="mode-banner" hidden></div>
+
+      <section class="kpi-grid" id="kpi-grid" aria-label="Platform key figures"></section>
+
+      <div class="split">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Verification queue</h2>
+              <p class="panel-sub">Businesses and charities waiting for approval.</p>
+            </div>
+            <span class="tag" id="queue-count">0 pending</span>
+          </div>
+          <div class="toolbar" role="group" aria-label="Filter verification queue">
+            <button class="filter-btn active" type="button" data-filter="all">All</button>
+            <button class="filter-btn" type="button" data-filter="pending">Pending</button>
+            <button class="filter-btn" type="button" data-filter="approved">Approved</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Applicant</th><th>Type</th><th>City</th><th>Registered</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="verification-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="panel">
+          <div class="panel-head"><div><h2 class="panel-title">Recent activity</h2><p class="panel-sub">Latest records from Supabase.</p></div></div>
+          <div class="panel-body"><div class="activity-list" id="activity-list"></div></div>
+          <div class="panel-head"><div><h2 class="panel-title">System health</h2><p class="panel-sub">Connection and data source at a glance.</p></div></div>
+          <div class="panel-body health-list" id="health-list"></div>
+        </aside>
+      </div>
+
+      <section class="panel" style="margin-bottom:22px">
+        <div class="panel-head">
+          <div><h2 class="panel-title">Recent orders</h2><p class="panel-sub">Latest customer purchases across partner businesses.</p></div>
+          <a href="business-admin.html" class="btn small" data-role-link="partner">Manage orders</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Payment</th><th>Placed</th></tr></thead>
+            <tbody id="orders-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div><h2 class="panel-title">Donation pipeline</h2><p class="panel-sub">Meals moving from donors to charities.</p></div>
+          <a href="charity.html" class="btn small" data-role-link="charity">Open charity desk</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Donation</th><th>Donor</th><th>Charity</th><th>Items</th><th>Status</th><th>Created</th></tr></thead>
+            <tbody id="donations-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="supabaseClient.js"></script>
+  <script src="adminCommon.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var A = window.WafraAdmin;
+      var partners = [];
+      var charities = [];
+      var users = [];
+      var menu = [];
+      var orders = [];
+      var donations = [];
+      var deliveries = [];
+      var directory = {};
+      var filter = "all";
+      var lastSync = null;
+
+      function byId(rows, id) {
+        return rows.find(function (row) { return String(row.id) === String(id); }) || null;
+      }
+
+      function labelForUser(id, fallback) {
+        var entry = directory[String(id)];
+        if (entry && (entry.name || entry.email)) return entry.name || entry.email;
+        return fallback || "—";
+      }
+
+      function itemList(items, source) {
+        if (!items || !items.length) return "—";
+        return items.map(function (item) {
+          var name = byId(source, item.menu_item_id);
+          var label = name ? name.name : "Menu item #" + item.menu_item_id;
+          return (item.quantity || 1) + " × " + label;
+        }).join(", ");
+      }
+
+      function withPayment(order) {
+        var payments = order.payments || [];
+        var paid = payments.find(function (p) { return p.status === "paid"; });
+        return paid ? "paid" : (payments[0] && payments[0].status) || "unpaid";
+      }
+
+      async function load() {
+        var results = await Promise.all([
+          A.fetchRows("partners", "id,user_id,business_name,business_type,address,city,license_number,is_verified"),
+          A.fetchRows("charities", "id,user_id,name,registration_number,address,city,description,is_verified"),
+          A.fetchRows("users", "id,name,email,role,phone,created_at,is_active"),
+          A.fetchRows("menu_items", "id,partner_id,name,price,stock_quantity,is_available"),
+          A.fetchRows("orders", "id,customer_id,partner_id,order_type,status,total_amount,created_at,payments(status,amount),order_items(quantity,unit_price,menu_item_id)"),
+          A.fetchRows("donations", "id,donor_user_id,donor_type,charity_id,status,created_at,donation_items(quantity,menu_item_id)"),
+          A.fetchRows("deliveries", "id,donation_id,charity_id,beneficiaries_count,proof_image_url,delivered_at")
+        ]);
+
+        results.forEach(function (result, index) {
+          if (result.error) A.reportError(result.error, "Loading table " + (index + 1));
+        });
+
+        partners = results[0].rows;
+        charities = results[1].rows;
+        users = results[2].rows;
+        menu = results[3].rows;
+        orders = results[4].rows;
+        donations = results[5].rows;
+        deliveries = results[6].rows;
+
+        var ids = [];
+        orders.forEach(function (row) { ids.push(row.customer_id); });
+        donations.forEach(function (row) { ids.push(row.donor_user_id); });
+        partners.concat(charities).forEach(function (row) { ids.push(row.user_id); });
+        directory = await A.directory(ids.filter(Boolean));
+        lastSync = new Date().toISOString();
+      }
+
+      function verificationRows() {
+        return partners.map(function (row) {
+          var owner = directory[String(row.user_id)] || byId(users, row.user_id);
+          return {
+            id: row.id, type: "partner", name: row.business_name || "Unnamed partner",
+            owner: owner ? (owner.name || owner.email) : "—", city: row.city || "—",
+            submitted: owner ? (owner.created_at || (byId(users, row.user_id) || {}).created_at) : null,
+            license: row.license_number || "—", status: row.is_verified ? "approved" : "pending",
+            table: "partners"
+          };
+        }).concat(charities.map(function (row) {
+          var owner = directory[String(row.user_id)] || byId(users, row.user_id);
+          return {
+            id: row.id, type: "charity", name: row.name || "Unnamed charity",
+            owner: owner ? (owner.name || owner.email) : "—", city: row.city || "—",
+            submitted: owner ? (owner.created_at || (byId(users, row.user_id) || {}).created_at) : null,
+            license: row.registration_number || "—", status: row.is_verified ? "approved" : "pending",
+            table: "charities"
+          };
+        }));
+      }
+
+      function renderKpis() {
+        var queue = verificationRows();
+        var pending = queue.filter(function (row) { return row.status === "pending"; }).length;
+        var activeOrders = orders.filter(function (row) { return ["completed", "cancelled"].indexOf(row.status) === -1; }).length;
+        var pipeline = donations.filter(function (row) { return ["delivered", "rejected"].indexOf(row.status) === -1; }).length;
+        var paidValue = 0;
+        orders.forEach(function (order) {
+          (order.payments || []).forEach(function (payment) {
+            if (payment.status === "paid") paidValue += Number(payment.amount || order.total_amount || 0);
+          });
+        });
+        var delivered = donations.filter(function (row) { return row.status === "delivered"; }).length;
+
+        A.setKpis([
+          { label: "Registered users", value: users.length, note: "Visible to admin", accent: true },
+          { label: "Pending verification", value: pending, note: "Partners + charities" },
+          { label: "Active orders", value: activeOrders, note: "Not completed or cancelled" },
+          { label: "Donations in flight", value: pipeline, note: "Awaiting delivery" },
+          { label: "Paid order value", value: A.money(paidValue), note: "From payment records" },
+          { label: "Delivered donations", value: delivered, note: "Confirmed by charities" }
+        ]);
+      }
+
+      function renderVerifications() {
+        var body = document.getElementById("verification-body");
+        var rows = verificationRows().filter(function (row) { return filter === "all" || row.status === filter; });
+        var pending = verificationRows().filter(function (row) { return row.status === "pending"; }).length;
+        document.getElementById("queue-count").textContent = pending + " pending";
+
+        if (!rows.length) { body.innerHTML = A.emptyRow(6, "No applications in this view."); return; }
+
+        body.innerHTML = rows.map(function (row) {
+          var actions = row.status === "pending"
+            ? '<div class="actions"><button class="btn small solid" type="button" data-decision="approve" data-table="' + row.table + '" data-id="' + row.id + '">Approve</button>' +
+              '<button class="btn small danger" type="button" data-decision="reject" data-table="' + row.table + '" data-id="' + row.id + '">Reject</button></div>'
+            : '<span class="muted">' + A.esc(row.status) + "</span>";
+          return `<tr>
+            <td><span class="cell-title">${A.esc(row.name)}</span><span class="cell-sub">${A.esc(row.owner)} · ${A.esc(row.license)}</span></td>
+            <td>${A.badge(row.type)}</td>
+            <td>${A.esc(row.city)}</td>
+            <td>${A.esc(A.dateLabel(row.submitted))}</td>
+            <td>${A.badge(row.status)}</td>
+            <td>${actions}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      function renderOrders() {
+        var body = document.getElementById("orders-body");
+        if (!orders.length) { body.innerHTML = A.emptyRow(7, "No orders in Supabase yet."); return; }
+        body.innerHTML = orders.slice().sort(function (a, b) {
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+        }).slice(0, 8).map(function (row) {
+          var business = byId(partners, row.partner_id);
+          return `<tr>
+            <td class="cell-title">WF-${String(row.id).padStart(4, "0")}</td>
+            <td>${A.esc(labelForUser(row.customer_id, "Customer"))}<span class="cell-sub">${A.esc(row.customer_id ? String(row.customer_id).slice(0, 8) : "—")}</span></td>
+            <td>${A.esc(itemList(row.order_items, menu))}</td>
+            <td><strong>${A.money(row.total_amount)}</strong></td>
+            <td>${A.badge(row.status)}</td>
+            <td>${A.badge(withPayment(row))}</td>
+            <td>${A.esc(A.timeAgo(row.created_at))}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      function renderDonations() {
+        var body = document.getElementById("donations-body");
+        if (!donations.length) { body.innerHTML = A.emptyRow(6, "No donations in Supabase yet."); return; }
+        body.innerHTML = donations.slice().sort(function (a, b) {
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+        }).slice(0, 8).map(function (row) {
+          var charityRow = byId(charities, row.charity_id);
+          var donorLabel = row.donor_type ? String(row.donor_type).replace(/_/g, " ") : "Donor";
+          return `<tr>
+            <td class="cell-title">DN-${String(row.id).padStart(4, "0")}</td>
+            <td>${A.esc(labelForUser(row.donor_user_id, donorLabel))}</td>
+            <td>${A.esc(charityRow ? (charityRow.name || "Charity") : "—")}</td>
+            <td>${A.esc(itemList(row.donation_items, menu))}</td>
+            <td>${A.badge(row.status)}</td>
+            <td>${A.esc(A.timeAgo(row.created_at))}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      function renderHealth() {
+        var box = document.getElementById("health-list");
+        box.innerHTML = `
+          <div class="health-row"><span>Supabase client</span><span class="health-ok">${window.sb ? "Loaded" : "Offline"}</span></div>
+          <div class="health-row"><span>Active role</span><span>${A.esc(A.roleLabel(A.state.role || "admin"))}</span></div>
+          <div class="health-row"><span>Data source</span><span>Supabase (live)</span></div>
+          <div class="health-row"><span>Records visible</span><span>${users.length + partners.length + charities.length + orders.length + donations.length}</span></div>
+          <div class="health-row"><span>Last sync</span><span>${A.esc(A.timeAgo(lastSync))}</span></div>`;
+      }
+
+      function renderActivity() {
+        var items = [];
+        partners.concat(charities).forEach(function (row) {
+          var owner = directory[String(row.user_id)] || byId(users, row.user_id);
+          items.push({ text: (row.business_name || row.name || "Applicant") + " verification is " + (row.is_verified ? "approved" : "pending") + ".", at: owner && owner.created_at });
+        });
+        orders.forEach(function (row) { items.push({ text: "Order WF-" + String(row.id).padStart(4, "0") + " placed.", at: row.created_at }); });
+        donations.forEach(function (row) { items.push({ text: "Donation DN-" + String(row.id).padStart(4, "0") + " created.", at: row.created_at }); });
+        deliveries.forEach(function (row) {
+          items.push({ text: "Delivery confirmed for donation #" + row.donation_id + " (" + (row.beneficiaries_count || 0) + " beneficiaries).", at: row.delivered_at });
+        });
+        A.renderActivity(items);
+      }
+
+      function renderAll() {
+        renderKpis();
+        renderVerifications();
+        renderOrders();
+        renderDonations();
+        renderHealth();
+        renderActivity();
+      }
+
+      document.addEventListener("click", async function (event) {
+        var filterBtn = event.target.closest("[data-filter]");
+        if (filterBtn) {
+          filter = filterBtn.getAttribute("data-filter");
+          document.querySelectorAll("[data-filter]").forEach(function (btn) { btn.classList.toggle("active", btn === filterBtn); });
+          renderVerifications();
+          return;
+        }
+
+        var decisionBtn = event.target.closest("[data-decision]");
+        if (decisionBtn) {
+          var id = decisionBtn.getAttribute("data-id");
+          var table = decisionBtn.getAttribute("data-table");
+          var decision = decisionBtn.getAttribute("data-decision");
+          var row = (table === "partners" ? partners : charities).find(function (item) { return String(item.id) === String(id); });
+          if (!row) return;
+          decisionBtn.disabled = true;
+          var result = await A.updateRow(table, { is_verified: decision === "approve" }, { id: row.id });
+          if (!result.ok) {
+            A.reportError(result.error, "Verification update");
+            decisionBtn.disabled = false;
+            return;
+          }
+          row.is_verified = decision === "approve";
+          A.toast((row.business_name || row.name) + (decision === "approve" ? " approved." : " marked pending."));
+          renderAll();
+          return;
+        }
+
+        if (event.target.closest("#refresh-btn")) {
+          await load();
+          renderAll();
+          A.toast("Dashboard refreshed from Supabase.");
+        }
+      });
+
+      A.init(["admin"]).then(async function () {
+        if (!A.isLive()) return;
+        await load();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -987,8 +987,14 @@
                         .eq("id", user.id)
                         .single();
 
-                    if (profile && profile.role === "partner") {
-                        targetPage = "business.html";
+                    if (profile) {
+                        if (profile.role === "partner") {
+                            targetPage = "business-admin.html";
+                        } else if (profile.role === "charity") {
+                            targetPage = "charity.html";
+                        } else if (profile.role === "admin") {
+                            targetPage = "admin.html";
+                        }
                     }
                 } catch (e) {
                     console.warn("Could not query user role:", e);
