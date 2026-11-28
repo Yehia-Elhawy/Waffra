@@ -4049,25 +4049,42 @@
 
       /* ================= START ================= */
 
+      function applyUserProfile(userProf) {
+        if (!userProf) return;
+        const parts = (userProf.name || "").split(" ");
+        const firstName = parts[0] || "User";
+        const lastName = parts.slice(1).join(" ") || "";
+        const updated = Object.assign({}, Wafra.getProfile(), {
+          firstName: firstName,
+          lastName: lastName,
+          email: userProf.email || profile.email,
+          phone: userProf.phone || profile.phone
+        });
+        Wafra.writeJSON("wafra_profile", updated);
+        profile = Wafra.getProfile();
+        paintUser();
+        if (RENDER[current]) RENDER[current](param);
+      }
+
+      if (window.sb) {
+        // Clean OAuth hash from URL if present
+        if (window.location.hash && window.location.hash.includes("access_token=")) {
+          setTimeout(() => {
+            history.replaceState(null, "", window.location.pathname + "#profile");
+          }, 300);
+        }
+
+        window.sb.auth.onAuthStateChange(async (event, session) => {
+          if (session && window.getWafraUserProfile) {
+            const prof = await window.getWafraUserProfile();
+            applyUserProfile(prof);
+          }
+        });
+      }
+
       // Sync Supabase user profile if logged in
       if (window.getWafraUserProfile) {
-        window.getWafraUserProfile().then(userProf => {
-          if (userProf) {
-            const parts = (userProf.name || "").split(" ");
-            const firstName = parts[0] || "User";
-            const lastName = parts.slice(1).join(" ") || "";
-            const updated = Object.assign({}, Wafra.getProfile(), {
-              firstName: firstName,
-              lastName: lastName,
-              email: userProf.email || profile.email,
-              phone: userProf.phone || profile.phone
-            });
-            Wafra.writeJSON("wafra_profile", updated);
-            profile = Wafra.getProfile();
-            paintUser();
-            if (RENDER[current]) RENDER[current](param);
-          }
-        }).catch(err => console.warn("Supabase profile sync:", err));
+        window.getWafraUserProfile().then(applyUserProfile).catch(err => console.warn("Supabase profile sync:", err));
       }
 
       paintUser();
