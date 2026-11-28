@@ -164,7 +164,10 @@ This document records the work performed by **OpenCode** on the Wafra frontend. 
 3. Added shared `publicMenu.js` (normalised `fetchItems()` returning name, price, description, photo URL, business and city; fails soft to an empty list) and `publicMenu.css` (live badge + showcase card styles).
 4. `find-food.html` now prepends live partner meals to `#meal-grid` using the existing `.meal-card` markup, with generated `MENU` entries and click handlers so search, favourites, cart and checkout work unchanged. A current search is re-applied after insertion.
 5. `business.html` now has a "Fresh From Wafra Kitchens" section rendering live cards with photo, name, business/city, description and price, plus an empty state.
-6. Pending: commit/push, wait for Vercel, then browser-test both deployed pages with a live uploaded meal containing a photo and check for console errors.
+6. Committed and pushed as `9d7ca7f` to `origin main`; Vercel deployment status succeeded.
+7. End-to-end photo verification: signed in as the partner and uploaded `QA Public Photo Meal` (EGP 37.50, stock 6, available) with a PNG photo through `/business-admin.html`. The row appeared in the menu table with a working Supabase Storage thumbnail; REST returned `id=3` with `image_url` pointing at `menu-images/1/1795896183220-qa-public-meal.png`, and that public URL returned HTTP 200 (`image/png`, valid PNG bytes).
+8. Anonymous browser checks on the deployed pages confirmed the new meal appeared on both `find-food.html` (with badge, business/city, description, price and a loaded 320×180 image) and `business.html` (same details and image), with zero console errors. The options drawer and cart flow for the live card were also confirmed working.
+9. Deleted the temporary item through the partner dashboard. Its `menu_items` row and storage object were both removed (image URL now returns HTTP 400), the dashboard activity log recorded the deletion, and both public pages stopped showing it. Final checks: no objects remain in `menu-images` and no menu rows have photos, so there are no orphans. `QA Meal Box` and the other temporary QA accounts/data remain for repeat testing.
 
 ---
 
