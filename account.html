@@ -2187,8 +2187,8 @@
       }
 
       const DEFAULT_PROFILE = {
-        firstName: "Sarah", lastName: "Ahmed", email: "sarah.ahmed@example.com",
-        phone: "1001234567", dob: "", photo: "", memberSince: "2026-03-01"
+        firstName: "User", lastName: "", email: "",
+        phone: "", dob: "", photo: "", memberSince: new Date().toISOString()
       };
 
       function getProfile() { return Object.assign({}, DEFAULT_PROFILE, readJSON("wafra_profile", {})); }
@@ -2796,7 +2796,11 @@
         $("hero-name").textContent = Wafra.fullName(profile);
         $("hero-email").textContent = profile.email;
         $("hero-phone").textContent = Wafra.formatPhone(profile.phone);
-        $("hero-since").textContent = "Member since " + new Date(profile.memberSince).toLocaleString("en-GB", { month: "long", year: "numeric" });
+        const dateVal = profile.memberSince ? new Date(profile.memberSince) : new Date();
+        const dateFormatted = !isNaN(dateVal.getTime()) 
+          ? dateVal.toLocaleString("en-GB", { month: "long", year: "numeric" })
+          : new Date().toLocaleString("en-GB", { month: "long", year: "numeric" });
+        $("hero-since").textContent = "Member since " + dateFormatted;
 
         const rows = [
           ["Full Name", Wafra.fullName(profile)],
@@ -4054,11 +4058,13 @@
         const parts = (userProf.name || "").split(" ");
         const firstName = parts[0] || "User";
         const lastName = parts.slice(1).join(" ") || "";
+        const createdAt = userProf.created_at || userProf.memberSince || new Date().toISOString();
         const updated = Object.assign({}, Wafra.getProfile(), {
           firstName: firstName,
           lastName: lastName,
           email: userProf.email || profile.email,
-          phone: userProf.phone || profile.phone
+          phone: userProf.phone || profile.phone,
+          memberSince: createdAt
         });
         Wafra.writeJSON("wafra_profile", updated);
         profile = Wafra.getProfile();

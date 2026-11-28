@@ -65,6 +65,7 @@ window.getWafraUserProfile = async function() {
       name: name,
       phone: u.phone || u.user_metadata?.phone || "",
       role: u.user_metadata?.role || "customer",
+      created_at: u.created_at || new Date().toISOString(),
       is_active: true
     };
 
@@ -75,6 +76,10 @@ window.getWafraUserProfile = async function() {
       console.warn("Could not auto-create profile:", e);
       return fallbackProfile;
     }
+  }
+
+  if (!profile.created_at && session.user?.created_at) {
+    profile.created_at = session.user.created_at;
   }
 
   return profile;
