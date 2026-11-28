@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kaf+Gulzar&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="publicMenu.css">
 
   <style>
     /* =====================================================================
@@ -1320,6 +1321,25 @@
 
 
     <!-- =================================================================
+         LIVE PARTNER MENU (loaded from Supabase)
+    ================================================================= -->
+    <section class="live-menu-section" id="live-menu">
+      <div class="container">
+
+        <div class="section-head">
+          <p class="eyebrow">FROM OUR PARTNERS</p>
+          <h2 class="section-title">Fresh From Wafra Kitchens</h2>
+          <p>Meals uploaded by our partners, shown live from Supabase.</p>
+        </div>
+
+        <div class="live-menu-grid" id="live-menu-grid"></div>
+        <p class="live-menu-empty" id="live-menu-empty" hidden>No meals have been uploaded yet. Check back soon.</p>
+
+      </div>
+    </section>
+
+
+    <!-- =================================================================
          3. TWO PATHS
     ================================================================= -->
     <section class="paths-section" id="paths">
@@ -1760,6 +1780,9 @@
        JAVASCRIPT (same as home, without the hero slideshow and hearts)
        1) Mobile menu   2) Search   3) Sign-up popup
   =================================================================== -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="supabaseClient.js"></script>
+  <script src="publicMenu.js"></script>
   <script>
 
     /* 1. MOBILE MENU */
@@ -1909,6 +1932,31 @@
 
       });
 
+    })();
+
+
+    /* LIVE PARTNER MENU — meals uploaded from business-admin.html */
+    (async function () {
+      if (!window.WafraPublicMenu) return;
+      var items = await window.WafraPublicMenu.fetchItems();
+      var grid = document.getElementById("live-menu-grid");
+      var empty = document.getElementById("live-menu-empty");
+      if (!items.length) { empty.hidden = false; return; }
+
+      var esc = window.WafraPublicMenu.escapeHtml;
+      grid.innerHTML = items.map(function (item) {
+        var photo = item.imageUrl || "images/food-donation-home.jpg";
+        var from = item.city ? item.business + " · " + item.city : item.business;
+        var description = item.description
+          ? '<p class="live-desc">' + esc(item.description) + "</p>"
+          : "";
+        return '<article class="live-menu-card">' +
+          '<div class="live-menu-photo"><img src="' + esc(photo) + '" alt="' + esc(item.name) + '" loading="lazy">' +
+          '<span class="live-tag">Live menu</span></div>' +
+          '<div class="live-menu-body"><h3>' + esc(item.name) + "</h3>" +
+          '<span class="live-from">' + esc(from) + "</span>" + description +
+          '<p class="live-menu-price">' + esc(item.priceLabel) + "</p></div></article>";
+      }).join("");
     })();
 
   </script>

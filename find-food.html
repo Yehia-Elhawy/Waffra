@@ -832,6 +832,11 @@
   </div>
 
 
+  <link rel="stylesheet" href="publicMenu.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="supabaseClient.js"></script>
+  <script src="publicMenu.js"></script>
+
   <script>
 
     /* MOBILE MENU */
@@ -1570,6 +1575,54 @@
         selectItem(btn.closest(".meal-card"));
       });
     });
+
+
+    /* LIVE PARTNER MENU: prepend meals uploaded in business-admin.html.
+       They use the same card markup so search, favourites, cart and
+       checkout all work without any extra wiring. */
+    (async function () {
+      if (!window.WafraPublicMenu) return;
+      var liveItems = await window.WafraPublicMenu.fetchItems();
+      if (!liveItems.length) return;
+
+      var esc = window.WafraPublicMenu.escapeHtml;
+      var grid = document.getElementById("meal-grid");
+      var fragment = document.createDocumentFragment();
+
+      liveItems.forEach(function (item) {
+        var key = "live-" + item.id;
+        // An empty group set means "no custom choices" in the options drawer.
+        MENU[key] = { groups: [] };
+
+        var card = document.createElement("article");
+        card.className = "meal-card live-meal";
+        card.dataset.meal = key;
+        card.dataset.search = (item.name + " " + item.business + " " + item.city + " " + item.description).toLowerCase();
+        var photo = item.imageUrl || "images/food-donation-home.jpg";
+        var from = item.city ? item.business + " · " + item.city : item.business;
+        var description = item.description
+          ? '<p class="live-desc">' + esc(item.description) + "</p>"
+          : "";
+
+        card.innerHTML =
+          '<div class="meal-photo"><img src="' + esc(photo) + '" alt="' + esc(item.name) + '" loading="lazy">' +
+          '<span class="live-tag">Live menu</span></div>' +
+          '<div class="meal-body"><h3>' + esc(item.name) + '</h3>' +
+          '<span class="from">' + esc(from) + "</span>" +
+          '<p class="meal-price">' + esc(item.priceLabel) + "</p>" +
+          description +
+          '<button class="select-item" type="button">Select Item</button></div>';
+
+        card.querySelector(".select-item").addEventListener("click", function () {
+          selectItem(card);
+        });
+        fragment.appendChild(card);
+        items.push(card);
+      });
+
+      grid.insertBefore(fragment, grid.firstChild);
+      filterItems(heroInput.value || "");
+    })();
 
     document.getElementById("opt-close").addEventListener("click", closeOptions);
     optOverlay.addEventListener("click", closeOptions);

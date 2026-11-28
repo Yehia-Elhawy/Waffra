@@ -158,6 +158,16 @@ This document records the work performed by **OpenCode** on the Wafra frontend. 
 
 ---
 
+### Phase 12: Show uploaded menus on public pages
+1. User approved the next step: make partner-uploaded meals visible to customers.
+2. Confirmed anonymous RLS access: `menu_items_select_available` (`is_available = true`) and `partners_select_verified` are granted to `public`, so no login is needed. Verified an anonymous REST query returns available items with the partner's `business_name`, `city` and `is_verified` as a to-one embed.
+3. Added shared `publicMenu.js` (normalised `fetchItems()` returning name, price, description, photo URL, business and city; fails soft to an empty list) and `publicMenu.css` (live badge + showcase card styles).
+4. `find-food.html` now prepends live partner meals to `#meal-grid` using the existing `.meal-card` markup, with generated `MENU` entries and click handlers so search, favourites, cart and checkout work unchanged. A current search is re-applied after insertion.
+5. `business.html` now has a "Fresh From Wafra Kitchens" section rendering live cards with photo, name, business/city, description and price, plus an empty state.
+6. Pending: commit/push, wait for Vercel, then browser-test both deployed pages with a live uploaded meal containing a photo and check for console errors.
+
+---
+
 ## ⏸️ Deferred (user asked to leave for later)
 
 - Broken/missing pages: `privacy.html`, `terms.html`, `business-support.html`, `business-faq.html`, `faqs.html`, `forbusinesses.html`, `forgot-password.html`, `how-it-works.html`, `join.html`, `dashboard.html`, `page.html`.
