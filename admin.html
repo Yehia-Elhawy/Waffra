@@ -134,7 +134,7 @@
       }
 
       function withPayment(order) {
-        var payments = order.payments || [];
+        var payments = A.asList(order.payments);
         var paid = payments.find(function (p) { return p.status === "paid"; });
         return paid ? "paid" : (payments[0] && payments[0].status) || "unpaid";
       }
@@ -199,7 +199,7 @@
         var pipeline = donations.filter(function (row) { return ["delivered", "rejected"].indexOf(row.status) === -1; }).length;
         var paidValue = 0;
         orders.forEach(function (order) {
-          (order.payments || []).forEach(function (payment) {
+          A.asList(order.payments).forEach(function (payment) {
             if (payment.status === "paid") paidValue += Number(payment.amount || order.total_amount || 0);
           });
         });

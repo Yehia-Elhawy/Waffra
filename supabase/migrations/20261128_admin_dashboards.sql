@@ -26,23 +26,10 @@ AS $$
   );
 $$;
 
-CREATE OR REPLACE FUNCTION public.my_partner_id()
-RETURNS bigint
-LANGUAGE sql STABLE SECURITY DEFINER
-SET search_path = public
-AS $$
-  SELECT p.id::bigint FROM public.partners p
-  WHERE p.user_id = auth.uid() LIMIT 1;
-$$;
-
-CREATE OR REPLACE FUNCTION public.my_charity_id()
-RETURNS bigint
-LANGUAGE sql STABLE SECURITY DEFINER
-SET search_path = public
-AS $$
-  SELECT c.id::bigint FROM public.charities c
-  WHERE c.user_id = auth.uid() LIMIT 1;
-$$;
+-- NOTE: public.my_partner_id() and public.my_charity_id() already exist in
+-- this project with integer return types and are referenced by existing RLS
+-- policies. They are intentionally left untouched; the helpers below work
+-- with either integer or bigint ids.
 
 CREATE OR REPLACE FUNCTION public.wafra_partner_order_ids()
 RETURNS SETOF bigint
@@ -153,23 +140,10 @@ AS $$
   );
 $$;
 
-CREATE OR REPLACE FUNCTION public.my_partner_id()
-RETURNS bigint
-LANGUAGE sql STABLE SECURITY DEFINER
-SET search_path = public
-AS $$
-  SELECT p.id::bigint FROM public.partners p
-  WHERE p.user_id = auth.uid() LIMIT 1;
-$$;
-
-CREATE OR REPLACE FUNCTION public.my_charity_id()
-RETURNS bigint
-LANGUAGE sql STABLE SECURITY DEFINER
-SET search_path = public
-AS $$
-  SELECT c.id::bigint FROM public.charities c
-  WHERE c.user_id = auth.uid() LIMIT 1;
-$$;
+-- NOTE: public.my_partner_id() and public.my_charity_id() already exist in
+-- this project with integer return types and are referenced by existing RLS
+-- policies. They are intentionally left untouched; the helpers below work
+-- with either integer or bigint ids.
 
 CREATE OR REPLACE FUNCTION public.wafra_partner_order_ids()
 RETURNS SETOF bigint

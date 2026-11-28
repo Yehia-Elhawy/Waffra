@@ -95,6 +95,13 @@
      Supabase wrappers — active only after an authorised session resolves.
      ------------------------------------------------------------------- */
 
+  /* PostgREST returns an array for to-many embeds and an object for to-one
+     embeds (e.g. payments because orders.payment records are unique). */
+  function asList(value) {
+    if (Array.isArray(value)) return value;
+    return value ? [value] : [];
+  }
+
   async function fetchRows(table, select, filters) {
     if (!window.sb) return { rows: [], error: new Error("Supabase client is not available") };
     var query = window.sb.from(table).select(select || "*");
@@ -398,6 +405,7 @@
     toast: toast,
     reportError: reportError,
     emptyRow: emptyRow,
+    asList: asList,
     fetchRows: fetchRows,
     updateRow: updateRow,
     insertRow: insertRow,

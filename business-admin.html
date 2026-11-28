@@ -150,7 +150,7 @@
         var preparing = orders.filter(function (row) { return ["confirmed", "preparing", "ready"].indexOf(row.status) !== -1; }).length;
         var paidValue = 0;
         orders.forEach(function (order) {
-          (order.payments || []).forEach(function (payment) {
+          A.asList(order.payments).forEach(function (payment) {
             if (payment.status === "paid") paidValue += Number(payment.amount || order.total_amount || 0);
           });
         });
