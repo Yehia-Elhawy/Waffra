@@ -331,6 +331,18 @@ f.addEventListener('submit', async e=>{
     };
 
     if (authData.session && authData.user) {
+      try {
+        await sb.from('users').upsert({
+          id: authData.user.id,
+          name: owner,
+          email,
+          phone,
+          role: 'partner'
+        });
+      } catch (uErr) {
+        console.warn('Could not upsert partner into public.users:', uErr);
+      }
+
       partnerProfile.user_id = authData.user.id;
       const { error: pErr } = await sb.from('partners').insert(partnerProfile);
       if (pErr) console.warn('Partner profile insert error:', pErr.message);

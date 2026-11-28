@@ -1148,13 +1148,25 @@
                     throw error;
                 }
 
-                // If email confirmation is enabled, session may be null
-                if (data.session) {
+                // If user is created and we have an active session
+                if (data.session && data.user) {
+                    try {
+                        await sb.from("users").upsert({
+                            id: data.user.id,
+                            name,
+                            email,
+                            phone,
+                            role: "customer"
+                        });
+                    } catch (uErr) {
+                        console.warn("Could not upsert into public.users:", uErr);
+                    }
+
                     signupSuccess.textContent = "Account created successfully! Redirecting to your account...";
                     signupSuccess.style.display = "block";
                     setTimeout(() => {
                         window.location.href = "account.html";
-                    }, 1500);
+                    }, 1200);
                 } else {
                     signupSuccess.textContent = "Account created! A confirmation link has been sent to " + email + ". Please check your inbox.";
                     signupSuccess.style.display = "block";
