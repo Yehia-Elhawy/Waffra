@@ -176,7 +176,8 @@ This document records the work performed by **OpenCode** on the Wafra frontend. 
 2. Reviewed the new commit. It is a parallel frontend rewrite: `js/wafra-auth.js`, `js/wafra-config.js` and `js/wafra-search.js` implement accounts, verification, password reset and a business dashboard entirely in `localStorage` (explicitly "no backend"), and its `WAFRA-SETUP.md` documents that model. It also rewrites every public page around shared CSS/JS and drops our Supabase client, dashboards, migrations and public menu integration.
 3. Decision: do **not** merge that rewrite — it directly conflicts with the agreed Supabase-only, no-localStorage-data architecture and would overwrite the live dashboards and partner-menu work.
 4. Adopted the compatible pieces: added the previously missing `privacy.html`, `terms.html` and `faqs.html` from upstream. These are self-contained, Wafra-themed pages, so their `js/wafra-*.js` and `css/wafra-shared.css` includes were removed and a small self-contained sign-up popup handler was added instead. Two FAQ answers were rewritten because their upstream links pointed at the localStorage-only `verify-email.html` / `reset-password.html` pages which are not part of this build.
-5. Syntax checks pass for all three inline scripts and every local asset/href resolves. Deployed-page verification pending commit/push.
+5. Committed and pushed as `4954dfe` to `origin main`; Vercel deployment status succeeded.
+6. Syntax checks pass for all three inline scripts and every local asset/href resolves. Deployed browser checks confirmed all three pages load with correct headings, working footer links, no broken images and zero console errors; the self-contained sign-up popup opens and closes correctly.
 
 ---
 
