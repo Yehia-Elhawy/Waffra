@@ -9,6 +9,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kaf+Gulzar&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="admin.css">
+  <style>
+    .dash-content.is-gated > :not(#approval-gate) { display: none !important; }
+    #approval-gate[hidden] { display: none !important; }
+    .gate-icon { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: #FBE1A5; color: #6B5417; font-size: 26px; margin-bottom: 18px; }
+    .gate-icon.blocked { background: #FDEDF0; color: #A6283D; }
+    .gate-detail { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 18px 0 6px; }
+    .gate-detail span { font-size: 13px; color: #617064; }
+    .gate-detail strong { color: #1F2D24; }
+  </style>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="apple-touch-icon" href="assets/images/favicon.png">
 </head>
@@ -18,6 +27,11 @@
 
   <main class="dash-page">
     <div class="dash-container dash-content">
+
+      <section class="panel" id="approval-gate" hidden>
+        <div class="panel-head"><div><h2 class="panel-title" id="gate-title">Business application</h2><p class="panel-sub" id="gate-subtitle">Your application status.</p></div></div>
+        <div class="panel-body" id="approval-gate-body"></div>
+      </section>
 
       <section class="dash-hero">
         <div class="hero-copy">
@@ -171,19 +185,89 @@
         return at === -1 ? null : decodeURIComponent(String(url).slice(at + marker.length));
       }
 
+      async function loadPartnerRow() {
+        var result = await A.fetchRows(
+          "partners",
+          "id,user_id,business_name,business_type,business_category,business_phone,business_email,address,city,description,license_number,license_authority,license_issue_date,license_expiry_date,legal_name,registration_number,tax_number,registration_date,legal_structure,owner_position,logo_url,is_verified,reviewed_at,review_note",
+          { user_id: A.state.profile && A.state.profile.id }
+        );
+        if (result.error) { A.reportError(result.error, "Partner lookup"); return null; }
+        return result.rows[0] || null;
+      }
+
+      function showGate(title, subtitle, markup, blocked) {
+        var gate = document.getElementById("approval-gate");
+        document.getElementById("gate-title").textContent = title;
+        document.getElementById("gate-subtitle").textContent = subtitle;
+        document.getElementById("approval-gate-body").innerHTML = markup;
+        gate.hidden = false;
+        document.querySelector(".dash-content").classList.add("is-gated");
+        var icon = gate.querySelector(".gate-icon");
+        if (icon && blocked) icon.classList.add("blocked");
+      }
+
+      function hideGate() {
+        document.getElementById("approval-gate").hidden = true;
+        document.querySelector(".dash-content").classList.remove("is-gated");
+      }
+
+      function gateMarkup(row, rejected) {
+        var submitted = A.dateLabel(A.state.profile && A.state.profile.created_at);
+        var html = '<div class="gate-icon" aria-hidden="true">' + (rejected ? "!" : "◷") + "</div>";
+        html += "<p>" + (rejected
+          ? "The Wafra team could not approve this application yet. Review their note below and contact support if you need help."
+          : "Wafra reviews every business before it can publish meals or receive orders. Your dashboard will unlock once our team approves your application.") + "</p>";
+        html += '<div class="gate-detail">' +
+          "<span>Business <strong>" + A.esc(row.business_name || "your business") + "</strong></span>" +
+          "<span>Submitted <strong>" + A.esc(submitted) + "</strong></span>" +
+          "<span>Status <strong>" + (rejected ? "Needs attention" : "Pending review") + "</strong></span>" +
+          "</div>";
+        if (rejected && row.review_note) {
+          html += '<p style="padding:14px 16px;border-radius:12px;background:#FDEDF0;color:#A6283D">' + A.esc(row.review_note) + "</p>";
+        }
+        html += '<div class="form-actions">' +
+          '<button class="btn solid" id="gate-check" type="button">Check status</button>' +
+          '<a class="btn" href="business-pending.html">Application details</a>' +
+          '<button class="btn danger" id="gate-signout" type="button">Sign out</button>' +
+          "</div>";
+        return html;
+      }
+
+      function showGateForPartner() {
+        var rejected = !!partner.reviewed_at;
+        showGate(
+          rejected ? "Your application needs attention" : "Your business account is pending approval",
+          rejected ? "Review the note from the Wafra team." : "Your dashboard unlocks after Wafra approves your business.",
+          gateMarkup(partner, rejected),
+          rejected
+        );
+      }
+
+      async function checkGate() {
+        var button = document.getElementById("gate-check");
+        if (button) button.disabled = true;
+        var fresh = await loadPartnerRow();
+        if (!fresh) {
+          A.toast("No business profile is linked to this account.", true);
+          if (button) button.disabled = false;
+          return;
+        }
+        partner = fresh;
+        if (partner.is_verified) {
+          hideGate();
+          await load();
+          renderAll();
+          A.toast("Your business is approved. Dashboard unlocked.");
+          return;
+        }
+        showGateForPartner();
+        A.toast(partner.reviewed_at ? "Your application still needs attention." : "Your application is still pending review.");
+      }
+
       async function load() {
         menu = [];
         orders = [];
-        partner = null;
-
-        var partnerResult = await A.fetchRows(
-          "partners",
-          "id,user_id,business_name,business_type,address,city,license_number,is_verified",
-          { user_id: A.state.profile && A.state.profile.id }
-        );
-        if (partnerResult.error) { A.reportError(partnerResult.error, "Partner lookup"); return; }
-        if (!partnerResult.rows.length) return;
-        partner = partnerResult.rows[0];
+        if (!partner) return;
 
         var menuResult = await A.fetchRows("menu_items", "id,partner_id,name,description,price,stock_quantity,is_available,image_url", { partner_id: partner.id });
         if (menuResult.error) A.reportError(menuResult.error, "Menu load");
@@ -481,6 +565,17 @@
           return;
         }
 
+        if (event.target.closest("#gate-check")) {
+          await checkGate();
+          return;
+        }
+
+        if (event.target.closest("#gate-signout")) {
+          await window.sb.auth.signOut();
+          window.location.href = "login.html";
+          return;
+        }
+
         if (event.target.closest("#refresh-btn")) {
           await load();
           renderAll();
@@ -510,6 +605,24 @@
 
       A.init(["partner"]).then(async function () {
         if (!A.isLive()) return;
+        partner = await loadPartnerRow();
+        if (!partner) {
+          showGate(
+            "Complete your business signup",
+            "No business profile is linked to this account.",
+            '<div class="gate-icon" aria-hidden="true">!</div>' +
+            "<p>Apply as a business to create your partner profile. After your email is confirmed, Wafra will review your application.</p>" +
+            '<div class="form-actions"><a class="btn solid" href="business_signup.html">Apply as a business</a>' +
+            '<button class="btn danger" id="gate-signout" type="button">Sign out</button></div>',
+            true
+          );
+          return;
+        }
+        if (!partner.is_verified) {
+          showGateForPartner();
+          return;
+        }
+        hideGate();
         await load();
         renderAll();
       });

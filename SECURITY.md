@@ -23,6 +23,15 @@ Role changes must be made in Supabase as the project owner / `service_role`. Rol
 - Anonymous visitors have no direct table grants. Public menu cards read live data only through `wafra_public_menu()`, a read-only RPC that returns available meals from verified partners plus the three columns those cards display. All directory and role helper functions are revoked from `anon`.
 - `wafra_user_directory(uuid[])` returns rows only to admins, or to approved partners/charities for users linked to their own orders/donations.
 
+## Business onboarding and verification documents
+
+- Business signup sends a Supabase confirmation email with `emailRedirectTo` set to `business-pending.html`. Email confirmation is enabled (`mailer_autoconfirm = false`), so no `public.users` or `partners` row is created until the link is opened.
+- The confirmation link returns the user to `business-pending.html` with a session. That page creates the `public.users` row (`role = 'partner'`) and the `partners` application row idempotently from auth metadata; roles still come only from `public.users`.
+- Selected documents are staged in IndexedDB on the device during signup and uploaded to the private `partner-documents` bucket only after email confirmation. Missing documents can be uploaded from the pending page.
+- `partner-documents` stores at most one PDF/JPG/PNG per kind per partner and is private. Partners can read/write only their own folder (`<partner_id>/...`); website admins can review all files through short-lived signed URLs in the `admin.html` review dialog.
+- `partners.reviewed_at` and `partners.review_note` record the review outcome and are shown to the applicant on the pending page. `is_verified` remains the only approval flag; unverified partners cannot see dashboard data even by opening `business-admin.html` directly.
+- The protected-column trigger rejects direct partner changes to `is_verified`, `reviewed_at` or `review_note`, and rejects document rows whose `storage_path` does not match their `partner_id`.
+
 ## Demo payments
 
 There is no real payment gateway in this graduation project. Client inserts create payments with `status = 'pending'` and `paid_at = null`. Only an admin can call `wafra_confirm_payment(payment_id, approve)`:
@@ -42,6 +51,8 @@ In **Supabase → Authentication → URL Configuration**, set the Site URL and a
 - `http://127.0.0.1:5500/reset-password.html` (VS Code Live Server)
 
 Both `forgot-password.html` and `reset-password.html` use `window.location.origin` when building the redirect, so they need no code change per environment.
+
+Business email confirmation uses these Redirect URL patterns, which are already configured: `https://waffra.vercel.app/**`, `http://localhost:*/**` and `http://127.0.0.1:*/**`.
 
 ## Password policy
 

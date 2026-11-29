@@ -68,6 +68,20 @@ a{color:var(--green2);}
 @media (max-width:860px){.wrap{display:block;}.hero{position:static;height:auto;}.hero-img{height:auto;}.site-footer{grid-template-columns:1fr 1fr;}}
 @media (max-width:520px){.grid{grid-template-columns:1fr;}.doc{flex-wrap:wrap;}.site-footer{grid-template-columns:1fr;}}
 section.first{border-top:0;padding-top:0;}
+
+/* Post-signup confirmation panel */
+.inbox{display:none;border:1px solid var(--line);border-radius:18px;padding:clamp(22px,4vw,38px);background:var(--surface);box-shadow:0 18px 45px rgba(31,58,44,.08);margin-top:8px;}
+.inbox.show{display:block;}
+.inbox-icon{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:var(--onGreen);font-size:26px;margin-bottom:18px;}
+.inbox h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 14px;color:var(--ink);}
+.inbox p{font-size:14.5px;line-height:1.7;color:var(--muted);margin:0 0 12px;}
+.inbox .inbox-email{color:var(--ink);font-weight:600;overflow-wrap:anywhere;}
+.inbox .hint{font-size:13px;}
+.inbox-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;}
+.inbox-actions .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:40px;}
+.inbox-status{min-height:20px;margin:16px 0 0!important;font-size:13px!important;}
+.inbox-status.ok{color:var(--green2);}
+.inbox-status.error{color:var(--err);}
 </style>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="apple-touch-icon" href="assets/images/favicon.png">
@@ -80,8 +94,8 @@ section.first{border-top:0;padding-top:0;}
   <img class="hero-img" src="assets/images/signup.webp" onerror="this.onerror=null;this.src=HERO_FALLBACK" alt="Wafra – Good food deserves a second life." width="853" height="1280" loading="lazy"></aside>
 
 <main>
-<h1>Create Your Business Account</h1>
-<p class="sub">Join Wafra as a food business and reach more customers while helping reduce food waste.</p>
+<h1 id="page-title">Create Your Business Account</h1>
+<p class="sub" id="page-sub">Join Wafra as a food business and reach more customers while helping reduce food waste.</p>
 
 <form id="f" novalidate>
 <section class="first">
@@ -135,6 +149,7 @@ section.first{border-top:0;padding-top:0;}
   </div>
 
   <h4>Document Uploads</h4>
+  <p class="hint">Your selected files stay on this device until you confirm your email, then upload securely to Wafra.</p>
   <div id="docs"></div>
 </section>
 
@@ -153,6 +168,19 @@ section.first{border-top:0;padding-top:0;}
   <p class="login">Already have an account? <a href="login.html">Log in</a></p>
 </section>
 </form>
+
+<section class="inbox" id="check-inbox" aria-live="polite">
+  <div class="inbox-icon" aria-hidden="true">✉</div>
+  <h2>Check your inbox</h2>
+  <p>We sent a confirmation link to <span class="inbox-email" id="inbox-email">your email address</span>.</p>
+  <p>Open that email and click <strong>Confirm your email address</strong>. You will return to Wafra automatically and see the status of your business application.</p>
+  <p class="hint">The link can take a minute to arrive. If you do not see it, check your spam or promotions folder.</p>
+  <div class="inbox-actions">
+    <button type="button" class="btn dark" id="resend-email">Resend confirmation email</button>
+    <a class="btn" href="login.html">Back to sign in</a>
+  </div>
+  <p class="inbox-status" id="inbox-status" role="status"></p>
+</section>
 </main>
 
 </div>
@@ -227,6 +255,7 @@ section.first{border-top:0;padding-top:0;}
 <!-- Supabase CDN & Client -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="supabaseClient.js"></script>
+<script src="businessOnboarding.js"></script>
 
 <script>
 const MAX=5*1024*1024;
@@ -262,12 +291,12 @@ function uploader(root,{label,hint,accept,types}){
 }
 const docsRoot=document.getElementById('docs');
 const mk=()=>{const d=document.createElement('div');docsRoot.appendChild(d);return d};
-const docRe=/pdf|jpe?g|png/i, logoRe=/png|jpe?g|svg/i;
+const docRe=/pdf|jpe?g|png/i, logoRe=/png|jpe?g|webp/i;
 const ups=[
  uploader(mk(),{label:'Business Registration Certificate',hint:'Upload PDF, JPG, or PNG',accept:'.pdf,.jpg,.jpeg,.png',types:docRe}),
  uploader(mk(),{label:'Food Establishment / Operating License',hint:'Upload PDF, JPG, or PNG',accept:'.pdf,.jpg,.jpeg,.png',types:docRe}),
  uploader(mk(),{label:'Tax Registration Certificate',hint:'Upload PDF, JPG, or PNG',accept:'.pdf,.jpg,.jpeg,.png',types:docRe}),
- uploader(document.getElementById('logo'),{label:'Business Logo',hint:'Upload your logo (PNG, JPG, or SVG)',accept:'.png,.jpg,.jpeg,.svg',types:logoRe})
+ uploader(document.getElementById('logo'),{label:'Business Logo',hint:'Upload your logo (PNG, JPG, or WEBP)',accept:'.png,.jpg,.jpeg,.webp',types:logoRe})
 ];
 
 document.querySelectorAll('[data-eye]').forEach(b=>b.addEventListener('click',()=>{
@@ -282,6 +311,9 @@ function check(el){
   fld.classList.toggle('bad',!ok);return ok;
 }
 f.addEventListener('focusout',e=>{if(e.target.matches('input:not([type=checkbox]),select,textarea')&&e.target.value!=='')check(e.target)});
+let pendingEmail = "";
+const pendingRedirect = new URL('business-pending.html', window.location.href).href;
+
 f.addEventListener('submit', async e=>{
   e.preventDefault();
   let ok=true,first=null;
@@ -311,76 +343,124 @@ f.addEventListener('submit', async e=>{
   const fullAddress = [f.bldg.value.trim(), f.street.value.trim(), f.area.value.trim(), city].filter(Boolean).join(', ');
   const licno = f.licno.value.trim();
 
+  const metadata = {
+    signup_type: 'business',
+    name: owner,
+    phone,
+    owner_position: f.elements.role.value.trim(),
+    business_name: bname,
+    business_type: btype,
+    business_category: f.bcat.value || '',
+    business_phone: f.bphone.value.trim(),
+    business_email: f.bemail.value.trim(),
+    description: f.desc.value.trim(),
+    address: fullAddress,
+    city,
+    website: f.site.value.trim(),
+    social_link: f.social.value.trim(),
+    license_number: licno,
+    license_authority: f.auth.value.trim(),
+    license_issue_date: f.issue.value || null,
+    license_expiry_date: f.expiry.value || null,
+    legal_name: f.legal.value.trim(),
+    registration_number: f.regno.value.trim(),
+    tax_number: f.taxno.value.trim(),
+    registration_date: f.regdate.value || null,
+    legal_structure: f.struct.value || ''
+  };
+
+  const stagedDocs = window.WafraBusiness
+    ? WafraBusiness.DOC_KINDS.map((doc, index) => ({ kind: doc.kind, file: ups[index].file })).filter(item => item.file)
+    : [];
+  const stagedLogo = ups[3].file;
+
   submitBtn.disabled = true;
   const origBtnText = submitBtn.textContent;
-  submitBtn.textContent = 'Submitting Application... ⏳';
+  submitBtn.textContent = 'Creating account... ⏳';
 
   try {
+    if (window.WafraBusiness) {
+      try {
+        await WafraBusiness.saveDraft(email, { docs: stagedDocs, logo: stagedLogo });
+      } catch (stageErr) {
+        console.warn('Could not keep the selected documents on this device:', stageErr);
+      }
+    }
+
     const { data: authData, error: authErr } = await sb.auth.signUp({
       email,
       password,
       options: {
-        data: {
-          name: owner,
-          phone
-        }
+        emailRedirectTo: pendingRedirect,
+        data: metadata
       }
     });
 
     if (authErr) throw authErr;
 
-    const partnerProfile = {
-      business_name: bname,
-      business_type: btype,
-      address: fullAddress,
-      city: city,
-      license_number: licno,
-      is_verified: false
-    };
-
+    // If email confirmation is ever disabled, Supabase returns a session
+    // immediately; continue to the pending page so onboarding still runs.
     if (authData.session && authData.user) {
-      try {
-        await sb.from('users').upsert({
-          id: authData.user.id,
-          name: owner,
-          email,
-          phone,
-          role: 'partner'
-        });
-      } catch (uErr) {
-        console.warn('Could not upsert partner into public.users:', uErr);
-      }
-
-      partnerProfile.user_id = authData.user.id;
-      const { error: pErr } = await sb.from('partners').insert(partnerProfile);
-      if (pErr) console.warn('Partner profile insert error:', pErr.message);
-
-      T.textContent = '🎉 Business account created! Redirecting...';
-      T.style.display = 'block';
-      setTimeout(() => {
-        window.location.href = 'business.html';
-      }, 2000);
-    } else {
-      localStorage.setItem('wafra_pending_profile', JSON.stringify({
-        role: 'partner',
-        data: partnerProfile,
-        user: { name: owner, email, phone, role: 'partner' }
-      }));
-      T.textContent = '✉️ Account registered! Please check your email to activate your account.';
-      T.style.display = 'block';
-      setTimeout(() => {
-        window.location.href = 'login.html';
-      }, 3500);
+      window.location.href = 'business-pending.html';
+      return;
     }
+
+    pendingEmail = email;
+    document.getElementById('f').hidden = true;
+    document.getElementById('check-inbox').classList.add('show');
+    document.getElementById('inbox-email').textContent = email;
+    document.getElementById('page-title').textContent = 'Check your inbox';
+    document.getElementById('page-sub').textContent = 'One quick step to activate your business account.';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   } catch (err) {
     T.textContent = window.friendlyAuthError(err);
     T.style.display = 'block';
-    setTimeout(() => { T.style.display = 'none'; }, 5000);
+    setTimeout(() => { T.style.display = 'none'; }, 6000);
   } finally {
     submitBtn.disabled = false;
     submitBtn.textContent = origBtnText;
   }
 });
+
+const resendBtn = document.getElementById('resend-email');
+const inboxStatus = document.getElementById('inbox-status');
+if (resendBtn) {
+  resendBtn.addEventListener('click', async () => {
+    if (!pendingEmail) return;
+    resendBtn.disabled = true;
+    const original = resendBtn.textContent;
+    inboxStatus.textContent = 'Sending a new confirmation email...';
+    inboxStatus.className = 'inbox-status';
+
+    const { error } = await sb.auth.resend({
+      type: 'signup',
+      email: pendingEmail,
+      options: { emailRedirectTo: pendingRedirect }
+    });
+
+    if (error) {
+      inboxStatus.textContent = window.friendlyAuthError(error);
+      inboxStatus.className = 'inbox-status error';
+      resendBtn.disabled = false;
+      return;
+    }
+
+    inboxStatus.textContent = 'A new confirmation email is on its way.';
+    inboxStatus.className = 'inbox-status ok';
+    let left = 60;
+    resendBtn.textContent = 'Resend in ' + left + 's';
+    const timer = setInterval(() => {
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(timer);
+        resendBtn.disabled = false;
+        resendBtn.textContent = original;
+        return;
+      }
+      resendBtn.textContent = 'Resend in ' + left + 's';
+    }, 1000);
+  });
+}
 </script>
 </body>
 </html>

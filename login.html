@@ -786,6 +786,7 @@
     <!-- Supabase CDN & Client -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="supabaseClient.js"></script>
+    <script src="businessOnboarding.js"></script>
 
     <script>
 
@@ -978,26 +979,16 @@
 
                 const user = data.user;
 
-                // Check and apply pending profile if cached (e.g. from business signup)
+                // Business signups are completed from public.users and partners
+                // after the email address is confirmed. No localStorage profile.
                 try {
-                    const pendingRaw = localStorage.getItem("wafra_pending_profile");
-                    if (pendingRaw && user) {
-                        const pending = JSON.parse(pendingRaw);
-                        if (pending && pending.user) {
-                            const nextUser = Object.assign({}, pending.user, { id: user.id });
-                            // public.users is the single source of truth for roles.
-                            const userUpsert = await sb.from("users").upsert(nextUser);
-                            if (userUpsert.error) console.warn("Could not save pending user profile:", userUpsert.error.message);
-                        }
-                        if (pending && pending.role === "partner" && pending.data) {
-                            const partnerData = Object.assign({}, pending.data, { user_id: user.id });
-                            const partnerInsert = await sb.from("partners").insert(partnerData);
-                            if (partnerInsert.error) console.warn("Could not save pending partner profile:", partnerInsert.error.message);
-                        }
-                        localStorage.removeItem("wafra_pending_profile");
+                    if (window.WafraBusiness && WafraBusiness.metadata(user).is_business) {
+                        const onboarding = await WafraBusiness.ensureProfile(user);
+                        if (!onboarding.ok) console.warn("Business profile not ready:", onboarding.error.message);
                     }
+                    localStorage.removeItem("wafra_pending_profile");
                 } catch (e) {
-                    console.warn("Could not process pending profile:", e);
+                    console.warn("Could not prepare business profile:", e);
                 }
 
                 // Check user role from public.users
@@ -1013,7 +1004,13 @@
                     // only when the user opened login.html directly.
                     if (profile && !LINKS.next) {
                         if (profile.role === "partner") {
-                            targetPage = "business-admin.html";
+                            const partner = await sb.from("partners")
+                                .select("is_verified")
+                                .eq("user_id", user.id)
+                                .maybeSingle();
+                            targetPage = partner.data && partner.data.is_verified
+                                ? "business-admin.html"
+                                : "business-pending.html";
                         } else if (profile.role === "charity") {
                             targetPage = "charity.html";
                         } else if (profile.role === "admin") {

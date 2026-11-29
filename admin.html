@@ -9,6 +9,25 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kaf+Gulzar&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="admin.css">
+  <style>
+    .review-dialog { width: min(860px, calc(100vw - 32px)); max-height: min(88vh, 900px); padding: 0; border: 0; border-radius: 18px; box-shadow: 0 30px 80px rgba(20,40,28,.3); color: var(--ink); }
+    .review-dialog::backdrop { background: rgba(20,35,26,.55); }
+    .review-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 24px 26px; border-bottom: 1px solid var(--line); }
+    .review-head h2 { margin: 0; font-family: var(--font-display); font-size: 25px; }
+    .review-head .eyebrow { margin: 0 0 6px; font-size: 10px; font-weight: 700; letter-spacing: 1.6px; color: var(--green); }
+    .review-body { padding: 24px 26px; max-height: 62vh; overflow: auto; }
+    .review-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 26px; margin-bottom: 22px; }
+    .review-item { min-width: 0; }
+    .review-item b { display: block; font-size: 10.5px; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+    .review-item span { display: block; font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+    .review-section-title { margin: 22px 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--green); }
+    .review-docs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .review-docs li a { color: var(--green); font-size: 13.5px; text-decoration: underline; }
+    .review-logo { max-height: 76px; max-width: 160px; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; padding: 6px; background: var(--white); }
+    .review-actions { display: flex; flex-wrap: wrap; gap: 10px; padding: 18px 26px 24px; border-top: 1px solid var(--line); }
+    .review-note-field { padding: 0 26px 4px; }
+    @media (max-width: 560px) { .review-grid { grid-template-columns: 1fr; } }
+  </style>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="apple-touch-icon" href="assets/images/favicon.png">
 </head>
@@ -49,6 +68,7 @@
             <button class="filter-btn active" type="button" data-filter="all">All</button>
             <button class="filter-btn" type="button" data-filter="pending">Pending</button>
             <button class="filter-btn" type="button" data-filter="approved">Approved</button>
+            <button class="filter-btn" type="button" data-filter="rejected">Rejected</button>
           </div>
           <div class="table-wrap">
             <table>
@@ -108,6 +128,21 @@
     </div>
   </main>
 
+  <dialog class="review-dialog" id="review-dialog" aria-labelledby="review-title">
+    <div class="review-head">
+      <div><p class="eyebrow">PARTNER APPLICATION</p><h2 id="review-title">Business application</h2></div>
+      <button class="btn" type="button" id="review-close">Close</button>
+    </div>
+    <div class="review-body" id="review-body"></div>
+    <div class="review-note-field">
+      <div class="field"><label for="review-note">Review note</label><textarea id="review-note" rows="3" placeholder="Shown to the business when an application is rejected."></textarea></div>
+    </div>
+    <div class="review-actions">
+      <button class="btn solid" type="button" id="review-approve">Approve business</button>
+      <button class="btn danger" type="button" id="review-reject">Reject application</button>
+    </div>
+  </dialog>
+
   <div id="site-footer"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -119,6 +154,8 @@
 
       var A = window.WafraAdmin;
       var partners = [];
+      var partnerDocuments = [];
+      var currentReviewId = null;
       var charities = [];
       var users = [];
       var menu = [];
@@ -157,7 +194,8 @@
 
       async function load() {
         var results = await Promise.all([
-          A.fetchRows("partners", "id,user_id,business_name,business_type,address,city,license_number,is_verified"),
+          A.fetchRows("partners", "id,user_id,business_name,business_type,business_category,business_phone,business_email,address,city,description,license_number,license_authority,license_issue_date,license_expiry_date,legal_name,registration_number,tax_number,registration_date,legal_structure,owner_position,logo_url,is_verified,reviewed_at,review_note"),
+          A.fetchRows("partner_documents", "id,partner_id,kind,file_name,storage_path,mime_type,size_bytes,created_at"),
           A.fetchRows("charities", "id,user_id,name,registration_number,address,city,description,is_verified"),
           A.fetchRows("users", "id,name,email,role,phone,created_at,is_active"),
           A.fetchRows("menu_items", "id,partner_id,name,price,stock_quantity,is_available"),
@@ -172,13 +210,14 @@
         });
 
         partners = results[0].rows;
-        charities = results[1].rows;
-        users = results[2].rows;
-        menu = results[3].rows;
-        orders = results[4].rows;
-        donations = results[5].rows;
-        deliveries = results[6].rows;
-        payments = results[7].rows;
+        partnerDocuments = results[1].rows;
+        charities = results[2].rows;
+        users = results[3].rows;
+        menu = results[4].rows;
+        orders = results[5].rows;
+        donations = results[6].rows;
+        deliveries = results[7].rows;
+        payments = results[8].rows;
 
         var ids = [];
         orders.forEach(function (row) { ids.push(row.customer_id); });
@@ -195,8 +234,9 @@
             id: row.id, type: "partner", name: row.business_name || "Unnamed partner",
             owner: owner ? (owner.name || owner.email) : "—", city: row.city || "—",
             submitted: owner ? (owner.created_at || (byId(users, row.user_id) || {}).created_at) : null,
-            license: row.license_number || "—", status: row.is_verified ? "approved" : "pending",
-            table: "partners"
+            license: row.license_number || "—",
+            status: row.is_verified ? "approved" : (row.reviewed_at ? "rejected" : "pending"),
+            table: "partners", raw: row
           };
         }).concat(charities.map(function (row) {
           var owner = directory[String(row.user_id)] || byId(users, row.user_id);
@@ -242,10 +282,14 @@
         if (!rows.length) { body.innerHTML = A.emptyRow(6, "No applications in this view."); return; }
 
         body.innerHTML = rows.map(function (row) {
+          var review = row.type === "partner"
+            ? '<button class="btn small" type="button" data-review="' + row.id + '">Review</button>'
+            : "";
           var actions = row.status === "pending"
-            ? '<div class="actions"><button class="btn small solid" type="button" data-decision="approve" data-table="' + row.table + '" data-id="' + row.id + '">Approve</button>' +
+            ? '<div class="actions">' + review +
+              '<button class="btn small solid" type="button" data-decision="approve" data-table="' + row.table + '" data-id="' + row.id + '">Approve</button>' +
               '<button class="btn small danger" type="button" data-decision="reject" data-table="' + row.table + '" data-id="' + row.id + '">Reject</button></div>'
-            : '<span class="muted">' + A.esc(row.status) + "</span>";
+            : '<div class="actions">' + review + '<span class="muted">' + A.esc(row.status) + "</span></div>";
           return `<tr>
             <td><span class="cell-title">${A.esc(row.name)}</span><span class="cell-sub">${A.esc(row.owner)} · ${A.esc(row.license)}</span></td>
             <td>${A.badge(row.type)}</td>
@@ -334,7 +378,7 @@
         var items = [];
         partners.concat(charities).forEach(function (row) {
           var owner = directory[String(row.user_id)] || byId(users, row.user_id);
-          items.push({ text: (row.business_name || row.name || "Applicant") + " verification is " + (row.is_verified ? "approved" : "pending") + ".", at: owner && owner.created_at });
+          items.push({ text: (row.business_name || row.name || "Applicant") + " verification is " + (row.is_verified ? "approved" : (row.reviewed_at ? "rejected" : "pending")) + ".", at: owner && owner.created_at });
         });
         orders.forEach(function (row) { items.push({ text: "Order WF-" + String(row.id).padStart(4, "0") + " placed.", at: row.created_at }); });
         donations.forEach(function (row) { items.push({ text: "Donation DN-" + String(row.id).padStart(4, "0") + " created.", at: row.created_at }); });
@@ -342,6 +386,95 @@
           items.push({ text: "Delivery confirmed for donation #" + row.donation_id + " (" + (row.beneficiaries_count || 0) + " beneficiaries).", at: row.delivered_at });
         });
         A.renderActivity(items);
+      }
+
+      function reviewField(label, value) {
+        return '<div class="review-item"><b>' + A.esc(label) + '</b><span>' +
+          A.esc(value == null || value === "" ? "—" : value) + "</span></div>";
+      }
+
+      async function openReview(id) {
+        var row = partners.find(function (item) { return String(item.id) === String(id); });
+        if (!row) return;
+        currentReviewId = row.id;
+        document.getElementById("review-title").textContent = row.business_name || "Business application";
+        document.getElementById("review-note").value = row.review_note || "";
+
+        var owner = directory[String(row.user_id)] || byId(users, row.user_id) || {};
+        var userRow = byId(users, row.user_id) || {};
+        var docs = partnerDocuments.filter(function (doc) { return String(doc.partner_id) === String(row.id); });
+        var docItems = await Promise.all(docs.map(async function (doc) {
+          var signed = await window.sb.storage.from("partner-documents").createSignedUrl(doc.storage_path, 600);
+          var url = signed.data && signed.data.signedUrl;
+          var label = A.esc(doc.file_name || String(doc.kind).replace(/_/g, " "));
+          return "<li>" + (url
+            ? '<a href="' + A.esc(url) + '" target="_blank" rel="noopener">' + label + "</a>"
+            : label) + "</li>";
+        }));
+
+        var status = row.is_verified ? "approved" : (row.reviewed_at ? "rejected" : "pending");
+        var html = '<div class="review-grid">' +
+          reviewField("Status", status) +
+          reviewField("Submitted", A.dateLabel(userRow.created_at)) +
+          reviewField("Business name", row.business_name) +
+          reviewField("Legal name", row.legal_name) +
+          reviewField("Business type", row.business_type) +
+          reviewField("Category", row.business_category) +
+          reviewField("Business phone", row.business_phone) +
+          reviewField("Business email", row.business_email) +
+          reviewField("City", row.city) +
+          reviewField("Address", row.address) +
+          reviewField("Owner", owner.name || owner.email) +
+          reviewField("Owner email", owner.email) +
+          reviewField("Owner phone", userRow.phone) +
+          reviewField("Owner position", row.owner_position) +
+          reviewField("Registration no.", row.registration_number) +
+          reviewField("Tax no.", row.tax_number) +
+          reviewField("Registration date", row.registration_date) +
+          reviewField("Legal structure", row.legal_structure) +
+          reviewField("License no.", row.license_number) +
+          reviewField("License authority", row.license_authority) +
+          reviewField("License issued", row.license_issue_date) +
+          reviewField("License expires", row.license_expiry_date) +
+          reviewField("Website", row.website) +
+          reviewField("Social link", row.social_link) +
+          "</div>";
+        html += '<p class="review-section-title">Description</p><p>' + A.esc(row.description || "No description provided.") + "</p>";
+        html += '<p class="review-section-title">Logo</p>' +
+          (row.logo_url ? '<img class="review-logo" src="' + A.esc(row.logo_url) + '" alt="Business logo">' : "<p>No logo uploaded.</p>");
+        html += '<p class="review-section-title">Verification documents</p>';
+        html += docItems.length ? '<ul class="review-docs">' + docItems.join("") + "</ul>" : "<p>No documents uploaded yet.</p>";
+        if (row.review_note) html += '<p class="review-section-title">Previous review note</p><p>' + A.esc(row.review_note) + "</p>";
+
+        document.getElementById("review-body").innerHTML = html;
+        var dialog = document.getElementById("review-dialog");
+        if (typeof dialog.showModal === "function") dialog.showModal();
+        else dialog.setAttribute("open", "");
+      }
+
+      async function reviewDecision(approve) {
+        if (!currentReviewId) return;
+        var row = partners.find(function (item) { return String(item.id) === String(currentReviewId); });
+        if (!row) return;
+        var note = document.getElementById("review-note").value.trim();
+        if (!approve && !note) { A.toast("Add a review note before rejecting an application.", true); return; }
+
+        var patch = approve
+          ? { is_verified: true, reviewed_at: new Date().toISOString(), review_note: null }
+          : { is_verified: false, reviewed_at: new Date().toISOString(), review_note: note };
+        var button = document.getElementById(approve ? "review-approve" : "review-reject");
+        button.disabled = true;
+        var result = await A.updateRow("partners", patch, { id: row.id });
+        button.disabled = false;
+        if (!result.ok) { A.reportError(result.error, "Verification update"); return; }
+
+        row.is_verified = patch.is_verified;
+        row.reviewed_at = patch.reviewed_at;
+        row.review_note = patch.review_note;
+        document.getElementById("review-dialog").close();
+        A.toast((row.business_name || row.name) + (approve ? " approved." : " rejected."));
+        await load();
+        renderAll();
       }
 
       function renderAll() {
@@ -355,6 +488,25 @@
       }
 
       document.addEventListener("click", async function (event) {
+        if (event.target.closest("#review-close")) {
+          document.getElementById("review-dialog").close();
+          return;
+        }
+
+        var approveBtn = event.target.closest("#review-approve");
+        if (approveBtn) { await reviewDecision(true); return; }
+
+        var rejectBtn = event.target.closest("#review-reject");
+        if (rejectBtn) { await reviewDecision(false); return; }
+
+        var reviewBtn = event.target.closest("[data-review]");
+        if (reviewBtn) {
+          reviewBtn.disabled = true;
+          await openReview(reviewBtn.getAttribute("data-review"));
+          reviewBtn.disabled = false;
+          return;
+        }
+
         var paymentBtn = event.target.closest("[data-payment-decision]");
         if (paymentBtn) {
           var paymentId = Number(paymentBtn.getAttribute("data-id"));
@@ -388,7 +540,12 @@
           var row = (table === "partners" ? partners : charities).find(function (item) { return String(item.id) === String(id); });
           if (!row) return;
           decisionBtn.disabled = true;
-          var result = await A.updateRow(table, { is_verified: decision === "approve" }, { id: row.id });
+          var patch = table !== "partners"
+            ? { is_verified: decision === "approve" }
+            : (decision === "approve"
+              ? { is_verified: true, reviewed_at: new Date().toISOString(), review_note: null }
+              : { is_verified: false, reviewed_at: new Date().toISOString(), review_note: "Application rejected by the Wafra team." });
+          var result = await A.updateRow(table, patch, { id: row.id });
           if (!result.ok) {
             A.reportError(result.error, "Verification update");
             decisionBtn.disabled = false;
