@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kaf+Gulzar&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="admin.css">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="assets/images/favicon.png">
 </head>
 <body>
 
@@ -81,7 +83,7 @@
           <div class="field full">
             <label for="menu-photo">Meal photo (JPG, PNG or WEBP, max 5 MB)</label>
             <div class="menu-photo-row">
-              <img class="menu-photo-preview" id="menu-photo-preview" alt="Selected meal" hidden>
+              <img class="menu-photo-preview" id="menu-photo-preview" alt="Selected meal" hidden loading="lazy">
               <span class="menu-photo-empty" id="menu-photo-empty">No photo</span>
               <div>
                 <input id="menu-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
@@ -251,7 +253,7 @@
         body.innerHTML = menu.map(function (row) {
           var stock = Number(row.stock_quantity || 0);
           var photo = row.image_url
-            ? '<img class="menu-thumb" src="' + A.esc(row.image_url) + '" alt="' + A.esc(row.name) + '">'
+            ? '<img class="menu-thumb" src="' + A.esc(row.image_url) + '" alt="' + A.esc(row.name) + '" loading="lazy">'
             : '<span class="menu-thumb-empty">No photo</span>';
           return `<tr>
             <td>${photo}</td>

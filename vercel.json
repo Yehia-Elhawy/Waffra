@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/find-food.html",
+      "destination": "/explore-meals.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/home.html",
+      "destination": "/",
+      "statusCode": 301
+    }
+  ]
+}

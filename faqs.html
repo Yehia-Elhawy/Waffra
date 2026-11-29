@@ -667,6 +667,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .faq-cta a { display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 24px; border-radius: 10px; background: #213A27; color: #F6F5EB; font-weight: 700; font-size: 14px; }
 @media (max-width: 900px) { .doc-wrap { grid-template-columns: 1fr; gap: 28px; } .doc-toc { position: static; display: flex; flex-wrap: wrap; } }
 </style>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="assets/images/favicon.png">
 </head>
 
 <body>
@@ -675,13 +677,13 @@ button, a { -webkit-tap-highlight-color: transparent; }
   <div class="navbar-inner">
 
     <a href="home.html" class="brand-logo">
-      <img src="images/Header-Logo.png" alt="Wafra Logo">
+      <img src="assets/images/header-logo.webp" alt="Wafra Logo" width="1024" height="159" loading="lazy">
     </a>
 
     <nav class="desktop-nav">
       <a href="home.html" class="nav-link">Home</a>
       <a href="about.html" class="nav-link">About</a>
-      <a href="find-food.html" class="nav-link">Explore Meals</a>
+      <a href="explore-meals.html" class="nav-link">Explore Meals</a>
       <a href="donation.html" class="nav-link">Donate</a>
       <a href="business.html" class="nav-link">For Businesses</a>
       <a href="contact.html" class="nav-link">Contact</a>
@@ -715,7 +717,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   <nav class="mobile-nav" id="mobile-nav">
     <a href="home.html">Home</a>
     <a href="about.html">About</a>
-    <a href="find-food.html">Explore Meals</a>
+    <a href="explore-meals.html">Explore Meals</a>
     <a href="donation.html">Donate</a>
     <a href="business.html">For Businesses</a>
     <a href="contact.html">Contact</a>
@@ -748,7 +750,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
           </nav>
           <div>
           <section class="faq-group"><h2 id="ordering">Ordering &amp; Delivery</h2>
-            <details class="faq"><summary>How do I find a meal?</summary><div class="answer">Go to <a href="find-food.html">Explore Meals</a> and search for a dish, a restaurant or a category such as pizza, salads or pastries, or tap a category under “Browse by Category”.</div></details>
+            <details class="faq"><summary>How do I find a meal?</summary><div class="answer">Go to <a href="explore-meals.html">Explore Meals</a> and search for a dish, a restaurant or a category such as pizza, salads or pastries, or tap a category under “Browse by Category”.</div></details>
             <details class="faq"><summary>How much is delivery?</summary><div class="answer">Delivery fees are calculated according to the applicable delivery rules and are shown before you pay.</div></details>
             <details class="faq"><summary>Can I pay cash?</summary><div class="answer">Yes, personal orders can be paid with cash on delivery or by card. If your order also includes donated meals, the whole order is paid online by card.</div></details>
             <details class="faq"><summary>Can I cancel an order?</summary><div class="answer">Yes, from <a href="account.html#orders">My Orders</a> until the order is on its way. Card payments are refunded to your card.</div></details>
@@ -787,7 +789,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
       <div class="wf-brand">
         <a href="home.html" aria-label="Wafra home">
-          <img class="wf-logo" src="images/Footer.png" alt="Wafra وفرة">
+          <img class="wf-logo" src="assets/images/footer.webp" alt="Wafra وفرة" width="1024" height="154" loading="lazy">
         </a>
       </div>
 
@@ -796,8 +798,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
         <a href="home.html">Home</a>
         <a href="about.html">About Wafra</a>
         <a href="home.html#how-it-works">How it works</a>
-        <a href="find-food.html#categories">Food categories</a>
-        <a href="find-food.html">Explore meals</a>
+        <a href="explore-meals.html#categories">Food categories</a>
+        <a href="explore-meals.html">Explore meals</a>
         <a href="donation.html">Donate</a>
       </nav>
 
@@ -943,7 +945,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
     e.preventDefault();
     const value = input.value.trim();
     if (value !== "") {
-      window.location.href = "find-food.html?search=" + encodeURIComponent(value);
+      window.location.href = "explore-meals.html?search=" + encodeURIComponent(value);
     }
   });
 })();
