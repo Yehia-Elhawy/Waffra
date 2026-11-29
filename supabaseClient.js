@@ -64,7 +64,8 @@ window.getWafraUserProfile = async function() {
       email: u.email,
       name: name,
       phone: u.phone || u.user_metadata?.phone || "",
-      role: u.user_metadata?.role || "customer",
+      // Roles are never taken from auth metadata; public.users is the only source.
+      role: "customer",
       created_at: u.created_at || new Date().toISOString(),
       is_active: true
     };

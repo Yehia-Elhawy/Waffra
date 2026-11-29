@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="auth-pending">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1385,6 +1385,9 @@
       }
     }
   </style>
+
+  <!-- Keep the account shell hidden until Supabase confirms a signed-in user. -->
+  <style>html.auth-pending body { visibility: hidden !important; }</style>
 </head>
 
 <body>
@@ -1528,7 +1531,7 @@
             <div class="tab-head">
               <div>
                 <p class="eyebrow">My Account</p>
-                <h1 id="profile-title">Welcome Back, Sarah!</h1>
+                <h1 id="profile-title">Welcome Back</h1>
                 <p>Manage your personal information, keep your details up to date, and access your Wafra activity.</p>
               </div>
               <span class="head-badge" aria-hidden="true">
@@ -2058,6 +2061,37 @@
   <script src="supabaseClient.js"></script>
 
   <script>
+
+    /* -----------------------------------------------------------------
+       ACCOUNT GUARD: signed-out visitors never see account data/demo views.
+       Roles are read from public.users via Supabase, never from localStorage.
+    ----------------------------------------------------------------- */
+    (function () {
+      var LOGIN_URL = "login.html?next=account.html";
+
+      function deny() {
+        window.location.replace(LOGIN_URL);
+      }
+
+      if (!window.sb) {
+        deny();
+        return;
+      }
+
+      window.sb.auth.getUser().then(function (result) {
+        if (!result || !result.data || !result.data.user) {
+          deny();
+          return;
+        }
+        document.documentElement.classList.remove("auth-pending");
+        initAccountPage();
+      }).catch(deny);
+
+      window.sb.auth.onAuthStateChange(function (event, session) {
+        if (event === "SIGNED_OUT" || !session) deny();
+      });
+
+      function initAccountPage() {
 
     /* -----------------------------------------------------------------
        1. MOBILE MENU (same as home.html)
@@ -4096,7 +4130,10 @@
       paintUser();
       route();
 
-    })();
+    })(); // account application
+
+      } // initAccountPage
+    })(); // guard
 
   </script>
 
