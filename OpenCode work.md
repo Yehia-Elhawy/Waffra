@@ -220,6 +220,18 @@ This document records the work performed by **OpenCode** on the Wafra frontend. 
 
 ---
 
+### Phase 18: Security hardening + demo payment confirmation
+1. Created branch `security-payments`. Applied `supabase/migrations/20261129_security_payments.sql`, which consolidates all 71 duplicate RLS policies into 30 canonical ones, adds `search_path = public` to `my_partner_id()` / `my_charity_id()`, scopes `wafra_user_directory(uuid[])` to admins or approved partners/charities with linked orders/donations, forces client inserts to `pending` statuses, and adds the admin-only `wafra_confirm_payment(integer, boolean)` RPC (`paid`/`confirmed` or `failed`/`cancelled`, pending rows only).
+2. Added the **Payments** desk to `admin.html` with Confirm / Reject buttons, plus a “Demo payment, no real money” notice on `checkout.html`, `payment.html` and `card-payment.html`.
+3. Tightened grants: `anon` has no direct table privileges and no helper/directory EXECUTE. Public menu cards now read `wafra_public_menu()`, a read-only SECURITY DEFINER RPC returning only available verified-partner meals and the three label columns those cards display. `publicMenu.js` was updated to use it, so no private partner columns can be selected anonymously.
+4. Applied and verified live: 30 policies, no anon table grants, `wafra_public_menu` is the only anon EXECUTE grant, and both legacy ID helpers have `search_path=public`.
+5. Local checks passed: link scan found no missing targets; all inline scripts and `publicMenu.js`/`adminCommon.js` pass syntax checks.
+6. Deployed QA passed: anon blocked from every helper/directory RPC and all tables; customer/partner/charity blocked from payment confirmation with `42501`; admin got `Only pending payments can be confirmed or rejected` on a paid row; admin UI Confirm and Reject passed with zero console errors; INSERT guards forced orders, payments and donations back to `pending`; wrong-customer inserts were blocked by RLS; role desks and signed-out redirects remain correct with zero console errors. Temporary QA orders/payments/donations and customer accounts created for the tests were removed afterwards.
+7. Leaked password protection could not be enabled: Supabase Management API returned `402 entitlement_required` because the project is on the Free plan. Documented the required Pro-plan step in `SECURITY.md`.
+8. Pushed `security-payments` and merged to `origin/main`; Vercel reported success for the final merge commit.
+
+---
+
 ## ⏸️ Deferred (user asked to leave for later)
 
 - Broken/missing pages: `business-support.html`, `business-faq.html`, `forbusinesses.html`, `forgot-password.html`, `how-it-works.html`, `join.html`, `dashboard.html`, `page.html`.
