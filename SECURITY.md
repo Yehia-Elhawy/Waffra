@@ -20,6 +20,18 @@ Role changes must be made in Supabase as the project owner / `service_role`. Rol
 - Partners and charities are created with `is_verified = false`; only an admin or `service_role` can approve them.
 - Unapproved partners cannot publish menus or receive orders/donations. Unapproved charities cannot receive donations or confirm deliveries.
 - Order and donation status changes go through the controlled `wafra_set_order_status` / `wafra_set_donation_status` RPCs. Direct `UPDATE` of status columns is blocked.
+- Anonymous visitors can select only available rows from `public.menu_items`; all other table grants and all directory/role helper functions are revoked from `anon`.
+- `wafra_user_directory(uuid[])` returns rows only to admins, or to approved partners/charities for users linked to their own orders/donations.
+
+## Demo payments
+
+There is no real payment gateway in this graduation project. Client inserts create payments with `status = 'pending'` and `paid_at = null`. Only an admin can call `wafra_confirm_payment(payment_id, approve)`:
+
+- `approve = true` → payment `paid` with `paid_at = now()`, order `confirmed`.
+- `approve = false` → payment `failed`, order `cancelled`.
+- Only pending payments can be decided; non-admins and anon are blocked by `42501`.
+
+The admin desk at `admin.html` has a **Payments** panel with Confirm / Reject buttons. Checkout pages display “Demo payment, no real money.”
 
 ## Password reset redirect URLs
 

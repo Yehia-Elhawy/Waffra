@@ -79,6 +79,19 @@
         </div>
       </section>
 
+      <section class="panel" style="margin-bottom:22px">
+        <div class="panel-head">
+          <div><h2 class="panel-title">Payments</h2><p class="panel-sub">Demo payments awaiting admin confirmation. No real money is moved.</p></div>
+          <span class="tag" id="payments-count">0 pending</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Payment</th><th>Order</th><th>Customer</th><th>Amount</th><th>Status</th><th>Paid at</th><th>Action</th></tr></thead>
+            <tbody id="payments-body"></tbody>
+          </table>
+        </div>
+      </section>
+
       <section class="panel">
         <div class="panel-head">
           <div><h2 class="panel-title">Donation pipeline</h2><p class="panel-sub">Meals moving from donors to charities.</p></div>
@@ -112,6 +125,7 @@
       var orders = [];
       var donations = [];
       var deliveries = [];
+      var payments = [];
       var directory = {};
       var filter = "all";
       var lastSync = null;
@@ -149,7 +163,8 @@
           A.fetchRows("menu_items", "id,partner_id,name,price,stock_quantity,is_available"),
           A.fetchRows("orders", "id,customer_id,partner_id,order_type,status,total_amount,created_at,payments(status,amount),order_items(quantity,unit_price,menu_item_id)"),
           A.fetchRows("donations", "id,donor_user_id,donor_type,charity_id,status,created_at,donation_items(quantity,menu_item_id)"),
-          A.fetchRows("deliveries", "id,donation_id,charity_id,beneficiaries_count,proof_image_url,delivered_at")
+          A.fetchRows("deliveries", "id,donation_id,charity_id,beneficiaries_count,proof_image_url,delivered_at"),
+          A.fetchRows("payments", "id,order_id,method,amount,status,paid_at,transaction_ref,idempotency_key")
         ]);
 
         results.forEach(function (result, index) {
@@ -163,6 +178,7 @@
         orders = results[4].rows;
         donations = results[5].rows;
         deliveries = results[6].rows;
+        payments = results[7].rows;
 
         var ids = [];
         orders.forEach(function (row) { ids.push(row.customer_id); });
@@ -260,6 +276,31 @@
         }).join("");
       }
 
+      function renderPayments() {
+        var body = document.getElementById("payments-body");
+        var pending = payments.filter(function (row) { return row.status === "pending"; }).length;
+        document.getElementById("payments-count").textContent = pending + " pending";
+        if (!payments.length) { body.innerHTML = A.emptyRow(7, "No payments in Supabase yet."); return; }
+        body.innerHTML = payments.slice().sort(function (a, b) {
+          return Number(b.id) - Number(a.id);
+        }).map(function (row) {
+          var order = byId(orders, row.order_id);
+          var actions = row.status === "pending"
+            ? '<div class="actions"><button class="btn small solid" type="button" data-payment-decision="approve" data-id="' + row.id + '">Confirm</button>' +
+              '<button class="btn small danger" type="button" data-payment-decision="reject" data-id="' + row.id + '">Reject</button></div>'
+            : '<span class="muted">—</span>';
+          return `<tr>
+            <td class="cell-title">PM-${String(row.id).padStart(4, "0")}</td>
+            <td>${order ? "WF-" + String(order.id).padStart(4, "0") : "Order #" + A.esc(row.order_id)}</td>
+            <td>${A.esc(labelForUser(order && order.customer_id, "Customer"))}</td>
+            <td><strong>${A.money(row.amount)}</strong></td>
+            <td>${A.badge(row.status)}</td>
+            <td>${row.paid_at ? A.esc(A.dateLabel(row.paid_at)) : "—"}</td>
+            <td>${actions}</td>
+          </tr>`;
+        }).join("");
+      }
+
       function renderDonations() {
         var body = document.getElementById("donations-body");
         if (!donations.length) { body.innerHTML = A.emptyRow(6, "No donations in Supabase yet."); return; }
@@ -307,12 +348,30 @@
         renderKpis();
         renderVerifications();
         renderOrders();
+        renderPayments();
         renderDonations();
         renderHealth();
         renderActivity();
       }
 
       document.addEventListener("click", async function (event) {
+        var paymentBtn = event.target.closest("[data-payment-decision]");
+        if (paymentBtn) {
+          var paymentId = Number(paymentBtn.getAttribute("data-id"));
+          var approve = paymentBtn.getAttribute("data-payment-decision") === "approve";
+          paymentBtn.disabled = true;
+          var outcome = await A.callRpc("wafra_confirm_payment", { payment_id: paymentId, approve: approve });
+          if (!outcome.ok) {
+            A.reportError(outcome.error, "Payment confirmation");
+            paymentBtn.disabled = false;
+            return;
+          }
+          A.toast("Demo payment " + (approve ? "confirmed" : "rejected") + ".");
+          await load();
+          renderAll();
+          return;
+        }
+
         var filterBtn = event.target.closest("[data-filter]");
         if (filterBtn) {
           filter = filterBtn.getAttribute("data-filter");

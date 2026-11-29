@@ -1,0 +1,16 @@
+/* Demo checkout notice — graduation project, no real payment gateway. */
+.demo-payment-note {
+  max-width: 100%;
+  margin: 16px auto 0;
+  padding: 12px 16px;
+  border: 1px solid #c8d3b8;
+  border-radius: 10px;
+  background: #eff3e6;
+  color: #37472f;
+  font: 600 14px/1.5 "DM Sans", sans-serif;
+  text-align: center;
+}
+
+.demo-payment-note strong {
+  color: #23421c;
+}
