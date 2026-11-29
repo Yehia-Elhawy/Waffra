@@ -250,6 +250,14 @@ This document records the work performed by **OpenCode** on the Wafra frontend. 
 
 ---
 
+### Phase 20: Customer/business choice on sign up
+1. Created branch `signup-role-choice` and added `signup-choice.html`, a shared account-type chooser with two clear options: **I'm a customer** → `signup.html` and **I'm a business** → `business_signup.html`. It uses the existing Wafra layout and adds no auth or role logic.
+2. Updated every generic sign-up entry point (`index.html`, `login.html`, `home.html`, `business.html`, `contact.html`, `donation.html`, `explore-meals.html`, `about.html`, `business-support.html`, `faqs.html`, `forgot-password.html`, `reset-password.html`, `privacy.html`, `terms.html`, `business-pending.html`, and `signup.html`'s `LINKS` map) so **Sign Up / Create Account / generic Join Wafra** reaches the chooser. Business-specific links such as footer **Join Wafra**, **Partner signup**, **Register your business**, and **Apply as a business** still go directly to `business_signup.html`.
+3. Renamed the existing duplicated role popups from “User / Business Owner” to **customer / business**, normalized their customer card to `signup.html`, and kept them as the in-page chooser when JS is available. Their `href` fallback now also points to `signup-choice.html`.
+4. Syntax and link checks passed with zero console errors on the new page.
+
+---
+
 ## ⏸️ Deferred (user asked to leave for later)
 
 - Broken/missing pages: `business-support.html`, `business-faq.html`, `forbusinesses.html`, `forgot-password.html`, `how-it-works.html`, `join.html`, `dashboard.html`, `page.html`.

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Wafra | Choose Account Type</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:wght@500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --green: #1f3a2a;
+            --green-2: #2b4a37;
+            --cream: #f5f2ea;
+            --ink: #1f3a2a;
+            --muted: #5b6a60;
+            --line: #dedbd0;
+            --link: #3f6b3f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Inter, sans-serif;
+            color: var(--ink);
+            background: var(--cream);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        :focus-visible {
+            outline: 2px solid #8fbf7f;
+            outline-offset: 3px;
+        }
+
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: start;
+        }
+
+        .hero {
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            background-image:
+                url("assets/images/signup.webp"),
+                linear-gradient(160deg, #c9b9a6 0%, #8c8f7a 45%, #3d5a45 100%);
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 24px 46px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent 35%, rgba(31, 58, 42, .95) 90%);
+        }
+
+        .hero > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo img {
+            height: 34px;
+            width: auto;
+            display: block;
+        }
+
+        .hero h2 {
+            font-family: Lora, serif;
+            font-size: 32px;
+            font-weight: 500;
+            line-height: 1.2;
+            margin-bottom: 18px;
+        }
+
+        .hero p {
+            max-width: 300px;
+            color: #e6ebe6;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .panel {
+            padding: 56px 42px 64px;
+        }
+
+        .intro {
+            width: 100%;
+            max-width: 380px;
+            margin: 0 auto 26px;
+        }
+
+        .eyebrow {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: .12em;
+            color: var(--link);
+            margin-bottom: 10px;
+        }
+
+        .intro h1 {
+            font-family: Lora, serif;
+            font-size: 29px;
+            font-weight: 500;
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+
+        .intro p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .choices {
+            width: 100%;
+            max-width: 380px;
+            margin: 0 auto;
+            display: grid;
+            gap: 14px;
+        }
+
+        .choice {
+            display: block;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: #faf9f4;
+            padding: 20px 22px;
+            transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+        }
+
+        .choice:hover {
+            border-color: var(--green);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(31, 58, 42, .10);
+        }
+
+        .choice-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .choice-icon {
+            width: 40px;
+            height: 40px;
+            flex: none;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            background: #e8f0e8;
+            color: var(--green);
+        }
+
+        .choice-icon svg {
+            width: 21px;
+            height: 21px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .choice h2 {
+            font-family: Lora, serif;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .choice p {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .choice ul {
+            list-style: none;
+            display: grid;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .choice li {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            color: #45564b;
+            font-size: 10.5px;
+            line-height: 1.45;
+        }
+
+        .choice li::before {
+            content: "✓";
+            color: var(--link);
+            font-weight: 600;
+        }
+
+        .choice-action {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--green);
+        }
+
+        .choice-action span:last-child {
+            font-size: 16px;
+        }
+
+        .login-link {
+            width: 100%;
+            max-width: 380px;
+            margin: 22px auto 0;
+            text-align: center;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .login-link a {
+            color: var(--link);
+            text-decoration: underline;
+            font-weight: 600;
+        }
+
+        .wf-footer {
+            background: #213A27;
+            color: #ecebe4;
+            padding: 48px clamp(20px, 5vw, 64px);
+            font-size: 14px;
+        }
+
+        .wf-footer-inner {
+            display: grid;
+            grid-template-columns: minmax(220px, 1.6fr) repeat(4, minmax(0, 1fr));
+            gap: 40px;
+            align-items: start;
+        }
+
+        .wf-logo {
+            display: block;
+            width: 100%;
+            max-width: 260px;
+            height: auto;
+            margin-top: 35px;
+        }
+
+        .wf-col h5 {
+            margin: 0 0 14px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .wf-col a {
+            display: block;
+            margin-bottom: 10px;
+            opacity: .8;
+            line-height: 1.4;
+        }
+
+        .wf-col a:hover {
+            opacity: 1;
+        }
+
+        @media (max-width: 1100px) {
+            .wf-footer-inner {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+
+            .wf-brand {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 800px) {
+            .main {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .hero {
+                position: relative;
+                height: 300px;
+                padding: 24px;
+            }
+
+            .hero h2 {
+                font-size: 28px;
+            }
+
+            .panel {
+                padding: 40px 24px 52px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .wf-footer {
+                padding: 36px 20px;
+            }
+
+            .wf-footer-inner {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 28px 16px;
+            }
+
+            .wf-brand {
+                grid-column: 1 / -1;
+                text-align: center;
+            }
+
+            .wf-logo {
+                margin: 0 auto;
+                max-width: 240px;
+            }
+
+            .wf-col {
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .wf-footer-inner {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .wf-brand,
+            .wf-col {
+                text-align: left;
+            }
+
+            .wf-logo {
+                margin: 0;
+            }
+        }
+    </style>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="assets/images/favicon.png">
+</head>
+
+<body>
+
+    <section class="main">
+        <div class="hero">
+            <a class="logo" href="home.html" aria-label="Wafra home">
+                <img src="assets/images/wafra-footer-logo-transparent.webp" alt="Wafra Logo" width="1024" height="202" loading="lazy">
+            </a>
+            <div>
+                <h2>Good food deserves<br>a second life.</h2>
+                <p>Bringing individuals, food businesses, and charitable organizations together to reduce food waste and support communities.</p>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="intro">
+                <p class="eyebrow">CREATE ACCOUNT</p>
+                <h1>How will you use Wafra?</h1>
+                <p>Choose the account that fits you. If you represent a food business, we will review your application before your dashboard unlocks.</p>
+            </div>
+
+            <div class="choices">
+                <a class="choice" href="signup.html">
+                    <div class="choice-top">
+                        <span class="choice-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.8 3.5-5.7 7-5.7s6.2 1.9 7 5.7"/></svg>
+                        </span>
+                        <h2>I'm a customer</h2>
+                    </div>
+                    <p>Browse surplus meals near you and arrange a pickup.</p>
+                    <ul>
+                        <li>Discover and order discounted meals</li>
+                        <li>Save your delivery address for next time</li>
+                        <li>Track orders from confirmation to pickup</li>
+                    </ul>
+                    <div class="choice-action"><span>Continue as customer</span><span aria-hidden="true">→</span></div>
+                </a>
+
+                <a class="choice" href="business_signup.html">
+                    <div class="choice-top">
+                        <span class="choice-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M3.5 9.5 12 4l8.5 5.5V20h-17z"/><path d="M9 20v-6h6v6"/><path d="M3.5 9.5h17"/></svg>
+                        </span>
+                        <h2>I'm a business</h2>
+                    </div>
+                    <p>List what you cannot sell and let Wafra connect it with people who need it.</p>
+                    <ul>
+                        <li>Share the documents needed for review</li>
+                        <li>Upload your logo and business details</li>
+                        <li>Unlock your dashboard after approval</li>
+                    </ul>
+                    <div class="choice-action"><span>Continue as business</span><span aria-hidden="true">→</span></div>
+                </a>
+            </div>
+
+            <p class="login-link">Already have an account? <a href="login.html">Log in</a></p>
+        </div>
+    </section>
+
+    <footer class="wf-footer">
+        <div class="wf-footer-inner">
+            <div class="wf-brand">
+                <a href="home.html" aria-label="Wafra home">
+                    <img class="wf-logo" src="assets/images/footer.webp" alt="Wafra وفرة" width="1024" height="154" loading="lazy">
+                </a>
+            </div>
+            <div class="wf-col">
+                <h5>Quick links</h5>
+                <a href="about.html">About Wafra</a>
+                <a href="home.html#how-it-works">How it works</a>
+                <a href="explore-meals.html">Explore meals</a>
+                <a href="donation.html">Donate</a>
+            </div>
+            <div class="wf-col">
+                <h5>For businesses</h5>
+                <a href="business_signup.html">Join Wafra</a>
+                <a href="business-support.html">Business support</a>
+                <a href="faqs.html">FAQs</a>
+                <a href="contact.html">Contact us</a>
+            </div>
+            <div class="wf-col">
+                <h5>Legal</h5>
+                <a href="privacy.html">Privacy policy</a>
+                <a href="terms.html">Terms and conditions</a>
+            </div>
+            <div class="wf-col">
+                <h5>Follow Us</h5>
+                <a href="https://facebook.com/" target="_blank" rel="noopener">Facebook</a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
