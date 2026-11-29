@@ -492,16 +492,84 @@
         @media (max-width: 800px) {
 
             .main {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
             }
 
             .main .hero {
                 position: relative;
                 height: 420px;
+                padding: 24px;
+            }
+
+            .hero h2 {
+                font-size: 28px;
+            }
+
+            .hero p {
+                max-width: none;
             }
 
             .panel {
+                min-width: 0;
                 padding: 32px 24px;
+            }
+
+            .form {
+                max-width: 100%;
+            }
+
+            .grid {
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            }
+
+            .grid > * {
+                min-width: 0;
+            }
+
+        }
+
+        /* Small phones: one-column form, larger touch targets, stacked footer */
+        @media (max-width: 520px) {
+
+            .main .hero {
+                height: 340px;
+                padding: 20px;
+            }
+
+            .hero h2 {
+                font-size: 24px;
+            }
+
+            .hero p {
+                margin-bottom: 24px;
+            }
+
+            .panel {
+                padding: 28px 18px 40px;
+            }
+
+            .grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .full {
+                grid-column: auto;
+            }
+
+            .field {
+                height: 44px;
+                padding: 0 12px;
+            }
+
+            .field input,
+            .field select,
+            .field textarea {
+                font-size: 14px;
+            }
+
+            .btn {
+                height: 44px;
+                font-size: 13px;
             }
 
         }
@@ -533,6 +601,23 @@
 
             .wf-col a.wf-social {
                 justify-content: center;
+            }
+
+        }
+
+        @media (max-width: 420px) {
+
+            .wf-footer-inner {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .wf-col,
+            .wf-brand {
+                text-align: left;
+            }
+
+            .wf-logo {
+                margin: 0;
             }
 
         }
