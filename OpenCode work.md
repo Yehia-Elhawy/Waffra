@@ -171,9 +171,18 @@ This document records the work performed by **OpenCode** on the Wafra frontend. 
 
 ---
 
+### Phase 13: Review upstream `nadeen14/WAFRA` updates
+1. User reported updates on `https://github.com/nadeen14/WAFRA` and asked to implement whatever is needed on `main`. Fetched the existing `nadeen-frontend` remote: `main` moved from `06b74d1` to `22ea930` ("new updateeee").
+2. Reviewed the new commit. It is a parallel frontend rewrite: `js/wafra-auth.js`, `js/wafra-config.js` and `js/wafra-search.js` implement accounts, verification, password reset and a business dashboard entirely in `localStorage` (explicitly "no backend"), and its `WAFRA-SETUP.md` documents that model. It also rewrites every public page around shared CSS/JS and drops our Supabase client, dashboards, migrations and public menu integration.
+3. Decision: do **not** merge that rewrite — it directly conflicts with the agreed Supabase-only, no-localStorage-data architecture and would overwrite the live dashboards and partner-menu work.
+4. Adopted the compatible pieces: added the previously missing `privacy.html`, `terms.html` and `faqs.html` from upstream. These are self-contained, Wafra-themed pages, so their `js/wafra-*.js` and `css/wafra-shared.css` includes were removed and a small self-contained sign-up popup handler was added instead. Two FAQ answers were rewritten because their upstream links pointed at the localStorage-only `verify-email.html` / `reset-password.html` pages which are not part of this build.
+5. Syntax checks pass for all three inline scripts and every local asset/href resolves. Deployed-page verification pending commit/push.
+
+---
+
 ## ⏸️ Deferred (user asked to leave for later)
 
-- Broken/missing pages: `privacy.html`, `terms.html`, `business-support.html`, `business-faq.html`, `faqs.html`, `forbusinesses.html`, `forgot-password.html`, `how-it-works.html`, `join.html`, `dashboard.html`, `page.html`.
+- Broken/missing pages: `business-support.html`, `business-faq.html`, `forbusinesses.html`, `forgot-password.html`, `how-it-works.html`, `join.html`, `dashboard.html`, `page.html`.
 - Missing images in `index.html`: `images/Header pic.png`, `images/Donate-pic.png`.
 - Windows backslash asset paths across several pages.
 - Mock/prototype gaps in `account.html`, `payment.html`, `card-payment.html`, and signup flows.
