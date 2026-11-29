@@ -1007,7 +1007,9 @@
                         .eq("id", user.id)
                         .single();
 
-                    if (profile) {
+                    // An explicit, safe `next` always wins. Role defaults apply
+                    // only when the user opened login.html directly.
+                    if (profile && !LINKS.next) {
                         if (profile.role === "partner") {
                             targetPage = "business-admin.html";
                         } else if (profile.role === "charity") {
