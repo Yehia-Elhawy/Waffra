@@ -210,6 +210,14 @@ section.first{border-top:0;padding-top:0;}
   .wf-col{text-align:center}
   .wf-col a.wf-social{justify-content:center}
 }
+
+/* Small phones: one footer column and left-aligned text */
+@media (max-width:420px){
+  .wf-footer-inner{grid-template-columns:minmax(0,1fr)}
+  .wf-brand,.wf-col{text-align:left}
+  .wf-logo{margin:0;max-width:240px}
+  .wf-col a.wf-social{justify-content:flex-start}
+}
 </style>
 
 <div class="toast" id="toast" role="status"></div>

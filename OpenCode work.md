@@ -203,6 +203,14 @@ This document records the work performed by **OpenCode** on the Wafra frontend. 
 
 ---
 
+### Phase 16: Batch C — signup responsiveness
+1. Created branch `batch-c-responsive`. Tested `signup.html` and `business_signup.html` in real iframe viewports of 320, 375, 768 and 1280 px. Before the fix, `signup.html` overflowed horizontally at 320 px by 165 px and at 375 px by 110 px because the hero/panel padding and fixed 331 px form width forced a minimum width.
+2. Updated `signup.html`: mobile main grid uses `minmax(0,1fr)`, hero and panel padding shrink, form width becomes fluid, grid children get `min-width:0`, and small phones get a one-column form, 44 px fields/buttons and a one-column footer. The 800 px breakpoint now also covers the hero/grid properly.
+3. Updated `business_signup.html`: replaced placeholder `#` footer links with real pages (`about.html`, `home.html#how-it-works`, `find-food.html`, `donation.html`, `business_signup.html`, `business-support.html`, `faqs.html`, `contact.html`, `privacy.html`, `terms.html`, Facebook), fixed the login link, removed a stray extra `</footer>`, normalised image paths to forward slashes, and stacked the footer below 420 px.
+4. Deployed re-test at all four widths: both pages now report `scrollWidth === clientWidth` (zero horizontal overflow), no overflowing elements, correct grid/button/footer layout and zero console errors.
+
+---
+
 ## ⏸️ Deferred (user asked to leave for later)
 
 - Broken/missing pages: `business-support.html`, `business-faq.html`, `forbusinesses.html`, `forgot-password.html`, `how-it-works.html`, `join.html`, `dashboard.html`, `page.html`.
