@@ -1117,6 +1117,8 @@
       }
     }
   </style>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="assets/images/favicon.png">
 </head>
 
 <body>
@@ -1129,13 +1131,13 @@
     <div class="navbar-inner">
 
       <a href="home.html" class="brand-logo" aria-label="Wafra Home">
-        <img src="images/Header-Logo.png" alt="Wafra Logo">
+        <img src="assets/images/header-logo.webp" alt="Wafra Logo" width="1024" height="159" loading="lazy">
       </a>
 
       <nav class="desktop-nav" aria-label="Primary navigation">
         <a href="home.html" class="nav-link">Home</a>
         <a href="about.html" class="nav-link">About</a>
-        <a href="find-food.html" class="nav-link">Explore Meals</a>
+        <a href="explore-meals.html" class="nav-link">Explore Meals</a>
         <a href="donation.html" class="nav-link">Donate</a>
         <a href="business.html" class="nav-link">For Businesses</a>
         <a href="contact.html" class="nav-link">Contact</a>
@@ -1184,7 +1186,7 @@
     <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
       <a href="home.html">Home</a>
       <a href="about.html">About</a>
-      <a href="find-food.html">Explore Meals</a>
+      <a href="explore-meals.html">Explore Meals</a>
       <a href="donation.html">Donate</a>
       <a href="business.html">For Businesses</a>
       <a href="contact.html">Contact</a>
@@ -1386,7 +1388,7 @@
       </div>
 
       <div class="add-more">
-        <a href="find-food.html" class="secondary-button">+ Add More Items</a>
+        <a href="explore-meals.html" class="secondary-button">+ Add More Items</a>
         <p class="actions-hint">Want something else? Explore more delicious meals.</p>
         <a href="donation.html" class="add-more-link">Or add more donation meals</a>
       </div>
@@ -1405,7 +1407,7 @@
 
       <div class="wf-brand">
         <a href="home.html" aria-label="Wafra home">
-          <img class="wf-logo" src="images/Footer.png" alt="Wafra">
+          <img class="wf-logo" src="assets/images/footer.webp" alt="Wafra" width="1024" height="154" loading="lazy">
         </a>
       </div>
 
@@ -1413,7 +1415,7 @@
         <h5>Quick links</h5>
         <a href="about.html">About Wafra</a>
         <a href="home.html#how-it-works">How it works</a>
-        <a href="find-food.html">Explore meals</a>
+        <a href="explore-meals.html">Explore meals</a>
         <a href="donation.html">Donate</a>
       </div>
 
@@ -1530,7 +1532,7 @@
         e.preventDefault();
         const value = input.value.trim();
         if (value !== "") {
-          window.location.href = "find-food.html?search=" + encodeURIComponent(value);
+          window.location.href = "explore-meals.html?search=" + encodeURIComponent(value);
         }
       });
 
@@ -1539,7 +1541,7 @@
 
     /* -----------------------------------------------------------------
        3. CART (items, quantity, totals)
-       The meals come from find-food.html / donation.html:
+       The meals come from explore-meals.html / donation.html:
          localStorage "wafra_cart"             = the shared cart
          localStorage "wafra_checkout"         = the items sent to checkout
          localStorage "wafra_checkout_source"  = "cart" (whole cart) or "direct" ("Donate now")
@@ -1598,7 +1600,7 @@
 
       return (
         '<article class="cart-item' + (isDonation ? ' is-donation' : '') + '">' +
-          '<img src="' + esc(item.img || PLACEHOLDER) + '" alt="' + esc(item.name) + '" onerror="this.onerror=null;this.src=PLACEHOLDER">' +
+          '<img src="' + esc(item.img || PLACEHOLDER) + '" alt="' + esc(item.name) + '" onerror="this.onerror=null;this.src=PLACEHOLDER" loading="lazy">' +
 
           '<div>' +
             (isDonation ? '<span class="item-badge">♡ DONATION</span>' : '') +
@@ -1695,13 +1697,13 @@
     /* CHANGE THE CHARITIES HERE
        logo: put the pictures in images/charities/ (a missing logo shows a house icon) */
     const charities = [
-      { id: "egyptian-food-bank", name: "Egyptian Food Bank", arabic: "بنك الطعام المصري", logo: "images/logobankeltaam.jpeg" },
-      { id: "misr-el-kheir",      name: "Misr El Kheir",      arabic: "مؤسسة مصر الخير",   logo: "images/logomasrelkherir.jpeg" },
-      { id: "resala",             name: "Resala Charity",     arabic: "جمعية رسالة",       logo: "images/logoresala.jpeg" },
-      { id: "al-orman",           name: "Al Orman Association", arabic: "جمعية الأورمان",  logo: "images/logo-elorman.jpeg" },
-      { id: "red-crescent",       name: "Egyptian Red Crescent", arabic: "الهلال الأحمر المصري", logo: "images/logo-elhelal.jpeg" },
-      { id: "life-makers",        name: "Life Makers",        arabic: "صناع الحياة",        logo: "images/logolifemakers.jpeg" },
-      { id: "ahl-masr",           name: "Ahl Masr Foundation", arabic: "مؤسسة أهل مصر",     logo: "images/logoahlmasr.jpeg" }
+      { id: "egyptian-food-bank", name: "Egyptian Food Bank", arabic: "بنك الطعام المصري", logo: "assets/images/logobankeltaam.webp" },
+      { id: "misr-el-kheir",      name: "Misr El Kheir",      arabic: "مؤسسة مصر الخير",   logo: "assets/images/logomasrelkherir.webp" },
+      { id: "resala",             name: "Resala Charity",     arabic: "جمعية رسالة",       logo: "assets/images/logoresala.webp" },
+      { id: "al-orman",           name: "Al Orman Association", arabic: "جمعية الأورمان",  logo: "assets/images/logo-elorman.webp" },
+      { id: "red-crescent",       name: "Egyptian Red Crescent", arabic: "الهلال الأحمر المصري", logo: "assets/images/logo-elhelal.webp" },
+      { id: "life-makers",        name: "Life Makers",        arabic: "صناع الحياة",        logo: "assets/images/logolifemakers.webp" },
+      { id: "ahl-masr",           name: "Ahl Masr Foundation", arabic: "مؤسسة أهل مصر",     logo: "assets/images/logoahlmasr.webp" }
     ];
 
     (function () {
@@ -1724,7 +1726,7 @@
 
       function logoHTML(charity) {
         return '<span class="charity-logo">' + houseIcon +
-               '<img src="' + charity.logo + '" alt="" onerror="this.remove()"></span>';
+               '<img src="' + charity.logo + '" alt="" onerror="this.remove()" loading="lazy"></span>';
       }
 
       function nameHTML(charity) {

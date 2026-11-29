@@ -184,11 +184,11 @@
   var headerHTML = [
     '<header class="navbar">',
     '  <div class="navbar-inner">',
-    '    <a href="home.html" class="brand-logo" aria-label="Wafra Home"><img src="images/Header-Logo.png" alt="Wafra Logo"></a>',
+    '    <a href="home.html" class="brand-logo" aria-label="Wafra Home"><img src="assets/images/header-logo.webp" alt="Wafra Logo"></a>',
     '    <nav class="desktop-nav" aria-label="Primary navigation">',
     '      <a href="home.html" class="nav-link">Home</a>',
     '      <a href="about.html" class="nav-link">About</a>',
-    '      <a href="find-food.html" class="nav-link">Explore Meals</a>',
+    '      <a href="explore-meals.html" class="nav-link">Explore Meals</a>',
     '      <a href="donation.html" class="nav-link">Donate</a>',
     '      <a href="admin.html" class="nav-link" data-role-link="admin">Admin</a>',
     '      <a href="business-admin.html" class="nav-link" data-role-link="partner">Business Desk</a>',
@@ -214,7 +214,7 @@
     '    </form>',
     '  </div>',
     '  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">',
-    '    <a href="home.html">Home</a><a href="about.html">About</a><a href="find-food.html">Explore Meals</a><a href="donation.html">Donate</a>',
+    '    <a href="home.html">Home</a><a href="about.html">About</a><a href="explore-meals.html">Explore Meals</a><a href="donation.html">Donate</a>',
     '    <a href="admin.html" data-role-link="admin">Admin</a>',
     '    <a href="business-admin.html" data-role-link="partner">Business Desk</a>',
     '    <a href="charity.html" data-role-link="charity">Charity Desk</a>',
@@ -226,8 +226,8 @@
   var footerHTML = [
     '<footer class="wf-footer" id="contact">',
     '  <div class="wf-footer-inner">',
-    '    <div class="wf-brand"><a href="home.html" aria-label="Wafra home"><img class="wf-logo" src="images/Footer.png" alt="Wafra"></a></div>',
-    '    <div class="wf-col"><h5>Quick links</h5><a href="about.html">About Wafra</a><a href="home.html#how-it-works">How it works</a><a href="find-food.html">Explore meals</a><a href="donation.html">Donate</a></div>',
+    '    <div class="wf-brand"><a href="home.html" aria-label="Wafra home"><img class="wf-logo" src="assets/images/footer.webp" alt="Wafra"></a></div>',
+    '    <div class="wf-col"><h5>Quick links</h5><a href="about.html">About Wafra</a><a href="home.html#how-it-works">How it works</a><a href="explore-meals.html">Explore meals</a><a href="donation.html">Donate</a></div>',
     '    <div class="wf-col"><h5>Dashboards</h5><a href="admin.html" data-role-link="admin">Website admin</a><a href="business-admin.html" data-role-link="partner">Business desk</a><a href="charity.html" data-role-link="charity">Charity desk</a><a href="account.html">My account</a></div>',
     '    <div class="wf-col"><h5>For businesses</h5><a href="business.html">Join Wafra</a><a href="business_signup.html">Partner signup</a><a href="contact.html">Contact us</a></div>',
     '    <div class="wf-col"><h5>Follow Us</h5><a class="wf-social" href="https://facebook.com/" target="_blank" rel="noopener" aria-label="Facebook"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.88v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg></a></div>',
@@ -292,7 +292,7 @@
         event.preventDefault();
         var q = searchInput.value.trim();
         if (!q) return;
-        window.location.href = "find-food.html?search=" + encodeURIComponent(q);
+        window.location.href = "explore-meals.html?search=" + encodeURIComponent(q);
       });
     }
 

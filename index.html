@@ -1101,6 +1101,8 @@
     }
 
   </style>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="assets/images/favicon.png">
 </head>
 
 <body>
@@ -1122,14 +1124,14 @@
 
       <!-- LOGO -->
       <a href="home.html" class="brand-logo">
-        <img src="images/Header-Logo.png" alt="Wafra Logo">
+        <img src="assets/images/header-logo.webp" alt="Wafra Logo" width="1024" height="159" loading="lazy">
       </a>
 
       <!-- DESKTOP NAVIGATION -->
       <nav class="desktop-nav">
         <a href="home.html" class="nav-link">Home</a>
         <a href="about.html" class="nav-link">About</a>
-        <a href="find-food.html" class="nav-link">Explore Meals</a>
+        <a href="explore-meals.html" class="nav-link">Explore Meals</a>
         <a href="donation.html" class="nav-link">Donate</a>
         <a href="#for-businesses" class="nav-link">For Businesses</a>
         <a href="#contact" class="nav-link">Contact</a>
@@ -1191,7 +1193,7 @@
 
       <a href="home.html">Home</a>
       <a href="#about">About</a>
-      <a href="find-food.html">Explore Meals</a>
+      <a href="explore-meals.html">Explore Meals</a>
       <a href="donation.html">Donate</a>
       <a href="#for-businesses">For Businesses</a>
       <a href="#contact">Contact</a>
@@ -1216,10 +1218,10 @@
 
       <!-- CHANGE YOUR HEADER PHOTO HERE -->
       <img
-        src="images/Header pic.png"
+        src="assets/images/header-pic.webp"
         alt="Fresh food"
         class="hero-image"
-      >
+       width="1024" height="409" loading="lazy">
 
       <!-- DARK OVERLAY -->
       <div class="hero-overlay"></div>
@@ -1245,7 +1247,7 @@
           <!-- HERO BUTTONS -->
           <div class="hero-buttons">
 
-            <a href="find-food.html" class="main-button">
+            <a href="explore-meals.html" class="main-button">
               Explore Meals
               <span>→</span>
             </a>
@@ -1336,10 +1338,10 @@
         <!-- DONATION IMAGE -->
         <div>
           <img
-            src="images/Donate-pic.png"
+            src="assets/images/donate-pic.webp"
             alt="Food donation"
             class="donate-image"
-          >
+           width="1024" height="576" loading="lazy">
         </div>
 
         <!-- DONATION CONTENT -->
@@ -1470,10 +1472,10 @@
       <div class="footer-brand">
         <a href="home.html">
           <img
-            src="images/Wafra-logo-transparent.png"
+            src="assets/images/wafra-logo-transparent.webp"
             alt="Wafra Logo"
             class="footer-logo"
-          >
+           width="1024" height="512" loading="lazy">
         </a>
       </div>
 
@@ -1482,7 +1484,7 @@
         <h4>Quick Links</h4>
         <a href="#about">About Wafra</a>
         <a href="#how-it-works">How It Works</a>
-        <a href="find-food.html">Explore Meals</a>
+        <a href="explore-meals.html">Explore Meals</a>
         <a href="donation.html">Donate</a>
       </div>
 
@@ -1602,7 +1604,7 @@
       if (searchValue !== "") {
 
         window.location.href =
-          "find-food.html?search=" + encodeURIComponent(searchValue);
+          "explore-meals.html?search=" + encodeURIComponent(searchValue);
 
       }
 

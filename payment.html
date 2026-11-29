@@ -969,6 +969,8 @@
       }
     }
   </style>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="assets/images/favicon.png">
 </head>
 
 <body>
@@ -981,13 +983,13 @@
     <div class="navbar-inner">
 
       <a href="home.html" class="brand-logo" aria-label="Wafra Home">
-        <img src="images/Header-Logo.png" alt="Wafra Logo">
+        <img src="assets/images/header-logo.webp" alt="Wafra Logo" width="1024" height="159" loading="lazy">
       </a>
 
       <nav class="desktop-nav" aria-label="Primary navigation">
         <a href="home.html" class="nav-link">Home</a>
         <a href="about.html" class="nav-link">About</a>
-        <a href="find-food.html" class="nav-link">Explore Meals</a>
+        <a href="explore-meals.html" class="nav-link">Explore Meals</a>
         <a href="donation.html" class="nav-link">Donate</a>
         <a href="business.html" class="nav-link">For Businesses</a>
         <a href="contact.html" class="nav-link">Contact</a>
@@ -1036,7 +1038,7 @@
     <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
       <a href="home.html">Home</a>
       <a href="about.html">About</a>
-      <a href="find-food.html">Explore Meals</a>
+      <a href="explore-meals.html">Explore Meals</a>
       <a href="donation.html">Donate</a>
       <a href="business.html">For Businesses</a>
       <a href="contact.html">Contact</a>
@@ -1068,7 +1070,7 @@
         <!-- Shown only when the cart is empty -->
         <div class="empty-flow" id="empty-flow" hidden>
           <p>Your cart is empty. Add some meals before completing your order.</p>
-          <a href="find-food.html" class="main-button">Explore Meals →</a>
+          <a href="explore-meals.html" class="main-button">Explore Meals →</a>
         </div>
 
 
@@ -1273,7 +1275,7 @@
 
       <div class="wf-brand">
         <a href="home.html" aria-label="Wafra home">
-          <img class="wf-logo" src="images/Footer.png" alt="Wafra">
+          <img class="wf-logo" src="assets/images/footer.webp" alt="Wafra" width="1024" height="154" loading="lazy">
         </a>
       </div>
 
@@ -1281,7 +1283,7 @@
         <h5>Quick links</h5>
         <a href="about.html">About Wafra</a>
         <a href="home.html#how-it-works">How it works</a>
-        <a href="find-food.html">Explore meals</a>
+        <a href="explore-meals.html">Explore meals</a>
         <a href="donation.html">Donate</a>
       </div>
 
@@ -1393,7 +1395,7 @@
         e.preventDefault();
         const value = input.value.trim();
         if (value !== "") {
-          window.location.href = "find-food.html?search=" + encodeURIComponent(value);
+          window.location.href = "explore-meals.html?search=" + encodeURIComponent(value);
         }
       });
 
@@ -1402,7 +1404,7 @@
 
     /* -----------------------------------------------------------------
        WAFRA FLOW DATA (shared by checkout → payment → card → tracking)
-       The cart is wafra_cart / wafra_checkout in localStorage (find-food.html, donation.html, checkout.html);
+       The cart is wafra_cart / wafra_checkout in localStorage (explore-meals.html, donation.html, checkout.html);
        the rest is kept in sessionStorage for this prototype:
          wafraDonationChoice  { mode: "own" | "wafra", charity }     (saved by checkout.html)
          wafraDeliveryNotes   "text"                                 (saved by checkout.html)
@@ -1413,13 +1415,13 @@
     const Wafra = (function () {
 
       const CHARITIES = {
-        "egyptian-food-bank": { name: "Egyptian Food Bank",    arabic: "بنك الطعام المصري",    logo: "images/logobankeltaam.jpeg" },
-        "misr-el-kheir":      { name: "Misr El Kheir",         arabic: "مؤسسة مصر الخير",      logo: "images/logomasrelkherir.jpeg" },
-        "resala":             { name: "Resala Charity",        arabic: "جمعية رسالة",          logo: "images/logoresala.jpeg" },
-        "al-orman":           { name: "Al Orman Association",  arabic: "جمعية الأورمان",       logo: "images/logo-elorman.jpeg" },
-        "red-crescent":       { name: "Egyptian Red Crescent", arabic: "الهلال الأحمر المصري", logo: "images/logo-elhelal.jpeg" },
-        "life-makers":        { name: "Life Makers",           arabic: "صناع الحياة",          logo: "images/logolifemakers.jpeg" },
-        "ahl-masr":           { name: "Ahl Masr Foundation",   arabic: "مؤسسة أهل مصر",        logo: "images/logoahlmasr.jpeg" }
+        "egyptian-food-bank": { name: "Egyptian Food Bank",    arabic: "بنك الطعام المصري",    logo: "assets/images/logobankeltaam.webp" },
+        "misr-el-kheir":      { name: "Misr El Kheir",         arabic: "مؤسسة مصر الخير",      logo: "assets/images/logomasrelkherir.webp" },
+        "resala":             { name: "Resala Charity",        arabic: "جمعية رسالة",          logo: "assets/images/logoresala.webp" },
+        "al-orman":           { name: "Al Orman Association",  arabic: "جمعية الأورمان",       logo: "assets/images/logo-elorman.webp" },
+        "red-crescent":       { name: "Egyptian Red Crescent", arabic: "الهلال الأحمر المصري", logo: "assets/images/logo-elhelal.webp" },
+        "life-makers":        { name: "Life Makers",           arabic: "صناع الحياة",          logo: "assets/images/logolifemakers.webp" },
+        "ahl-masr":           { name: "Ahl Masr Foundation",   arabic: "مؤسسة أهل مصر",        logo: "assets/images/logoahlmasr.webp" }
       };
 
       /* ---------- ACCOUNT DATA (account.html) ----------
@@ -1527,7 +1529,7 @@
       function getNotifications() {
         return readJSON("wafra_notifications", [
           { id: "welcome", icon: "heart", kind: "account", title: "Welcome to Wafra!", text: "Explore meals near you or donate a meal to someone in need.",
-            time: Date.parse("2026-03-01T10:00:00"), read: true, link: "find-food.html" }
+            time: Date.parse("2026-03-01T10:00:00"), read: true, link: "explore-meals.html" }
         ]);
       }
 
@@ -1658,7 +1660,7 @@
         catch (e) { return "cart"; }
       }
 
-      // One cart item from find-food.html / donation.html → the shape these pages use
+      // One cart item from explore-meals.html / donation.html → the shape these pages use
       function normalize(i) {
         return {
           id: i.id, name: i.name, business: i.from || "", price: Number(i.price) || 0,
@@ -1697,7 +1699,7 @@
       function lineHTML(item) {
         return (
           '<article class="order-line">' +
-            '<img src="' + esc(item.image || PLACEHOLDER) + '" alt="' + esc(item.name) + '" onerror="this.onerror=null;this.src=Wafra.PLACEHOLDER">' +
+            '<img src="' + esc(item.image || PLACEHOLDER) + '" alt="' + esc(item.name) + '" onerror="this.onerror=null;this.src=Wafra.PLACEHOLDER" loading="lazy">' +
             '<div><p class="name">' + esc(item.name) + '</p><p class="biz">' + esc(item.business) + '</p>' +
               (item.details ? '<p class="biz">' + esc(item.details) + '</p>' : '') + '</div>' +
             '<span class="unit">' + money(item.price) + ' × ' + item.qty + '</span>' +
@@ -1855,7 +1857,7 @@
         const heart = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
 
         if (choice.mode === "own" && choice.charity) {
-          $("dest-logo").innerHTML = heart + '<img src="' + Wafra.esc(choice.charity.logo) + '" alt="" onerror="this.remove()">';
+          $("dest-logo").innerHTML = heart + '<img src="' + Wafra.esc(choice.charity.logo) + '" alt="" onerror="this.remove()" loading="lazy">';
           $("dest-kicker").textContent = "SELECTED CHARITY";
           $("dest-name").textContent = choice.charity.name;
           $("dest-arabic").textContent = choice.charity.arabic;

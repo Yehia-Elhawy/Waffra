@@ -1219,6 +1219,8 @@
       }
     }
   </style>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="assets/images/favicon.png">
 </head>
 
 <body>
@@ -1231,13 +1233,13 @@
     <div class="navbar-inner">
 
       <a href="home.html" class="brand-logo" aria-label="Wafra Home">
-        <img src="images/Header-Logo.png" alt="Wafra Logo">
+        <img src="assets/images/header-logo.webp" alt="Wafra Logo" width="1024" height="159" loading="lazy">
       </a>
 
      <nav class="desktop-nav" aria-label="Primary navigation">
         <a href="home.html" class="nav-link">Home</a>
         <a href="about.html" class="nav-link">About</a>
-        <a href="find-food.html" class="nav-link">Explore Meals</a>
+        <a href="explore-meals.html" class="nav-link">Explore Meals</a>
         <a href="donation.html" class="nav-link">Donate</a>
         <a href="business.html" class="nav-link active">For Businesses</a>
         <a href="contact.html" class="nav-link">Contact</a>
@@ -1271,7 +1273,7 @@
     <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
       <a href="home.html">Home</a>
       <a href="about.html">About</a>
-      <a href="find-food.html">Explore Meals</a>
+      <a href="explore-meals.html">Explore Meals</a>
       <a href="donation.html">Donate</a>
       <a href="business.html">For Businesses</a>
       <a href="contact.html">Contact</a>
@@ -1293,7 +1295,7 @@
     <section class="biz-hero" id="top">
 
       <!-- CHANGE THE HERO PHOTO HERE -->
-      <img class="biz-hero-image" src="images/business1.jpg" alt="">
+      <img class="biz-hero-image" src="assets/images/business1.webp" alt="" width="1024" height="682" loading="lazy">
 
       <div class="biz-hero-content">
         <div class="biz-hero-inner">
@@ -1348,7 +1350,7 @@
 
           <!-- Path 1: showcase -->
           <article class="path-card">
-            <img src="images/about1.jpg" alt="Chef plating food">
+            <img src="assets/images/about1.webp" alt="Chef plating food" width="1024" height="682" loading="lazy">
             <div class="path-body">
               <h3>Showcase Your Food Business</h3>
               <p>Create your profile, list your products and let more people discover what you make.</p>
@@ -1364,7 +1366,7 @@
 
           <!-- Path 2: partnership -->
           <article class="path-card">
-            <img src="images/about2.jpg" alt="Team packing food donations">
+            <img src="assets/images/about2.webp" alt="Team packing food donations" width="1024" height="682" loading="lazy">
             <div class="path-body">
               <h3>Create Impact Through Partnership</h3>
               <p>Work with Wafra on programs that bring good food to the people who need it.</p>
@@ -1576,8 +1578,8 @@
         <div class="together-grid">
 
           <div class="together-images">
-            <img src="images/about2.jpg" alt="Chefs preparing food">
-            <img src="images/business3.jpg" alt="Packed meals ready for donation">
+            <img src="assets/images/about2.webp" alt="Chefs preparing food" width="1024" height="682" loading="lazy">
+            <img src="assets/images/business3.webp" alt="Packed meals ready for donation" width="566" height="415" loading="lazy">
           </div>
 
           <div class="together-text">
@@ -1657,16 +1659,16 @@
         <div class="connect-grid">
 
           <article class="connect-card">
-            <img src="videos/danish.jpg" alt="Delicious meals">
+            <img src="assets/images/video-danish.webp" alt="Delicious meals" width="800" height="450" loading="lazy">
             <div class="connect-body">
               <h3>Ready to Discover Great Food?</h3>
               <p>Browse fresh meals and surplus deals from local food businesses.</p>
-              <a href="find-food.html" class="main-button green">Explore Meals →</a>
+              <a href="explore-meals.html" class="main-button green">Explore Meals →</a>
             </div>
           </article>
 
           <article class="connect-card">
-            <img src="images\business5.jpg" alt="Food donation boxes">
+            <img src="assets/images/business5.webp" alt="Food donation boxes" width="853" height="527" loading="lazy">
             <div class="connect-body">
               <h3>Want to Do Something Good?</h3>
               <p>Donate a meal and help good food reach people who need it.</p>
@@ -1691,7 +1693,7 @@
 
       <div class="wf-brand">
         <a href="home.html" aria-label="Wafra home">
-          <img class="wf-logo" src="images/Footer.png" alt="Wafra">
+          <img class="wf-logo" src="assets/images/footer.webp" alt="Wafra" width="1024" height="154" loading="lazy">
         </a>
       </div>
 
@@ -1699,7 +1701,7 @@
         <h5>Quick links</h5>
         <a href="about.html">About Wafra</a>
         <a href="home.html#how-it-works">How it works</a>
-        <a href="find-food.html">Explore meals</a>
+        <a href="explore-meals.html">Explore meals</a>
         <a href="donation.html">Donate</a>
       </div>
 
@@ -1863,7 +1865,7 @@
         e.preventDefault();
         const value = input.value.trim();
         if (value !== "") {
-          window.location.href = "find-food.html?search=" + encodeURIComponent(value);
+          window.location.href = "explore-meals.html?search=" + encodeURIComponent(value);
         }
       });
 
@@ -1945,7 +1947,7 @@
 
       var esc = window.WafraPublicMenu.escapeHtml;
       grid.innerHTML = items.map(function (item) {
-        var photo = item.imageUrl || "images/food-donation-home.jpg";
+        var photo = item.imageUrl || "assets/images/food-donation-home.webp";
         var from = item.city ? item.business + " · " + item.city : item.business;
         var description = item.description
           ? '<p class="live-desc">' + esc(item.description) + "</p>"

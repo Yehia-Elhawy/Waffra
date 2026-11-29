@@ -1881,18 +1881,20 @@
 .ct-cta .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 @media(max-width:860px){.ct-layout{grid-template-columns:1fr}.ct-roles,.ct-why-grid,.ct-grid2{grid-template-columns:1fr}.ct-why-grid div{border:0;padding:16px 0}}
 </style>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="assets/images/favicon.png">
 </head>
 <body>
 <header class="navbar">
   <div class="navbar-inner">
     <a href="home.html" class="brand-logo" aria-label="Wafra Home">
-      <img src="images/Header-Logo.png" alt="Wafra Logo">
+      <img src="assets/images/header-logo.webp" alt="Wafra Logo" width="1024" height="159" loading="lazy">
     </a>
 
    <nav class="desktop-nav" aria-label="Primary navigation">
         <a href="home.html" class="nav-link">Home</a>
         <a href="about.html" class="nav-link">About</a>
-        <a href="find-food.html" class="nav-link">Explore Meals</a>
+        <a href="explore-meals.html" class="nav-link">Explore Meals</a>
         <a href="donation.html" class="nav-link">Donate</a>
         <a href="business.html" class="nav-link">For Businesses</a>
         <a href="contact.html" class="nav-link active">Contact</a>
@@ -1921,7 +1923,7 @@
   <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
     <a href="home.html">Home</a>
     <a href="about.html">About</a>
-    <a href="find-food.html">Explore Meals</a>
+    <a href="explore-meals.html">Explore Meals</a>
     <a href="donation.html">Donate</a>
     <a href="business_signup.html">For Businesses</a>
     <a href="contact.html">Contact</a>
@@ -1932,7 +1934,7 @@
   </nav>
 </header>
 <main>
-<section class="ct-hero"><img class="ct-hero-img" src="images\contact.jpg" alt=""><div class="container"><span class="ct-badge">CONTACT</span><h1 class="display-title">We&rsquo;d Love to Hear<br>From You.</h1><p>Whether you&rsquo;re looking for help, interested in joining Wafra, or exploring a partnership opportunity, we&rsquo;re here to help. Tell us how we can support you.</p></div></section>
+<section class="ct-hero"><img class="ct-hero-img" src="assets/images/contact.webp" alt="" width="1024" height="576" loading="lazy"><div class="container"><span class="ct-badge">CONTACT</span><h1 class="display-title">We&rsquo;d Love to Hear<br>From You.</h1><p>Whether you&rsquo;re looking for help, interested in joining Wafra, or exploring a partnership opportunity, we&rsquo;re here to help. Tell us how we can support you.</p></div></section>
 <section class="container"><div class="ct-center" style="padding-top:60px"><p class="eyebrow">CONTACT US</p><h2 class="section-title">Let&rsquo;s Start a Conversation.</h2><p>Choose the option that best describes your inquiry, and we&rsquo;ll make sure your message reaches the right people at Wafra.</p></div>
 <div class="ct-layout"><aside class="ct-card"><h3>Contact Information</h3>
 <div class="ct-info"><span class="ct-ico">&#9993;</span><div><b>General Email</b><span class="t">hello@wafra.com</span></div></div>
@@ -1949,13 +1951,13 @@
 <button class="ct-send" type="submit">Send Message &rarr;</button><p class="ct-note">&#128274; Your information will only be used to respond to your inquiry.</p></form></div></section>
 <section class="ct-why"><div class="container ct-center"><p class="eyebrow">WHY CONTACT WAFRA?</p><h2 class="section-title">Every Conversation<br>Starts Something Good.</h2><p>From discovering great food to supporting local businesses and building meaningful community initiatives, we&rsquo;re always happy to connect with people who share our purpose.</p>
 <div class="ct-why-grid"><div><span class="ct-ico">&#9786;</span><h4>Here to Help</h4><p>Support for individuals and customers.</p></div><div><span class="ct-ico">&#10047;</span><h4>Here to Grow</h4><p>Opportunities for food businesses to showcase their offerings.</p></div><div><span class="ct-ico">&#10084;</span><h4>Here to Collaborate</h4><p>Partnerships that support communities and sustainability.</p></div></div></div></section>
-<section class="ct-cta container"><h2 class="section-title">Let&rsquo;s Make Good Things<br>Happen Together.</h2><p>Whether you&rsquo;re discovering Wafra for the first time, growing a food business, or exploring a meaningful partnership, there&rsquo;s a place for you here.</p><div class="row"><a href="find-food.html" class="main-button">Explore Meals <span>&rarr;</span></a><a href="signup.html" class="secondary-button signup-trigger">Join Wafra <span>&rarr;</span></a></div></section>
+<section class="ct-cta container"><h2 class="section-title">Let&rsquo;s Make Good Things<br>Happen Together.</h2><p>Whether you&rsquo;re discovering Wafra for the first time, growing a food business, or exploring a meaningful partnership, there&rsquo;s a place for you here.</p><div class="row"><a href="explore-meals.html" class="main-button">Explore Meals <span>&rarr;</span></a><a href="signup.html" class="secondary-button signup-trigger">Join Wafra <span>&rarr;</span></a></div></section>
 </main>
 <footer class="wf-footer" >
     <div class="wf-footer-inner">
       <div class="wf-brand">
         <a href="home.html" aria-label="Wafra home">
-          <img class="wf-logo" src="images\Footer.png" alt="Wafra">
+          <img class="wf-logo" src="assets/images/footer.webp" alt="Wafra" width="1024" height="154" loading="lazy">
         </a>
       </div>
 
@@ -1963,7 +1965,7 @@
         <h5>Quick links</h5>
         <a href="about.html">About Wafra</a>
         <a href="#how-it-works">How it works</a>
-        <a href="find-food.html">Explore meals</a>
+        <a href="explore-meals.html">Explore meals</a>
         <a href="donation.html">Donate</a>
       </div>
 
@@ -2124,7 +2126,7 @@
     e.preventDefault();
     const value = input.value.trim();
     if (value !== "") {
-      window.location.href = "find-food.html?search=" + encodeURIComponent(value);
+      window.location.href = "explore-meals.html?search=" + encodeURIComponent(value);
     }
   });
 })();

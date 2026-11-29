@@ -211,6 +211,14 @@ This document records the work performed by **OpenCode** on the Wafra frontend. 
 
 ---
 
+### Phase 17: Batch D — media, naming and redirects
+1. Created branch `batch-d-media`. Converted all 47 images in `images/` plus the six video-poster JPGs in `videos/` to WebP in `assets/images/` (quality 78, max width 1024 for photos and 800 for posters). Built the two missing homepage images (`header-pic.webp`, `donate-pic.webp`) from existing Wafra photos and generated `favicon.ico` / `assets/images/favicon.png` from the brand mark. Total optimised asset size: **2.24 MB**.
+2. Rewrote 146 local image references across 25 HTML/JS/CSS files to the new WebP paths, added intrinsic `width`/`height` and `loading="lazy"` to 98 `<img>` tags, and inserted favicon links into all 24 HTML pages.
+3. Replaced the stale duplicate `explore-meals.html` with the live public menu page from `find-food.html` and updated all 108 `find-food.html` references to `explore-meals.html`. Added `vercel.json` with 301 redirects for `/find-food.html` → `/explore-meals.html` and `/home.html` → `/` (the existing `index.html#how-it-works` section remains the redirect target for How it works links).
+4. Local checks: link scan reports no missing targets, inline-script syntax passes for all 24 HTML files, vercel.json parses, and no legacy `images/` or `videos/*.jpg` references remain in site code. Original image/video source files are deliberately kept until deployed browser tests pass.
+
+---
+
 ## ⏸️ Deferred (user asked to leave for later)
 
 - Broken/missing pages: `business-support.html`, `business-faq.html`, `forbusinesses.html`, `forgot-password.html`, `how-it-works.html`, `join.html`, `dashboard.html`, `page.html`.

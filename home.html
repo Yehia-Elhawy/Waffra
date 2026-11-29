@@ -1650,6 +1650,8 @@
       }
     }
   </style>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="assets/images/favicon.png">
 </head>
 
 <body>
@@ -1675,14 +1677,14 @@
 
       <!-- Logo -->
       <a href="home.html" class="brand-logo" aria-label="Wafra Home">
-        <img src="images/Header-Logo.png" alt="Wafra Logo">
+        <img src="assets/images/header-logo.webp" alt="Wafra Logo" width="1024" height="159" loading="lazy">
       </a>
 
       <!-- Desktop navigation links -->
       <nav class="desktop-nav" aria-label="Primary navigation">
         <a href="home.html" class="nav-link active">Home</a>
         <a href="about.html" class="nav-link">About</a>
-        <a href="find-food.html" class="nav-link">Explore Meals</a>
+        <a href="explore-meals.html" class="nav-link">Explore Meals</a>
         <a href="donation.html" class="nav-link">Donate</a>
         <a href="business.html" class="nav-link">For Businesses</a>
         <a href="contact.html" class="nav-link">Contact</a>
@@ -1725,7 +1727,7 @@
     <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
       <a href="home.html">Home</a>
       <a href="about.html">About</a>
-      <a href="find-food.html">Explore Meals</a>
+      <a href="explore-meals.html">Explore Meals</a>
       <a href="donation.html">Donate</a>
       <a href="business.html">For Businesses</a>
       <a href="contact.html">Contact</a>
@@ -1781,7 +1783,7 @@
           <div class="hero-buttons">
 
             <!-- Primary button -->
-            <a href="find-food.html" class="main-button">
+            <a href="explore-meals.html" class="main-button">
               Explore Meals
               <span>→</span>
             </a>
@@ -1864,7 +1866,7 @@
 
         <!-- Donation image (fills the whole card) -->
         <div>
-          <img src="images/food-donation-home.jpg" alt="Food donation" class="donate-image">
+          <img src="assets/images/food-donation-home.webp" alt="Food donation" class="donate-image" width="1024" height="409" loading="lazy">
         </div>
 
         <!-- Donation text -->
@@ -1971,7 +1973,7 @@
       <!-- Logo -->
       <div class="wf-brand">
         <a href="home.html" aria-label="Wafra home">
-          <img class="wf-logo" src="images/Footer.png" alt="Wafra">
+          <img class="wf-logo" src="assets/images/footer.webp" alt="Wafra" width="1024" height="154" loading="lazy">
         </a>
       </div>
 
@@ -1980,7 +1982,7 @@
         <h5>Quick links</h5>
         <a href="about.html">About Wafra</a>
         <a href="#how-it-works">How it works</a>
-        <a href="find-food.html">Explore meals</a>
+        <a href="explore-meals.html">Explore meals</a>
         <a href="donation.html">Donate</a>
       </div>
 
@@ -2171,7 +2173,7 @@
         const value = input.value.trim();
 
         if (value !== "") {
-          window.location.href = "find-food.html?search=" + encodeURIComponent(value);
+          window.location.href = "explore-meals.html?search=" + encodeURIComponent(value);
         }
       });
 
