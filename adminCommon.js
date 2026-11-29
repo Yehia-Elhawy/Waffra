@@ -396,6 +396,14 @@
     }
 
     applyVisibility();
+
+    if (state.reason === "signedout") {
+      hideContent();
+      var currentPage = window.location.pathname.split("/").pop() + window.location.search;
+      window.location.replace("login.html?next=" + encodeURIComponent(currentPage));
+      return state;
+    }
+
     showBanner(requiredRoles);
     return state;
   }
