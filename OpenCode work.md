@@ -181,6 +181,19 @@ This document records the work performed by **OpenCode** on the Wafra frontend. 
 
 ---
 
+### Phase 14: Batch A — Supabase security hardening
+1. Created branch `batch-a-security`. Confirmed no admin option exists in `signup.html` or `business_signup.html`; removed role from both signup `user_metadata` payloads so `public.users` is the only role source. `supabaseClient.js` now auto-provisions new OAuth users as `customer` instead of trusting metadata.
+2. Added `SECURITY.md` documenting manual admin creation in Supabase Auth + `public.users`, approval rules and the frontend-key policy.
+3. Added and applied `supabase/migrations/20261129_user_privacy_roles.sql`. RLS is enabled on all 10 public tables (`users`, `partners`, `charities`, `menu_items`, `orders`, `order_items`, `donations`, `donation_items`, `deliveries`, `payments`). Added SECURITY DEFINER helpers `is_admin()`, `wafra_has_role()`, approval helpers and `wafra_can_donate()`; `wafra_is_admin()` now delegates to `is_admin()`.
+4. Added a BEFORE INSERT/UPDATE trigger on every public table. Browsers can only insert `customer`/`partner` users, partners/charities always start unverified, and direct updates to role, `is_verified`, status and other ownership/identity columns are rejected. Admin/service_role remain privileged.
+5. Added controlled SECURITY DEFINER RPCs for partner order and charity donation status transitions, and switched the two dashboards to call them so existing workflow buttons keep working.
+6. Added `account.html` guard: signed-out visitors are redirected to `login.html?next=account.html` before any account script runs, `SIGNED_OUT` redirects too, and the shell stays hidden while auth resolves. `login.html` now honours a safe local `next` parameter and completes pending partner profiles by writing `public.users` before `partners`.
+7. RLS/API verification passed with QA accounts: partner cannot read another user, cannot change own role, cannot insert role `admin`, cannot self-approve, and an unverified partner cannot donate; admin can edit/change another user; customer can read own donations and donate to verified targets; partner status RPC validates transitions; anonymous menu reads still work. QA data was restored and the temporary donation deleted.
+8. Secret scan across the working tree and all reachable Git text blobs found no service-role key, access token or JWT value. The only historical match was the env-var *name* `SUPABASE_ACCESS_TOKEN` in the work log, not a credential.
+9. Syntax and local-reference checks passed for the changed pages (excluding the already-deferred `business-support.html` / `business-faq.html` link targets). Deployed anonymous/role browser verification pending commit/push.
+
+---
+
 ## ⏸️ Deferred (user asked to leave for later)
 
 - Broken/missing pages: `business-support.html`, `business-faq.html`, `forbusinesses.html`, `forgot-password.html`, `how-it-works.html`, `join.html`, `dashboard.html`, `page.html`.

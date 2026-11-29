@@ -258,7 +258,7 @@
       }
 
       async function setStatus(row, status) {
-        var result = await A.updateRow("donations", { status: status }, { id: row.id });
+        var result = await A.callRpc("wafra_set_donation_status", { p_donation_id: row.id, p_status: status });
         if (!result.ok) { A.reportError(result.error, "Donation update"); return false; }
         row.status = status;
         return true;

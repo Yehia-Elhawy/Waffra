@@ -447,7 +447,7 @@
           if (!order || !NEXT[order.status]) return;
           advanceBtn.disabled = true;
           var from = order.status;
-          var result = await A.updateRow("orders", { status: NEXT[from] }, { id: order.id });
+          var result = await A.callRpc("wafra_set_order_status", { p_order_id: order.id, p_status: NEXT[from] });
           if (!result.ok) { A.reportError(result.error, "Order update"); advanceBtn.disabled = false; return; }
           order.status = NEXT[from];
           A.toast("WF-" + String(order.id).padStart(4, "0") + " → " + order.status.replace(/_/g, " "));

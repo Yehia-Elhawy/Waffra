@@ -126,6 +126,12 @@
     return { ok: !result.error && !!(result.data && result.data.length), row: result.data && result.data[0], error: result.error || null };
   }
 
+  async function callRpc(name, args) {
+    if (!window.sb) return { ok: false, error: new Error("Supabase client is not available") };
+    var result = await window.sb.rpc(name, args || {});
+    return { ok: !result.error, data: result.data, error: result.error || null };
+  }
+
   async function deleteRow(table, match) {
     if (!window.sb) return { ok: false, error: new Error("Supabase client is not available") };
     var query = window.sb.from(table).delete();
@@ -436,6 +442,7 @@
     fetchRows: fetchRows,
     updateRow: updateRow,
     insertRow: insertRow,
+    callRpc: callRpc,
     deleteRow: deleteRow,
     uploadImage: uploadImage,
     removeImage: removeImage,

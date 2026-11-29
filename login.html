@@ -801,6 +801,19 @@
 
             afterLogin: "account.html",
 
+            next: (function () {
+                try {
+                    var value = new URLSearchParams(window.location.search).get("next");
+                    if (!value) return "";
+                    var url = new URL(value, window.location.href);
+                    if (url.origin !== window.location.origin) return "";
+                    if (!/\.html?$/i.test(url.pathname)) return "";
+                    return url.pathname + url.search;
+                } catch (e) {
+                    return "";
+                }
+            })(),
+
             forgot: "forgot-password.html",
 
             about: "about.html",
@@ -891,7 +904,7 @@
             }
 
             try {
-                const redirectTarget = new URL("account.html", window.location.href).href;
+                const redirectTarget = new URL(LINKS.next || "account.html", window.location.href).href;
 
                 const { error } = await sb.auth.signInWithOAuth({
                     provider: "google",
@@ -968,18 +981,25 @@
                     const pendingRaw = localStorage.getItem("wafra_pending_profile");
                     if (pendingRaw && user) {
                         const pending = JSON.parse(pendingRaw);
-                        if (pending && pending.role === "partner" && pending.data) {
-                            pending.data.user_id = user.id;
-                            await sb.from("partners").insert(pending.data);
-                            localStorage.removeItem("wafra_pending_profile");
+                        if (pending && pending.user) {
+                            const nextUser = Object.assign({}, pending.user, { id: user.id });
+                            // public.users is the single source of truth for roles.
+                            const userUpsert = await sb.from("users").upsert(nextUser);
+                            if (userUpsert.error) console.warn("Could not save pending user profile:", userUpsert.error.message);
                         }
+                        if (pending && pending.role === "partner" && pending.data) {
+                            const partnerData = Object.assign({}, pending.data, { user_id: user.id });
+                            const partnerInsert = await sb.from("partners").insert(partnerData);
+                            if (partnerInsert.error) console.warn("Could not save pending partner profile:", partnerInsert.error.message);
+                        }
+                        localStorage.removeItem("wafra_pending_profile");
                     }
                 } catch (e) {
                     console.warn("Could not process pending profile:", e);
                 }
 
                 // Check user role from public.users
-                let targetPage = LINKS.afterLogin;
+                let targetPage = LINKS.next || LINKS.afterLogin;
                 try {
                     const { data: profile } = await sb
                         .from("users")

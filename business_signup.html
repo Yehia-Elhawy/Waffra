@@ -313,8 +313,7 @@ f.addEventListener('submit', async e=>{
       options: {
         data: {
           name: owner,
-          phone,
-          role: 'partner'
+          phone
         }
       }
     });
@@ -355,7 +354,8 @@ f.addEventListener('submit', async e=>{
     } else {
       localStorage.setItem('wafra_pending_profile', JSON.stringify({
         role: 'partner',
-        data: partnerProfile
+        data: partnerProfile,
+        user: { name: owner, email, phone, role: 'partner' }
       }));
       T.textContent = '✉️ Account registered! Please check your email to activate your account.';
       T.style.display = 'block';
