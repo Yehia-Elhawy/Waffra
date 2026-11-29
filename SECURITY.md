@@ -21,6 +21,16 @@ Role changes must be made in Supabase as the project owner / `service_role`. Rol
 - Unapproved partners cannot publish menus or receive orders/donations. Unapproved charities cannot receive donations or confirm deliveries.
 - Order and donation status changes go through the controlled `wafra_set_order_status` / `wafra_set_donation_status` RPCs. Direct `UPDATE` of status columns is blocked.
 
+## Password reset redirect URLs
+
+In **Supabase → Authentication → URL Configuration**, set the Site URL and add these Redirect URLs so password recovery works in production and local development:
+
+- `https://waffra.vercel.app/reset-password.html`
+- `http://localhost:3000/reset-password.html`
+- `http://127.0.0.1:5500/reset-password.html` (VS Code Live Server)
+
+Both `forgot-password.html` and `reset-password.html` use `window.location.origin` when building the redirect, so they need no code change per environment.
+
 ## Frontend keys
 
 The frontend only contains the Supabase URL and the publishable/anon key in `supabaseClient.js`. No `service_role` key or Management API token belongs in this repository.
