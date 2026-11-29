@@ -20,7 +20,7 @@ Role changes must be made in Supabase as the project owner / `service_role`. Rol
 - Partners and charities are created with `is_verified = false`; only an admin or `service_role` can approve them.
 - Unapproved partners cannot publish menus or receive orders/donations. Unapproved charities cannot receive donations or confirm deliveries.
 - Order and donation status changes go through the controlled `wafra_set_order_status` / `wafra_set_donation_status` RPCs. Direct `UPDATE` of status columns is blocked.
-- Anonymous visitors can select only available rows from `public.menu_items`; all other table grants and all directory/role helper functions are revoked from `anon`.
+- Anonymous visitors have no direct table grants. Public menu cards read live data only through `wafra_public_menu()`, a read-only RPC that returns available meals from verified partners plus the three columns those cards display. All directory and role helper functions are revoked from `anon`.
 - `wafra_user_directory(uuid[])` returns rows only to admins, or to approved partners/charities for users linked to their own orders/donations.
 
 ## Demo payments
@@ -42,6 +42,10 @@ In **Supabase → Authentication → URL Configuration**, set the Site URL and a
 - `http://127.0.0.1:5500/reset-password.html` (VS Code Live Server)
 
 Both `forgot-password.html` and `reset-password.html` use `window.location.origin` when building the redirect, so they need no code change per environment.
+
+## Password policy
+
+Supabase's leaked-password protection (Have I Been Pwned check) is not enabled: the project is on the Free plan and the Management API returns `402 entitlement_required` for `password_hibp_enabled`. Enable it in **Authentication → Providers → Email → Leaked Password Protection** after upgrading to Pro or above. Enforce a strong password policy in the meantime.
 
 ## Frontend keys
 

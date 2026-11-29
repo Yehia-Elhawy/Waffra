@@ -207,7 +207,37 @@ BEGIN
   END IF;
 END $$;
 
--- 6. Consolidate RLS policies: one canonical policy per table/action --------
+-- 6. Public menu feed: the only anonymous database entry point -------------
+--    Returns exactly the columns rendered on public pages, from verified
+--    partners only. Runs as the function owner so anon gets no table grants.
+CREATE OR REPLACE FUNCTION public.wafra_public_menu()
+RETURNS TABLE (
+  id integer,
+  partner_id integer,
+  name text,
+  description text,
+  price numeric,
+  image_url text,
+  stock_quantity integer,
+  is_available boolean,
+  business_name text,
+  city text,
+  is_verified boolean
+)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public
+AS $$
+  SELECT m.id, m.partner_id, m.name::text, m.description::text, m.price,
+         m.image_url, m.stock_quantity, m.is_available,
+         p.business_name::text, p.city::text, p.is_verified
+  FROM public.menu_items m
+  JOIN public.partners p ON p.id = m.partner_id
+  WHERE m.is_available AND p.is_verified
+  ORDER BY m.id DESC
+  LIMIT 24;
+$$;
+REVOKE ALL ON FUNCTION public.wafra_public_menu() FROM PUBLIC, anon, authenticated;
+
+-- 7. Consolidate RLS policies: one canonical policy per table/action --------
 DO $$
 DECLARE r record;
 BEGIN
@@ -244,7 +274,8 @@ CREATE POLICY wafra_charities_update ON public.charities FOR UPDATE TO authentic
   USING (user_id = auth.uid() OR public.is_admin())
   WITH CHECK (user_id = auth.uid() OR public.is_admin());
 
--- menu_items: the only anonymous read is the public, verified-partner menu
+-- menu_items: the public feed uses wafra_public_menu() below; these
+-- policies continue to govern signed-in customers, partners and admins.
 CREATE POLICY wafra_menu_public_select ON public.menu_items FOR SELECT TO anon, authenticated
   USING (is_available AND public.wafra_partner_is_verified(partner_id));
 CREATE POLICY wafra_menu_partner_select ON public.menu_items FOR SELECT TO authenticated
@@ -384,17 +415,16 @@ CREATE POLICY wafra_payments_insert ON public.payments FOR INSERT TO authenticat
     )
   );
 
--- 7. Table grants: anon gets exactly one SELECT (public menu) ---------------
+-- 8. Table grants: anon has no direct table access at all -------------------
 REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC, anon;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM PUBLIC, anon;
 GRANT USAGE ON SCHEMA public TO anon;
-GRANT SELECT ON public.menu_items TO anon;
 
 GRANT USAGE ON SCHEMA public TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO authenticated;
 
--- 8. Function grants: authenticated helpers + one anon predicate ------------
+-- 9. Function grants: authenticated helpers + one anon public-menu RPC ------
 GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.wafra_is_admin() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.wafra_has_role(text) TO authenticated;
@@ -414,6 +444,7 @@ GRANT EXECUTE ON FUNCTION public.wafra_set_donation_status(integer, text) TO aut
 GRANT EXECUTE ON FUNCTION public.wafra_confirm_payment(integer, boolean) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.wafra_confirm_payment(integer, boolean) TO service_role;
 
--- Required solely by the public menu SELECT policy (boolean predicate only;
--- it does not expose directory or role information).
-GRANT EXECUTE ON FUNCTION public.wafra_partner_is_verified(integer) TO anon;
+-- Anonymous visitors may call only the public menu feed. No anon EXECUTE on
+-- wafra_user_directory or any role/helper function remains.
+GRANT EXECUTE ON FUNCTION public.wafra_public_menu() TO anon;
+GRANT EXECUTE ON FUNCTION public.wafra_public_menu() TO authenticated;
