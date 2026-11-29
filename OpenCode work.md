@@ -258,6 +258,14 @@ This document records the work performed by **OpenCode** on the Wafra frontend. 
 
 ---
 
+### Phase 21: Consolidate everything on main and clean branches
+1. Fetched and pruned all remotes, then verified `main` at `d082339` is up to date with `origin/main` and contains every merged feature branch: `batch-a-security`, `batch-b-pages`, `batch-d-media`, `business-onboarding`, `checkout-auth-guard`, `security-payments` and `signup-role-choice`.
+2. Verified `batch-c-responsive` (`04d1bbc`) is fully present in `main` as the identical-tree commit `c9f8260` (`git diff 04d1bbc c9f8260` is empty). A direct merge was attempted only to confirm this, conflicted on duplicated work-log context, and was aborted immediately; the working tree stayed clean.
+3. Verified `backup/opencode-local-main` is an older divergent backup whose original raster assets and legacy pages were intentionally replaced by the current WebP/media and page set on `main`. No needed updates were missing from `main`.
+4. Removed the local and `origin` feature branches after confirmation. The separate `nadeen-frontend/main` remote was left intact because it is an unrelated legacy history, not a Wafra feature branch.
+
+---
+
 ## ⏸️ Deferred (user asked to leave for later)
 
 - Broken/missing pages: `business-support.html`, `business-faq.html`, `forbusinesses.html`, `forgot-password.html`, `how-it-works.html`, `join.html`, `dashboard.html`, `page.html`.
