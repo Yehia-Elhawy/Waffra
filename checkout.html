@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="auth-pending">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1120,6 +1120,8 @@
   </style>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="apple-touch-icon" href="assets/images/favicon.png">
+  <!-- Keep the checkout shell hidden until Supabase confirms a signed-in user. -->
+  <style>html.auth-pending body { visibility: hidden !important; }</style>
 </head>
 
 <body>
@@ -1457,6 +1459,37 @@
        1) Mobile menu   2) Search   3) Cart (items, quantity, totals)
        4) Donation destination
   =================================================================== -->
+  <!-- Checkout requires a signed-in account. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="supabaseClient.js"></script>
+  <script>
+    (function () {
+      var next = window.location.pathname + window.location.search;
+      var loginUrl = "login.html?next=" + encodeURIComponent(next);
+
+      function deny() {
+        window.location.replace(loginUrl);
+      }
+
+      if (!window.sb) {
+        deny();
+        return;
+      }
+
+      window.sb.auth.getUser().then(function (result) {
+        if (!result || !result.data || !result.data.user) {
+          deny();
+          return;
+        }
+        document.documentElement.classList.remove("auth-pending");
+      }).catch(deny);
+
+      window.sb.auth.onAuthStateChange(function (event, session) {
+        if (event === "SIGNED_OUT" || !session) deny();
+      });
+    })();
+  </script>
+
   <script>
 
     /* -----------------------------------------------------------------

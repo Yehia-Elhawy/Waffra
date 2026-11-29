@@ -232,6 +232,14 @@ This document records the work performed by **OpenCode** on the Wafra frontend. 
 
 ---
 
+### Phase 19: Require sign-in for checkout and payment pages
+1. Created branch `checkout-auth-guard`.
+2. Added a Supabase auth guard to `checkout.html`, `payment.html` and `card-payment.html`. The page shell is hidden while auth resolves; signed-out visitors are redirected to `login.html?next=<current-page>`, and signing out in another tab redirects too.
+3. The guard uses `supabaseClient.js` and `getUser()` (server-validated), matching the existing `account.html` guard. No page data is shown before authentication completes.
+4. Local checks passed: all three pages redirect signed-out visitors to the correct login URL, render normally for a signed-in account, keep zero horizontal overflow, and produce zero console errors. The real login form with `?next=%2Fcheckout.html` returned to checkout after sign-in. Card payment was also verified with a cart item present.
+
+---
+
 ## ⏸️ Deferred (user asked to leave for later)
 
 - Broken/missing pages: `business-support.html`, `business-faq.html`, `forbusinesses.html`, `forgot-password.html`, `how-it-works.html`, `join.html`, `dashboard.html`, `page.html`.
