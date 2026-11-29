@@ -194,6 +194,15 @@ This document records the work performed by **OpenCode** on the Wafra frontend. 
 
 ---
 
+### Phase 15: Batch B — account recovery, support pages and link cleanup
+1. Created branch `batch-b-pages`. Added `forgot-password.html`, `reset-password.html` and `business-support.html`, sharing the existing site design through new `assets/css/batch-b-pages.css` (extracted from `privacy.html`). The new pages include the standard navbar, mobile menu, search drawer, footer and sign-up popup.
+2. `forgot-password.html` calls Supabase `resetPasswordForEmail` with `redirectTo = origin + '/reset-password.html'` and always shows the same neutral confirmation so accounts cannot be enumerated. `reset-password.html` accepts recovery sessions, validates matching passwords of at least 8 characters, calls `auth.updateUser`, signs out and links back to login; invalid/expired links show a request-new-link state.
+3. Documented the needed Supabase redirect URLs in `SECURITY.md`: `https://waffra.vercel.app/reset-password.html`, `http://localhost:3000/reset-password.html` and `http://127.0.0.1:5500/reset-password.html`.
+4. Replaced all `business-faq.html` links with `faqs.html`, `forbusinesses.html` links with `business.html`, login/signup `how-it-works.html` with `home.html#how-it-works`, signup `dashboard.html` with `account.html` and signup `join.html` with `business_signup.html`.
+5. Verified `privacy.html`, `terms.html` and `faqs.html` content and links; their previous broken business-support link now resolves to the new page. Syntax checks passed for all changed/new pages. The only remaining local 404s are two image paths in `index.html`, scheduled for Batch D's image work.
+
+---
+
 ## ⏸️ Deferred (user asked to leave for later)
 
 - Broken/missing pages: `business-support.html`, `business-faq.html`, `forbusinesses.html`, `forgot-password.html`, `how-it-works.html`, `join.html`, `dashboard.html`, `page.html`.
