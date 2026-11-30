@@ -20,7 +20,7 @@
            1. GENERAL SETTINGS
         ================================= */
 
-        :root {
+        :root{
             --green: #1f3a2a;
             --green-2: #2b4a37;
             --cream: #f5f2ea;
@@ -30,30 +30,30 @@
             --link: #3f6b3f;
         }
 
-        * {
+        *{
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
 
-        body {
+        body{
             font-family: Inter, system-ui, sans-serif;
             color: var(--ink);
             background: var(--cream);
         }
 
-        a {
+        a{
             color: inherit;
             text-decoration: none;
             cursor: pointer;
         }
 
-        button {
+        button{
             font: inherit;
             cursor: pointer;
         }
 
-        :focus-visible {
+        :focus-visible{
             outline: 2px solid #8fbf7f;
             outline-offset: 2px;
         }
@@ -63,12 +63,12 @@
            2. LOGO
         ================================= */
 
-        .logo {
+        .logo{
             display: inline-flex;
             align-items: center;
         }
 
-        .logo img {
+        .logo img{
             height: 34px;
             width: auto;
             display: block;
@@ -81,10 +81,10 @@
             goes down to the bottom of the screen)
         ================================= */
 
-        .main {
+        .main{
             display: grid;
             grid-template-columns: 1fr 1fr;
-            min-height: 100vh;
+            min-height: calc(100vh - 76px);
         }
 
 
@@ -92,7 +92,7 @@
            4. LEFT HERO SECTION
         ================================= */
 
-        .hero {
+        .hero{
             position: relative;
 
             background-image:
@@ -115,7 +115,7 @@
             justify-content: space-between;
         }
 
-        .hero::after {
+        .hero::after{
             content: "";
             position: absolute;
             inset: 0;
@@ -127,12 +127,12 @@
             );
         }
 
-        .hero > * {
+        .hero > *{
             position: relative;
             z-index: 1;
         }
 
-        .hero h2 {
+        .hero h2{
             font-family: Lora, serif;
             font-size: 32px;
             font-weight: 500;
@@ -140,7 +140,7 @@
             margin-bottom: 18px;
         }
 
-        .hero p {
+        .hero p{
             max-width: 300px;
             color: #e6ebe6;
             font-size: 13px;
@@ -153,26 +153,26 @@
            5. RIGHT LOGIN PANEL
         ================================= */
 
-        .panel {
+        .panel{
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 40px 24px;
         }
 
-        .form {
+        .form{
             width: 100%;
             max-width: 276px;
         }
 
-        .form h1 {
+        .form h1{
             font-family: Lora, serif;
             font-size: 30px;
             font-weight: 500;
             margin-bottom: 14px;
         }
 
-        .form .sub {
+        .form .sub{
             color: var(--muted);
             font-size: 13px;
             line-height: 1.5;
@@ -184,7 +184,7 @@
            6. INPUT LABELS
         ================================= */
 
-        .form label {
+        .form label{
             display: block;
             font-size: 11px;
             font-weight: 500;
@@ -196,7 +196,7 @@
            7. INPUT FIELDS
         ================================= */
 
-        .field {
+        .field{
             height: 35px;
             padding: 0 14px;
             margin-bottom: 20px;
@@ -210,7 +210,7 @@
             background: #faf9f4;
         }
 
-        .field svg {
+        .field svg{
             width: 14px;
             height: 14px;
             flex: none;
@@ -222,7 +222,7 @@
             stroke-linejoin: round;
         }
 
-        .field input {
+        .field input{
             flex: 1;
             min-width: 0;
 
@@ -235,11 +235,11 @@
             color: var(--ink);
         }
 
-        .field input::placeholder {
+        .field input::placeholder{
             color: #8a948c;
         }
 
-        .field:focus-within {
+        .field:focus-within{
             border-color: var(--green);
         }
 
@@ -248,7 +248,7 @@
            8. PASSWORD SHOW / HIDE
         ================================= */
 
-        .eye {
+        .eye{
             display: flex;
             padding: 0;
             border: 0;
@@ -260,7 +260,7 @@
            9. REMEMBER ME AND FORGOT PASSWORD
         ================================= */
 
-        .row {
+        .row{
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -269,7 +269,7 @@
             margin: -4px 0 26px;
         }
 
-        .row label {
+        .row label{
             display: flex;
             align-items: center;
             gap: 8px;
@@ -280,13 +280,13 @@
             cursor: pointer;
         }
 
-        .row input {
+        .row input{
             width: 14px;
             height: 14px;
             accent-color: var(--green);
         }
 
-        .row a {
+        .row a{
             text-decoration: underline;
         }
 
@@ -295,7 +295,7 @@
            10. LOGIN BUTTON
         ================================= */
 
-        .btn {
+        .btn{
             width: 100%;
             height: 36px;
 
@@ -308,7 +308,7 @@
             font-size: 12px;
         }
 
-        .btn-primary {
+        .btn-primary{
             background: var(--green);
             color: white;
             border: 0;
@@ -316,7 +316,7 @@
             box-shadow: 0 6px 14px rgba(31, 58, 42, .25);
         }
 
-        .btn-primary:hover {
+        .btn-primary:hover{
             background: var(--green-2);
         }
 
@@ -325,17 +325,17 @@
            11. GOOGLE LOGIN BUTTON
         ================================= */
 
-        .btn-outline {
+        .btn-outline{
             background: #faf9f4;
             color: var(--ink);
             border: 1px solid var(--ink);
         }
 
-        .btn-outline:hover {
+        .btn-outline:hover{
             background: #efece2;
         }
 
-        .g {
+        .g{
             width: 15px;
             height: 15px;
 
@@ -353,7 +353,7 @@
            12. DIVIDER AND CREATE ACCOUNT
         ================================= */
 
-        .divider {
+        .divider{
             display: flex;
             align-items: center;
             gap: 12px;
@@ -365,20 +365,20 @@
         }
 
         .divider::before,
-        .divider::after {
+        .divider::after{
             content: "";
             flex: 1;
             height: 1px;
             background: var(--line);
         }
 
-        .create {
+        .create{
             text-align: center;
             font-size: 11px;
             margin-top: 20px;
         }
 
-        .create a {
+        .create a{
             text-decoration: underline;
             font-weight: 500;
         }
@@ -388,52 +388,19 @@
            13. FOOTER (same as the business page)
         ================================= */
 
-        .wf-footer {
-            background: #213A27;
-            color: #ecebe4;
-            padding: 48px clamp(20px, 5vw, 64px);
-            font-size: 14px;
-        }
+        
 
-        .wf-footer-inner {
-            display: grid;
-            grid-template-columns: minmax(220px, 1.6fr) repeat(4, minmax(0, 1fr));
-            gap: 40px;
-            align-items: start;
-        }
+        
 
-        .wf-logo {
-            display: block;
-            width: 100%;
-            max-width: 260px;
-            height: auto;
-            margin-top: 35px;
-        }
+        
 
-        .wf-col h5 {
-            margin: 0 0 14px;
-            font-size: 14px;
-            font-weight: 600;
-            color: #ecebe4;
-        }
+        
 
-        .wf-col a {
-            display: block;
-            margin-bottom: 10px;
-            color: #ecebe4;
-            text-decoration: none;
-            opacity: .8;
-            line-height: 1.4;
-        }
+        
 
-        .wf-col a:hover {
-            opacity: 1;
-        }
+        
 
-        .wf-col a.wf-social {
-            display: inline-flex;
-            opacity: 1;
-        }
+        
 
 
         /* =================================
@@ -441,74 +408,52 @@
         ================================= */
 
         /* Small laptop / tablet: logo on top, 4 columns under it */
-        @media (max-width: 1100px) {
+        
 
-            .wf-footer-inner {
-                grid-template-columns: repeat(4, minmax(0, 1fr));
-            }
+        @media (max-width: 1000px){
 
-            .wf-brand {
-                grid-column: 1 / -1;
+            .main{
+                min-height: calc(100vh - 68px);
             }
 
         }
 
-        @media (max-width: 800px) {
+        @media (max-width: 800px){
 
-            .main {
+            .main{
                 grid-template-columns: 1fr;
                 min-height: 0;
             }
 
-            .hero {
+            .hero{
                 min-height: 420px;
             }
 
-            .panel {
+            .panel{
                 padding: 40px 24px;
             }
 
         }
 
-        /* Mobile: footer in 2 columns, centered */
-        @media (max-width: 600px) {
+        /* Mobile: the shared header is 64px tall under 600px */
+        @media (max-width: 600px){
 
-            .wf-footer {
-                padding: 36px 20px;
+            .main{
+                min-height: calc(100vh - 64px);
             }
-
-            .wf-footer-inner {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 28px 16px;
-            }
-
-            .wf-brand {
-                text-align: center;
-            }
-
-            .wf-logo {
-                margin: 0 auto;
-                max-width: 240px;
-            }
-
-            .wf-col {
-                text-align: center;
-            }
-
-            .wf-col a.wf-social {
-                justify-content: center;
-            }
-
         }
 
     </style>
 
   <link rel="icon" type="image/png" href="assets/images/Wafra-Favicon.png">
   <link rel="apple-touch-icon" href="assets/images/Wafra-Favicon.png">
+  <link rel="stylesheet" href="assets/site-chrome.css">
 </head>
 
 
 <body>
+<div id="site-header"></div>
+<script src="assets/site-chrome.js" defer></script>
 
 
     <!-- =================================
@@ -695,89 +640,6 @@
     <!-- =================================
          2. FOOTER (same as the business page)
     ================================= -->
-
-    <footer class="wf-footer">
-
-        <div class="wf-footer-inner">
-
-
-            <!-- LOGO -->
-
-            <div class="wf-brand">
-
-                <a data-link="home">
-
-                    <img
-                        class="wf-logo"
-                        src="assets/images/footer.webp"
-                        alt="Wafra وفرة"
-                     width="1024" height="154" loading="lazy">
-
-                </a>
-
-            </div>
-
-
-            <!-- QUICK LINKS -->
-
-            <div class="wf-col">
-
-                <h5>Quick links</h5>
-
-                <a data-link="about">About Wafra</a>
-                <a data-link="how">How it works</a>
-                <a data-link="meals">Explore meals</a>
-                <a data-link="donate">Donate</a>
-
-            </div>
-
-
-            <!-- BUSINESS LINKS -->
-
-            <div class="wf-col">
-
-                <h5>For businesses</h5>
-
-                <a data-link="joinBusiness">Join Wafra</a>
-                <a data-link="businessSupport">Business support</a>
-                <a data-link="faqs">FAQs</a>
-                <a data-link="contact">Contact us</a>
-
-            </div>
-
-
-            <!-- LEGAL LINKS -->
-
-            <div class="wf-col">
-
-                <h5>Legal</h5>
-
-                <a data-link="privacy">Privacy policy</a>
-                <a data-link="terms">Terms and conditions</a>
-
-            </div>
-
-
-            <!-- SOCIAL MEDIA -->
-
-            <div class="wf-col">
-
-                <h5>Follow Us</h5>
-
-                <a class="wf-social" data-link="facebook" aria-label="Facebook">
-
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.88v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/>
-                    </svg>
-
-                </a>
-
-            </div>
-
-        </div>
-
-    </footer>
-
 
     <!-- =================================
          3. JAVASCRIPT
@@ -1040,6 +902,7 @@
 
     </script>
 
+<div id="site-footer"></div>
 </body>
 
 </html>
