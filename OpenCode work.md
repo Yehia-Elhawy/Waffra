@@ -286,4 +286,12 @@ This document records the work performed by **OpenCode** on the Wafra frontend. 
 
 ---
 
+### Phase 23: Contact link on the home page
+1. Added **Contact** to the home page desktop and mobile navigation, linking to `contact.html`, matching the other pages.
+2. Raised the home page's mobile-nav breakpoint from 900 px to 1000 px (CSS and resize script) so the six links plus auth buttons never overflow between 901–1000 px.
+3. Verified at 1200, 1001, 1000, 999, 920 and 390 px: zero horizontal overflow, Contact present in both menus, and the mobile Contact link opens `contact.html` with zero console errors.
+4. Pushed `main` (`9a966aa`); Vercel reported success and the deployed home page shows Contact in both menus.
+
+---
+
 *This file will be updated automatically with every subsequent task completed.*
