@@ -65,185 +65,6 @@ button { cursor: pointer; }
 .hidden { display: none !important; }
 
 /* =====================================================================
-   NAVBAR (matches home.html)
-   ===================================================================== */
-
-.navbar {
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  width: 100%;
-  background: rgba(246, 245, 235, .97);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--sage);
-}
-
-.navbar-inner {
-  width: min(1440px, calc(100% - 64px));
-  min-height: 88px;
-  margin: auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: clamp(16px, 2vw, 32px);
-}
-
-.brand-logo { display: flex; align-items: center; flex-shrink: 0; }
-.brand-logo img { height: 48px; max-width: 170px; object-fit: contain; }
-
-.desktop-nav {
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: clamp(14px, 1.6vw, 26px);
-}
-
-.nav-link {
-  position: relative;
-  font-size: clamp(13px, .95vw, 15px);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.nav-link::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -7px;
-  width: 0;
-  height: 1.5px;
-  background: var(--green-light);
-  transition: width .25s ease;
-}
-
-.nav-link:hover::after, .nav-link.active::after { width: 100%; }
-
-.nav-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-
-.search-button, .mobile-menu-button {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--green);
-}
-
-.search-button:hover, .mobile-menu-button:hover { background: var(--sage); }
-.mobile-menu-button { display: none; font-size: 25px; }
-
-.profile-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 6px 14px 6px 6px;
-  border: 1px solid var(--sage);
-  border-radius: 999px;
-  background: var(--white);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.profile-chip .avatar {
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--sage);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.auth-button {
-  min-width: 96px;
-  height: 44px;
-  padding: 0 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--green);
-  border-radius: 9px;
-  background: transparent;
-  color: var(--green);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.auth-button.solid { background: var(--green); color: var(--cream); }
-.auth-button:hover { background: var(--sage); }
-.auth-button.solid:hover { background: var(--green-dark); }
-
-.search-drawer {
-  display: none;
-  padding: 18px 24px;
-  background: var(--cream-dark);
-  border-top: 1px solid var(--sage);
-}
-
-.search-form {
-  position: relative;
-  width: min(700px, 100%);
-  margin: auto;
-  display: flex;
-  gap: 10px;
-}
-
-.search-form input {
-  flex: 1;
-  min-width: 0;
-  height: 48px;
-  padding: 0 18px;
-  border: 1px solid var(--sage);
-  border-radius: 30px;
-  outline: none;
-  background: var(--cream);
-  color: var(--green);
-  font-size: 14px;
-}
-
-.search-form input:focus { border-color: var(--green); }
-.search-form button {
-  min-width: 100px;
-  padding: 0 22px;
-  border: none;
-  border-radius: 30px;
-  background: var(--green);
-  color: var(--cream);
-  font-weight: 700;
-}
-.search-form .search-close {
-  position: absolute;
-  right: -38px;
-  top: 12px;
-  width: 26px;
-  height: 26px;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--green);
-  font-size: 20px;
-}
-
-.mobile-nav {
-  display: none;
-  padding: 12px 24px 24px;
-  background: var(--cream-dark);
-  border-top: 1px solid var(--sage);
-}
-.mobile-nav.open { display: block; }
-.mobile-nav a { display: block; padding: 12px 0; font-weight: 600; border-bottom: 1px solid var(--border); }
-.mobile-auth { display: flex; gap: 18px; margin-top: 14px; }
-
-/* =====================================================================
    DASHBOARD LAYOUT
    ===================================================================== */
 
@@ -541,39 +362,6 @@ tbody tr:hover { background: #FAFAF3; }
 }
 
 /* =====================================================================
-   FOOTER (matches home.html, links limited to existing pages)
-   ===================================================================== */
-
-.wf-footer {
-  background: var(--green);
-  color: #ECEBE4;
-  padding: 48px clamp(20px, 5vw, 64px) 22px;
-  font-size: 14px;
-}
-.wf-footer-inner {
-  width: min(1400px, 100%);
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: minmax(220px, 1.6fr) repeat(4, minmax(0, 1fr));
-  gap: 40px;
-  align-items: start;
-}
-.wf-logo { width: 100%; max-width: 260px; height: auto; margin-top: 30px; }
-.wf-col h5 { margin-bottom: 14px; font-size: 14px; font-weight: 600; }
-.wf-col a { display: block; margin-bottom: 10px; opacity: .8; line-height: 1.4; }
-.wf-col a:hover { opacity: 1; }
-.wf-col a[hidden] { display: none !important; }
-.wf-copyright {
-  max-width: 1400px;
-  margin: 38px auto 0;
-  padding-top: 18px;
-  border-top: 1px solid rgba(255, 255, 255, .2);
-  color: rgba(236, 235, 228, .65);
-  text-align: center;
-  font-size: 12px;
-}
-
-/* =====================================================================
    TOAST + RESPONSIVE
    ===================================================================== */
 
@@ -597,18 +385,10 @@ tbody tr:hover { background: #FAFAF3; }
 
 @media (max-width: 1100px) {
   .split { grid-template-columns: 1fr; }
-  .desktop-nav { gap: 14px; }
 }
 
 @media (max-width: 900px) {
   .menu-form-grid { grid-template-columns: 1fr; }
-  .navbar-inner { width: min(100% - 32px, 1440px); min-height: 76px; }
-  .desktop-nav { display: none; }
-  .nav-actions > .auth-button, .nav-actions > .profile-chip { display: none; }
-  .mobile-menu-button { display: grid; place-items: center; }
-  .wf-footer-inner { grid-template-columns: 1fr 1fr; gap: 28px; }
-  .wf-brand { grid-column: 1 / -1; }
-  .wf-logo { margin-top: 0; }
 }
 
 @media (max-width: 600px) {
@@ -619,8 +399,6 @@ tbody tr:hover { background: #FAFAF3; }
   .kpi-card { min-height: 112px; padding: 16px; }
   .kpi-card .kpi-value { font-size: 30px; }
   .panel-head, .panel-body, .toolbar { padding-left: 16px; padding-right: 16px; }
-  .wf-footer-inner { grid-template-columns: 1fr; }
-  .search-form .search-close { right: 4px; top: 54px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

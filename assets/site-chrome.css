@@ -1,0 +1,641 @@
+/* =====================================================================
+   WAFRA (وفرة) — SHARED HEADER + FOOTER  (assets/site-chrome.css)
+   One header and one footer for every page. Loaded together with
+   assets/site-chrome.js. All class names start with "wfx-", so they
+   never clash with the CSS that is still inside each page.
+   ===================================================================== */
+
+/* Page placeholders (the JS replaces them with the real header/footer) */
+#site-header,
+#site-footer { display: contents; }
+
+html { scroll-padding-top: 84px; }
+
+/* ---------- Scoped variables and reset ---------- */
+
+.wfx-header,
+.wfx-footer {
+  --wfx-cream: #F6F5EB;
+  --wfx-cream-dark: #F2EFE3;
+  --wfx-paper: #FBFAF4;
+  --wfx-green: #213A27;
+  --wfx-green-dark: #182B1D;
+  --wfx-green-light: #7D8866;
+  --wfx-sage: #DCE1D4;
+  --wfx-sage-line: #C9D0BE;
+  --wfx-sage-card: #E5E6D4;
+  --wfx-muted: #526055;
+  --wfx-lime: #DCEBC0;
+  --wfx-red: #E5253D;
+
+  font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  line-height: 1.4;
+  text-align: left;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+:where(.wfx-header, .wfx-footer) * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.wfx-header a,
+.wfx-footer a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.wfx-header button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.wfx-header [hidden],
+.wfx-footer [hidden] { display: none !important; }
+
+.wfx-header :focus-visible,
+.wfx-footer :focus-visible {
+  outline: 2px solid var(--wfx-green);
+  outline-offset: 3px;
+}
+
+.wfx-footer :focus-visible { outline-color: #ecebe4; }
+
+
+/* =====================================================================
+   HEADER
+   ===================================================================== */
+
+.wfx-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+  font-size: 14px;
+  color: var(--wfx-green);
+  background: rgba(246, 245, 235, 0.97);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--wfx-sage);
+}
+
+.wfx-bar {
+  width: min(1320px, calc(100% - 48px));
+  min-height: 76px;
+  margin: 0 auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.wfx-brand {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.wfx-brand img {
+  display: block;
+  width: auto;
+  height: 40px;
+  max-width: 150px;
+  object-fit: contain;
+}
+
+/* ---------- Links (same size on every page) ---------- */
+
+.wfx-nav {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 2.2vw, 36px);
+}
+
+.wfx-link {
+  position: relative;
+  display: inline-block;
+  padding: 6px 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Reserves the bold width, so the menu never jumps when a link turns bold */
+.wfx-link::before {
+  content: attr(data-label);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  font-weight: 700;
+}
+
+.wfx-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 2px;
+  background: var(--wfx-green-light);
+  transition: width 0.25s ease;
+}
+
+.wfx-link:hover::after { width: 100%; }
+
+/* The page the visitor is on: bold + underline */
+.wfx-link[aria-current="page"] { font-weight: 700; }
+
+.wfx-link[aria-current="page"]::after {
+  width: 100%;
+  background: var(--wfx-green);
+}
+
+/* ---------- Right side ---------- */
+
+.wfx-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.wfx-icon-btn {
+  position: relative;
+  width: 42px;
+  height: 42px;
+
+  display: grid;
+  place-items: center;
+
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--wfx-green);
+
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.wfx-icon-btn:hover { background: var(--wfx-sage); }
+
+.wfx-icon-btn svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wfx-icon-btn[aria-current="page"],
+.wfx-icon-btn[aria-expanded="true"] {
+  background: var(--wfx-green);
+  color: var(--wfx-cream);
+}
+
+.wfx-cart-count {
+  position: absolute;
+  top: 1px;
+  right: 0;
+
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 999px;
+  background: var(--wfx-red);
+  color: #fff;
+
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.wfx-burger {
+  display: none;
+  font-size: 25px;
+  line-height: 1;
+}
+
+.wfx-pill {
+  min-width: 84px;
+  height: 40px;
+  padding: 0 20px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  border: 1px solid var(--wfx-green);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--wfx-green);
+
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  transition: background 0.25s ease;
+}
+
+.wfx-pill:hover { background: var(--wfx-sage); }
+
+.wfx-pill.wfx-solid {
+  background: var(--wfx-green);
+  color: var(--wfx-cream);
+}
+
+.wfx-pill.wfx-solid:hover { background: var(--wfx-green-dark); }
+
+.wfx-pill svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wfx-pill[aria-current="page"] { background: var(--wfx-green-dark); }
+
+/* ---------- Account menu ---------- */
+
+.wfx-account { position: relative; }
+
+.wfx-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 1100;
+
+  width: 280px;
+  padding: 8px;
+
+  border: 1px solid var(--wfx-sage-line);
+  border-radius: 14px;
+  background: var(--wfx-paper);
+  box-shadow: 0 14px 34px rgba(33, 58, 39, 0.16);
+}
+
+.wfx-menu-head {
+  padding: 12px 12px 14px;
+  border-bottom: 1px solid var(--wfx-sage);
+  margin-bottom: 6px;
+}
+
+.wfx-menu-name {
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.wfx-menu-email {
+  margin-top: 2px;
+  color: var(--wfx-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.wfx-role {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--wfx-lime);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.wfx-menu-item {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--wfx-green);
+
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.wfx-menu-item:hover { background: var(--wfx-sage-card); }
+
+.wfx-menu-item svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wfx-menu-item[aria-current="page"] { font-weight: 700; }
+
+.wfx-menu-sep {
+  height: 1px;
+  margin: 6px 0;
+  background: var(--wfx-sage);
+}
+
+/* ---------- Search drawer ---------- */
+
+.wfx-search {
+  display: none;
+  padding: 16px 24px;
+  background: var(--wfx-cream-dark);
+  border-top: 1px solid var(--wfx-sage);
+}
+
+.wfx-search.open { display: block; }
+
+.wfx-search-form {
+  width: min(700px, 100%);
+  margin: 0 auto;
+  display: flex;
+  gap: 10px;
+}
+
+.wfx-search-form input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 18px;
+
+  border: 1px solid var(--wfx-sage);
+  border-radius: 30px;
+  outline: none;
+
+  background: var(--wfx-cream);
+  color: var(--wfx-green);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.wfx-search-form input:focus { border-color: var(--wfx-green); }
+
+.wfx-search-form input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  display: none;
+}
+
+.wfx-search-go {
+  min-width: 92px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 30px;
+  background: var(--wfx-green);
+  color: var(--wfx-cream);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.wfx-search-close {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+
+  display: grid;
+  place-items: center;
+
+  border: 1px solid var(--wfx-sage);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--wfx-green);
+}
+
+.wfx-search-close:hover { background: var(--wfx-sage); }
+
+.wfx-search-close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+/* ---------- Mobile menu ---------- */
+
+.wfx-mobile {
+  display: none;
+  padding: 12px 20px 22px;
+  background: var(--wfx-cream);
+  border-top: 1px solid var(--wfx-sage);
+}
+
+.wfx-mobile.open { display: block; }
+
+.wfx-mobile a,
+.wfx-mobile button {
+  display: block;
+  width: 100%;
+  padding: 13px 15px;
+  margin-bottom: 4px;
+
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--wfx-green);
+
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.wfx-mobile a:hover,
+.wfx-mobile button:hover { background: var(--wfx-sage-card); }
+
+.wfx-mobile [aria-current="page"] {
+  background: var(--wfx-sage-card);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
+}
+
+.wfx-mobile-group {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--wfx-sage);
+}
+
+.wfx-mobile-auth {
+  display: flex;
+  gap: 10px;
+}
+
+.wfx-mobile .wfx-mobile-auth a {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+  border: 1px solid var(--wfx-green);
+  border-radius: 999px;
+}
+
+.wfx-mobile .wfx-mobile-auth a:last-child {
+  background: var(--wfx-green);
+  color: var(--wfx-cream);
+}
+
+
+/* =====================================================================
+   FOOTER
+   ===================================================================== */
+
+.wfx-footer {
+  padding: 52px clamp(20px, 5vw, 64px) 56px;
+  background: var(--wfx-green);
+  color: #ecebe4;
+  font-size: 14px;
+}
+
+.wfx-footer-inner {
+  width: min(1320px, 100%);
+  margin: 0 auto;
+
+  display: grid;
+  grid-template-columns: minmax(220px, 1.6fr) repeat(4, minmax(0, 1fr));
+  gap: 40px;
+  align-items: start;
+}
+
+.wfx-footer-logo {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  margin-top: 30px;
+}
+
+.wfx-col h5 {
+  margin-bottom: 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.wfx-col a {
+  display: block;
+  margin-bottom: 10px;
+  opacity: 0.8;
+  line-height: 1.4;
+  transition: opacity 0.2s ease;
+}
+
+.wfx-col a:hover { opacity: 1; }
+
+.wfx-col a.wfx-social {
+  display: inline-flex;
+  opacity: 1;
+}
+
+
+/* =====================================================================
+   RESPONSIVE
+   ===================================================================== */
+
+@media (max-width: 1100px) {
+
+  .wfx-bar {
+    width: calc(100% - 40px);
+    gap: 16px;
+  }
+
+  .wfx-nav { gap: 18px; }
+
+  .wfx-link { font-size: 13px; }
+
+  .wfx-footer-inner { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .wfx-brand-col { grid-column: 1 / -1; }
+
+  .wfx-footer-logo {
+    margin-top: 0;
+    max-width: 240px;
+  }
+}
+
+@media (max-width: 1000px) {
+
+  .wfx-nav,
+  .wfx-actions > .wfx-pill { display: none; }
+
+  .wfx-burger { display: grid; }
+
+  .wfx-bar { min-height: 68px; }
+}
+
+@media (max-width: 768px) {
+
+  .wfx-footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+
+  .wfx-bar {
+    width: calc(100% - 28px);
+    min-height: 64px;
+  }
+
+  .wfx-brand img { height: 36px; }
+
+  .wfx-actions { gap: 4px; }
+
+  .wfx-icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .wfx-menu {
+    position: fixed;
+    top: 70px;
+    right: 14px;
+    left: 14px;
+    width: auto;
+  }
+
+  .wfx-footer { padding: 38px 20px 40px; }
+
+  .wfx-footer-inner { gap: 28px 16px; }
+
+  .wfx-brand-col,
+  .wfx-col { text-align: center; }
+
+  .wfx-footer-logo { margin: 0 auto; }
+
+  .wfx-col a.wfx-social { justify-content: center; }
+}
+
+@media (max-width: 400px) {
+
+  .wfx-footer-inner { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .wfx-header *,
+  .wfx-footer * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:wght@500;600&display=swap" rel="stylesheet">
 
     <style>
-        :root {
+        :root{
             --green: #1f3a2a;
             --green-2: #2b4a37;
             --cream: #f5f2ea;
@@ -21,39 +21,39 @@
             --link: #3f6b3f;
         }
 
-        * {
+        *{
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
 
-        body {
+        body{
             font-family: Inter, sans-serif;
             color: var(--ink);
             background: var(--cream);
         }
 
-        a {
+        a{
             color: inherit;
             text-decoration: none;
             cursor: pointer;
         }
 
-        :focus-visible {
+        :focus-visible{
             outline: 2px solid #8fbf7f;
             outline-offset: 3px;
         }
 
-        .main {
+        .main{
             display: grid;
             grid-template-columns: 1fr 1fr;
             align-items: start;
         }
 
-        .hero {
-            height: 100vh;
+        .hero{
+            height: calc(100vh - 76px);
             position: sticky;
-            top: 0;
+            top: 76px;
             background-image:
                 url("assets/images/signup.webp"),
                 linear-gradient(160deg, #c9b9a6 0%, #8c8f7a 45%, #3d5a45 100%);
@@ -66,25 +66,25 @@
             justify-content: space-between;
         }
 
-        .hero::after {
+        .hero::after{
             content: "";
             position: absolute;
             inset: 0;
             background: linear-gradient(to bottom, transparent 35%, rgba(31, 58, 42, .95) 90%);
         }
 
-        .hero > * {
+        .hero > *{
             position: relative;
             z-index: 1;
         }
 
-        .logo img {
+        .logo img{
             height: 34px;
             width: auto;
             display: block;
         }
 
-        .hero h2 {
+        .hero h2{
             font-family: Lora, serif;
             font-size: 32px;
             font-weight: 500;
@@ -92,24 +92,24 @@
             margin-bottom: 18px;
         }
 
-        .hero p {
+        .hero p{
             max-width: 300px;
             color: #e6ebe6;
             font-size: 13px;
             line-height: 1.7;
         }
 
-        .panel {
+        .panel{
             padding: 56px 42px 64px;
         }
 
-        .intro {
+        .intro{
             width: 100%;
             max-width: 380px;
             margin: 0 auto 26px;
         }
 
-        .eyebrow {
+        .eyebrow{
             font-size: 10px;
             font-weight: 600;
             letter-spacing: .12em;
@@ -117,7 +117,7 @@
             margin-bottom: 10px;
         }
 
-        .intro h1 {
+        .intro h1{
             font-family: Lora, serif;
             font-size: 29px;
             font-weight: 500;
@@ -125,13 +125,13 @@
             margin-bottom: 12px;
         }
 
-        .intro p {
+        .intro p{
             color: var(--muted);
             font-size: 12px;
             line-height: 1.6;
         }
 
-        .choices {
+        .choices{
             width: 100%;
             max-width: 380px;
             margin: 0 auto;
@@ -139,7 +139,7 @@
             gap: 14px;
         }
 
-        .choice {
+        .choice{
             display: block;
             border: 1px solid var(--line);
             border-radius: 14px;
@@ -148,20 +148,20 @@
             transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
         }
 
-        .choice:hover {
+        .choice:hover{
             border-color: var(--green);
             transform: translateY(-2px);
             box-shadow: 0 10px 22px rgba(31, 58, 42, .10);
         }
 
-        .choice-top {
+        .choice-top{
             display: flex;
             align-items: center;
             gap: 12px;
             margin-bottom: 10px;
         }
 
-        .choice-icon {
+        .choice-icon{
             width: 40px;
             height: 40px;
             flex: none;
@@ -172,7 +172,7 @@
             color: var(--green);
         }
 
-        .choice-icon svg {
+        .choice-icon svg{
             width: 21px;
             height: 21px;
             stroke: currentColor;
@@ -182,27 +182,27 @@
             stroke-linejoin: round;
         }
 
-        .choice h2 {
+        .choice h2{
             font-family: Lora, serif;
             font-size: 18px;
             font-weight: 500;
         }
 
-        .choice p {
+        .choice p{
             color: var(--muted);
             font-size: 11px;
             line-height: 1.6;
             margin-bottom: 12px;
         }
 
-        .choice ul {
+        .choice ul{
             list-style: none;
             display: grid;
             gap: 6px;
             margin-bottom: 16px;
         }
 
-        .choice li {
+        .choice li{
             display: flex;
             align-items: flex-start;
             gap: 8px;
@@ -211,13 +211,13 @@
             line-height: 1.45;
         }
 
-        .choice li::before {
+        .choice li::before{
             content: "✓";
             color: var(--link);
             font-weight: 600;
         }
 
-        .choice-action {
+        .choice-action{
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -226,11 +226,11 @@
             color: var(--green);
         }
 
-        .choice-action span:last-child {
+        .choice-action span:last-child{
             font-size: 16px;
         }
 
-        .login-link {
+        .login-link{
             width: 100%;
             max-width: 380px;
             margin: 22px auto 0;
@@ -239,126 +239,72 @@
             color: var(--muted);
         }
 
-        .login-link a {
+        .login-link a{
             color: var(--link);
             text-decoration: underline;
             font-weight: 600;
         }
 
-        .wf-footer {
-            background: #213A27;
-            color: #ecebe4;
-            padding: 48px clamp(20px, 5vw, 64px);
-            font-size: 14px;
-        }
+        
 
-        .wf-footer-inner {
-            display: grid;
-            grid-template-columns: minmax(220px, 1.6fr) repeat(4, minmax(0, 1fr));
-            gap: 40px;
-            align-items: start;
-        }
+        
 
-        .wf-logo {
-            display: block;
-            width: 100%;
-            max-width: 260px;
-            height: auto;
-            margin-top: 35px;
-        }
+        
 
-        .wf-col h5 {
-            margin: 0 0 14px;
-            font-size: 14px;
-            font-weight: 600;
-        }
+        
 
-        .wf-col a {
-            display: block;
-            margin-bottom: 10px;
-            opacity: .8;
-            line-height: 1.4;
-        }
+        
 
-        .wf-col a:hover {
-            opacity: 1;
-        }
+        
 
-        @media (max-width: 1100px) {
-            .wf-footer-inner {
-                grid-template-columns: repeat(4, minmax(0, 1fr));
+        
+
+        @media (max-width: 1000px){
+
+            .hero{
+                height: calc(100vh - 68px);
+                top: 68px;
             }
 
-            .wf-brand {
-                grid-column: 1 / -1;
-            }
         }
 
-        @media (max-width: 800px) {
-            .main {
+        @media (max-width: 800px){
+            .main{
                 grid-template-columns: minmax(0, 1fr);
             }
 
-            .hero {
+            .hero{
                 position: relative;
                 height: 300px;
                 padding: 24px;
             }
 
-            .hero h2 {
+            .hero h2{
                 font-size: 28px;
             }
 
-            .panel {
+            .panel{
                 padding: 40px 24px 52px;
             }
         }
+        /* Mobile: the shared header is 64px tall under 600px */
+        @media (max-width: 600px){
 
-        @media (max-width: 600px) {
-            .wf-footer {
-                padding: 36px 20px;
-            }
-
-            .wf-footer-inner {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 28px 16px;
-            }
-
-            .wf-brand {
-                grid-column: 1 / -1;
-                text-align: center;
-            }
-
-            .wf-logo {
-                margin: 0 auto;
-                max-width: 240px;
-            }
-
-            .wf-col {
-                text-align: center;
+            .hero{
+                height: calc(100vh - 64px);
+                top: 64px;
             }
         }
 
-        @media (max-width: 420px) {
-            .wf-footer-inner {
-                grid-template-columns: minmax(0, 1fr);
-            }
-
-            .wf-brand,
-            .wf-col {
-                text-align: left;
-            }
-
-            .wf-logo {
-                margin: 0;
-            }
-        }
     </style>
   <link rel="icon" type="image/png" href="assets/images/Wafra-Favicon.png">
   <link rel="apple-touch-icon" href="assets/images/Wafra-Favicon.png">
+  <link rel="stylesheet" href="assets/site-chrome.css">
 </head>
 
 <body>
+<div id="site-header"></div>
+<script src="assets/site-chrome.js" defer></script>
 
     <section class="main">
         <div class="hero">
@@ -415,39 +361,8 @@
             <p class="login-link">Already have an account? <a href="login.html">Log in</a></p>
         </div>
     </section>
-
-    <footer class="wf-footer">
-        <div class="wf-footer-inner">
-            <div class="wf-brand">
-                <a href="index.html" aria-label="Wafra home">
-                    <img class="wf-logo" src="assets/images/footer.webp" alt="Wafra وفرة" width="1024" height="154" loading="lazy">
-                </a>
-            </div>
-            <div class="wf-col">
-                <h5>Quick links</h5>
-                <a href="about.html">About Wafra</a>
-                <a href="index.html#how-it-works">How it works</a>
-                <a href="explore-meals.html">Explore meals</a>
-                <a href="donation.html">Donate</a>
-            </div>
-            <div class="wf-col">
-                <h5>For businesses</h5>
-                <a href="business_signup.html">Join Wafra</a>
-                <a href="business-support.html">Business support</a>
-                <a href="faqs.html">FAQs</a>
-                <a href="contact.html">Contact us</a>
-            </div>
-            <div class="wf-col">
-                <h5>Legal</h5>
-                <a href="privacy.html">Privacy policy</a>
-                <a href="terms.html">Terms and conditions</a>
-            </div>
-            <div class="wf-col">
-                <h5>Follow Us</h5>
-                <a href="https://facebook.com/" target="_blank" rel="noopener">Facebook</a>
-            </div>
-        </div>
-    </footer>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="supabaseClient.js"></script>
+<div id="site-footer"></div>
 </body>
 </html>

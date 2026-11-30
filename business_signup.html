@@ -16,7 +16,7 @@ const HERO_FALLBACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYE
 html{scroll-padding-top:env(safe-area-inset-top,0px);}
 *{box-sizing:border-box;}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;}
-.wrap{display:grid;grid-template-columns:clamp(280px,calc(100vh*.6667),45vw) 1fr;min-height:100vh;}
+.wrap{display:grid;grid-template-columns:clamp(280px,calc((100vh - 76px)*.6667),45vw) 1fr;min-height:calc(100vh - 76px);}
 main{padding:40px clamp(20px,5vw,64px);max-width:720px;width:100%;margin:0 auto;}
 h1{font:500 32px/1.2 Newsreader,Georgia,serif;margin:0 0 6px;}
 .sub{color:var(--muted);margin:0 0 28px;}
@@ -57,16 +57,18 @@ a{color:var(--green2);}
 .submit{width:100%;margin-top:18px;padding:14px;font-size:15px;background:var(--green);color:var(--onGreen);border:0;border-radius:10px;cursor:pointer;font-weight:600;}
 .login{text-align:center;color:var(--muted);font-size:13.5px;margin-top:14px;}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--green);color:var(--onGreen);padding:12px 18px;border-radius:10px;font-weight:500;display:none;}
-.hero{position:sticky;top:0;height:100vh;background:#1f3a2c;overflow:hidden;}
+.hero{position:sticky;top:76px;height:calc(100vh - 76px);background:#1f3a2c;overflow:hidden;}
 .hero-img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#1f3a2c;}
-.site-footer{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:32px;padding:40px clamp(20px,5vw,64px);background:#1f3a2c;color:#ecebe4;font-size:13px;}
-.footer-logo{height:44px;width:auto;}
-.footer-col h5{margin:0 0 12px;font-size:14px;font-weight:600;}
-.footer-col a{display:block;margin-bottom:8px;color:#ecebe4;text-decoration:none;opacity:0.8;}
-.footer-col a:hover{opacity:1;}
-.footer-col a.social{display:inline-flex;opacity:1;}
-@media (max-width:860px){.wrap{display:block;}.hero{position:static;height:auto;}.hero-img{height:auto;}.site-footer{grid-template-columns:1fr 1fr;}}
-@media (max-width:520px){.grid{grid-template-columns:1fr;}.doc{flex-wrap:wrap;}.site-footer{grid-template-columns:1fr;}}
+
+
+
+
+
+
+@media (max-width:1000px){.wrap{min-height:calc(100vh - 68px);}.hero{top:68px;height:calc(100vh - 68px);}}
+@media (max-width:600px){.wrap{min-height:calc(100vh - 64px);}.hero{top:64px;height:calc(100vh - 64px);}}
+@media (max-width:860px){.wrap{display:block;}.hero{position:static;height:auto;}.hero-img{height:auto;}}
+@media (max-width:520px){.grid{grid-template-columns:1fr;}.doc{flex-wrap:wrap;}}
 section.first{border-top:0;padding-top:0;}
 
 /* Post-signup confirmation panel */
@@ -85,8 +87,11 @@ section.first{border-top:0;padding-top:0;}
 </style>
   <link rel="icon" type="image/png" href="assets/images/Wafra-Favicon.png">
   <link rel="apple-touch-icon" href="assets/images/Wafra-Favicon.png">
+  <link rel="stylesheet" href="assets/site-chrome.css">
 </head>
 <body>
+<div id="site-header"></div>
+<script src="assets/site-chrome.js" defer></script>
 <div class="wrap">
 <aside class="hero"><!-- ============ HERO IMAGE (left side) ============
        Put your image at images/hero.jpg  (or change the src below).
@@ -184,70 +189,23 @@ section.first{border-top:0;padding-top:0;}
 </main>
 
 </div>
-
-<footer class="wf-footer">
-  <div class="wf-footer-inner">
-    <div class="wf-brand">
-      <img class="wf-logo" src="assets/images/footer.webp" alt="Wafra وفرة" width="1024" height="154" loading="lazy">
-    </div>
-    <div class="wf-col">
-      <h5>Quick links</h5>
-      <a href="about.html">About Wafra</a>
-      <a href="index.html#how-it-works">How it works</a>
-      <a href="explore-meals.html">Explore meals</a>
-      <a href="donation.html">Donate</a>
-    </div>
-    <div class="wf-col">
-      <h5>For businesses</h5>
-      <a href="business_signup.html">Join Wafra</a>
-      <a href="business-support.html">Business support</a>
-      <a href="faqs.html">FAQs</a>
-      <a href="contact.html">Contact us</a>
-    </div>
-    <div class="wf-col">
-      <h5>Legal</h5>
-      <a href="privacy.html">Privacy policy</a>
-      <a href="terms.html">Terms and conditions</a>
-    </div>
-    <div class="wf-col">
-      <h5>Follow Us</h5>
-      <a class="wf-social" href="https://www.facebook.com/wafra" target="_blank" rel="noopener" aria-label="Wafra on Facebook"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.88v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg></a>
-    </div>
-  </div>
-</footer>
-
 <style>
-.wf-footer{background:#213A27;color:#ecebe4;padding:48px clamp(20px,5vw,64px);font-size:14px}
-.wf-footer-inner{display:grid;grid-template-columns:minmax(220px,1.6fr) repeat(4,minmax(0,1fr));gap:40px;align-items:start}
-.wf-logo{display:block;width:100%;max-width:260px;height:auto;margin-top:35px;}
-.wf-col h5{margin:0 0 14px;font-size:14px;font-weight:600;color:#ecebe4}
-.wf-col a{display:block;margin-bottom:10px;color:#ecebe4;text-decoration:none;opacity:.8;line-height:1.4}
-.wf-col a:hover{opacity:1}
-.wf-col a.wf-social{display:inline-flex;opacity:1}
+
+
+
+
+
+
+
 
 /* لاب صغير / تابلت: اللوجو فوق والـ 4 أعمدة تحته */
-@media (max-width:1100px){
-  .wf-footer-inner{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .wf-brand{grid-column:1/-1}
-}
+
 
 /* موبايل: عمودين جنب بعض والنص في النص زي موقعكم */
-@media (max-width:600px){
-  .wf-footer{padding:36px 20px}
-  .wf-footer-inner{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px}
-  .wf-brand{text-align:center}
-  .wf-logo{margin:0 auto;max-width:240px}
-  .wf-col{text-align:center}
-  .wf-col a.wf-social{justify-content:center}
-}
+
 
 /* Small phones: one footer column and left-aligned text */
-@media (max-width:420px){
-  .wf-footer-inner{grid-template-columns:minmax(0,1fr)}
-  .wf-brand,.wf-col{text-align:left}
-  .wf-logo{margin:0;max-width:240px}
-  .wf-col a.wf-social{justify-content:flex-start}
-}
+
 </style>
 
 <div class="toast" id="toast" role="status"></div>
@@ -462,5 +420,6 @@ if (resendBtn) {
   });
 }
 </script>
+<div id="site-footer"></div>
 </body>
 </html>
