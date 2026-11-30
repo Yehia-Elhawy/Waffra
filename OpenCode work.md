@@ -282,6 +282,7 @@ This document records the work performed by **OpenCode** on the Wafra frontend. 
 3. Fixed `.meal-media` flex sizing (`flex: none; min-height: 0`) so the four deal cards keep the intended 16:10 image area and align, instead of each WebP forcing its own intrinsic height.
 4. Turned `home.html` into a redirect to `index.html` and updated every `home.html` link in the HTML pages and `adminCommon.js` to `index.html`; the existing `/home.html` → `/` Vercel redirect remains. Replaced the old `favicon.ico` / `favicon.png` links with `assets/images/Wafra-Favicon.png` on all 24 pages.
 5. Local checks: link scan reports no missing targets; all inline scripts parse; QA at 1000 px and 390 px shows zero console errors, zero broken images, zero horizontal overflow, and working chips, hearts, search drawer and mobile menu. `signup-choice.html`, `business_signup.html`, `explore-meals.html?category=surplus`, `login.html`, `donation.html` and `business.html` all load with the new favicon and no console errors; `/home.html` redirects to `/index.html`.
+6. Pushed `main` (`9cbf0fa`); Vercel reported success. The deployed `https://waffra.vercel.app/` serves the new page with the new favicon, every image loads, there are zero console errors, `/home.html` returns a 301 to `/`, and the signup chooser still routes to `signup.html` and `business_signup.html`.
 
 ---
 
