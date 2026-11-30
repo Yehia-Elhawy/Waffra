@@ -276,4 +276,13 @@ This document records the work performed by **OpenCode** on the Wafra frontend. 
 
 ---
 
+### Phase 22: New home page, favicon and site-wide home links
+1. Replaced `index.html` with the supplied Wafra home page (new hero, how-it-works, deal cards, donate and business sections, footer and customer/business sign-up popup) and set `assets/images/Wafra-Favicon.png` as the favicon and Apple touch icon.
+2. Mapped every home-page photo to an existing `assets/images/*.webp` asset: `donate-pic.webp` for the hero, `food-donation-home.webp` for the donate card, plus `greek-salad`, `assorted-pastries`, `stuffed-grape-leaves`, `red-velvet-slice`, `header-logo` and `footer`. All references keep intrinsic `width`/`height` and appropriate `fetchpriority`/`loading` hints.
+3. Fixed `.meal-media` flex sizing (`flex: none; min-height: 0`) so the four deal cards keep the intended 16:10 image area and align, instead of each WebP forcing its own intrinsic height.
+4. Turned `home.html` into a redirect to `index.html` and updated every `home.html` link in the HTML pages and `adminCommon.js` to `index.html`; the existing `/home.html` → `/` Vercel redirect remains. Replaced the old `favicon.ico` / `favicon.png` links with `assets/images/Wafra-Favicon.png` on all 24 pages.
+5. Local checks: link scan reports no missing targets; all inline scripts parse; QA at 1000 px and 390 px shows zero console errors, zero broken images, zero horizontal overflow, and working chips, hearts, search drawer and mobile menu. `signup-choice.html`, `business_signup.html`, `explore-meals.html?category=surplus`, `login.html`, `donation.html` and `business.html` all load with the new favicon and no console errors; `/home.html` redirects to `/index.html`.
+
+---
+
 *This file will be updated automatically with every subsequent task completed.*
