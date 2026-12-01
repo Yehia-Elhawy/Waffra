@@ -60,14 +60,13 @@
   function currentPage() {
     var file = (window.location.pathname.split("/").pop() || "").toLowerCase();
     if (file === "" || file === "index.html") file = "index.html";
-    var params = new URLSearchParams(window.location.search);
-    return { file: file, category: (params.get("category") || "").toLowerCase() };
+    return { file: file };
   }
 
   function activeNavKey(page) {
     var f = page.file;
     if (f === "index.html") return "home";
-    if (f === "explore-meals.html") return page.category === "surplus" ? "surplus" : "explore";
+    if (f === "explore-meals.html") return "explore";
     if (f === "donation.html") return "donate";
     if (f === "business.html" || f === "business_signup.html" || f === "business-support.html" || f === "business-pending.html") return "business";
     if (f === "contact.html") return "contact";
@@ -84,7 +83,6 @@
   var NAV = [
     { key: "home", label: "Home", href: "index.html" },
     { key: "explore", label: "Explore Meals", href: "explore-meals.html" },
-    { key: "surplus", label: "Surplus Deals", href: "explore-meals.html?category=surplus" },
     { key: "donate", label: "Donate", href: "donation.html" },
     { key: "business", label: "For Businesses", href: "business.html" },
     { key: "contact", label: "Contact", href: "contact.html" }

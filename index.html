@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>Wafra | Good Food Deserves a Second Life</title>
-  <meta name="description" content="Discover great food, find surplus deals, and help good food reach people who need it.">
+  <meta name="description" content="Discover great food and help good food reach people who need it.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -556,19 +556,6 @@
       object-fit: cover;
     }
 
-    .meal-badge{
-      position: absolute;
-      top: 10px;
-      left: 10px;
-
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--lime);
-
-      font-size: 10.5px;
-      font-weight: 600;
-    }
-
     .meal-heart{
       position: absolute;
       top: 8px;
@@ -1031,7 +1018,7 @@
           <h1 class="hero-title">Good food deserves<br>a second life.</h1>
 
           <p class="hero-description">
-            Discover great food, find surplus deals, and help good food reach people who need it.
+            Discover great food and help good food reach people who need it.
           </p>
 
           <div class="hero-buttons">
@@ -1074,7 +1061,7 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
             </div>
             <h3>01. Discover Food</h3>
-            <p>Browse fresh meals, surplus deals, and local food businesses.</p>
+            <p>Browse fresh meals from local food businesses.</p>
           </article>
 
           <article class="step-card">
@@ -1116,7 +1103,6 @@
         <div class="chips" id="chips" role="group" aria-label="Filter meals">
           <button type="button" class="chip active" data-filter="all" aria-pressed="true">All</button>
           <button type="button" class="chip" data-filter="meals" aria-pressed="false">Meals</button>
-          <button type="button" class="chip" data-filter="surplus" aria-pressed="false">Surplus Deals</button>
           <button type="button" class="chip" data-filter="bakeries" aria-pressed="false">Bakeries</button>
           <button type="button" class="chip" data-filter="cafes" aria-pressed="false">Cafes</button>
           <button type="button" class="chip" data-filter="restaurants" aria-pressed="false">Restaurants</button>
@@ -1124,10 +1110,9 @@
 
         <div class="meal-grid" id="meal-grid">
 
-          <article class="meal-card" data-cats="meals surplus">
+          <article class="meal-card" data-cats="meals">
             <div class="meal-media">
               <img src="assets/images/greek-salad.webp" alt="Greek salad" width="320" height="200" loading="lazy">
-              <span class="meal-badge">Surplus Deals</span>
               <button type="button" class="meal-heart heart-toggle" aria-pressed="false" aria-label="Save Greek salad">
                 <svg class="heart-svg" viewBox="0 0 24 24" aria-hidden="true">
                   <g clip-path="url(#heart-clip)"><g class="heart-water"><path class="heart-wave" d="M0 2 Q3 0 6 2 T12 2 T18 2 T24 2 T30 2 T36 2 T42 2 T48 2 V32 H0 Z"/></g></g>
@@ -1182,10 +1167,9 @@
             </div>
           </article>
 
-          <article class="meal-card" data-cats="bakeries cafes surplus">
+          <article class="meal-card" data-cats="bakeries cafes">
             <div class="meal-media">
               <img src="assets/images/red-velvet-slice.webp" alt="Red velvet cake slice" width="320" height="200" loading="lazy">
-              <span class="meal-badge">Surplus Deals</span>
               <button type="button" class="meal-heart heart-toggle" aria-pressed="false" aria-label="Save Red Velvet">
                 <svg class="heart-svg" viewBox="0 0 24 24" aria-hidden="true">
                   <g clip-path="url(#heart-clip)"><g class="heart-water"><path class="heart-wave" d="M0 2 Q3 0 6 2 T12 2 T18 2 T24 2 T30 2 T36 2 T42 2 T48 2 V32 H0 Z"/></g></g>
