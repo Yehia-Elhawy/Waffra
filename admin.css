@@ -261,6 +261,12 @@ tbody tr:hover { background: #FAFAF3; }
 .badge.partner { background: #E4E9F7; color: #3B4B7A; }
 .badge.charity { background: #FCE4EC; color: #8A3553; }
 .badge.open { background: #EBF4E6; color: #213A27; border: 1px solid #BFD3B2; }
+.badge.new { background: #FBE1A5; color: #6B5417; }
+.badge.in_progress { background: #DDE9F3; color: #2B4F6B; }
+.badge.resolved { background: var(--lime); color: #2F5B39; }
+.badge.individual { background: var(--sage); color: var(--green); }
+.badge.food_business { background: #E4E9F7; color: #3B4B7A; }
+.badge.corporate_partner { background: #EFE7F8; color: #52357A; }
 
 /* Surplus donation builder, modal dialogs & monthly impact chart */
 .dialog-box {

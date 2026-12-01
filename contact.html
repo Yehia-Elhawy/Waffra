@@ -1231,8 +1231,8 @@
 .ct-card hr{border:0;border-top:1px solid var(--sage);margin:22px 0}
 .ct-step{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;margin:6px 0 14px}
 .ct-step i{width:22px;height:22px;border-radius:50%;background:var(--green);color:var(--cream);font-style:normal;font-size:11px;display:grid;place-items:center}
-.ct-roles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:26px}
-.ct-role{border:1px solid var(--sage);border-radius:14px;padding:14px;cursor:pointer;background:var(--cream);transition:.2s}
+.ct-roles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:26px}
+.ct-role{border:1px solid var(--sage);border-radius:14px;padding:14px;cursor:pointer;background:var(--cream);transition:.2s;text-align:left;color:inherit;font-family:inherit;width:100%}
 .ct-role:hover,.ct-role.on{border-color:var(--green);background:var(--sage-card)}
 .ct-role b{display:block;font-size:13px;margin:8px 0 4px}.ct-role small{font-size:11px;color:var(--green-light);line-height:1.4;display:block}
 .ct-grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -1244,15 +1244,25 @@
 .ct-field input:focus,.ct-field textarea:focus{border-color:var(--green)}
 .ct-send{width:100%;height:50px;border:0;border-radius:12px;background:var(--green);color:var(--cream);font-size:14px;font-weight:600;transition:.25s}
 .ct-send:hover{background:var(--green-dark);transform:translateY(-1px)}
+.ct-send:disabled{opacity:.65;cursor:not-allowed;transform:none}
+.ct-feedback{margin-top:12px;padding:11px 14px;border-radius:10px;font-size:13px;font-weight:600;line-height:1.45}
+.ct-feedback.ok{background:#EBF4E6;color:#213A27;border:1px solid #BFD3B2}
+.ct-feedback.err{background:#FDEDF0;color:#8E2337;border:1px solid #F0B9C3}
 .ct-note{font-size:11px;color:var(--green-light);margin-top:14px}
 .ct-why{background:var(--sage);padding:80px 0}
 .ct-why-grid{display:grid;grid-template-columns:repeat(3,1fr);margin-top:50px;text-align:center}
 .ct-why-grid div{padding:0 30px;border-left:1px solid var(--green-light)}.ct-why-grid div:first-child{border:0}
 .ct-why-grid h4{font-family:var(--font-display);font-weight:400;font-size:22px;margin:14px 0 8px}.ct-why-grid p{font-size:13px;line-height:1.6}
 .ct-why .ct-ico{width:56px;height:56px;margin:auto;background:var(--cream);font-size:22px}
-.ct-cta{padding:90px 0;text-align:center}.ct-cta p{max-width:520px;margin:16px auto 28px;font-size:14px;line-height:1.7}
-.ct-cta .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-@media(max-width:860px){.ct-layout{grid-template-columns:1fr}.ct-roles,.ct-why-grid,.ct-grid2{grid-template-columns:1fr}.ct-why-grid div{border:0;padding:16px 0}}
+.ct-cta{padding:90px 0;text-align:center}.ct-cta p{max-width:540px;margin:16px auto 28px;font-size:14px;line-height:1.7;color:#435247}
+.ct-cta .row{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap}
+.ct-cta .main-button,.ct-cta .secondary-button{min-height:48px;padding:0 26px;border-radius:12px;font-size:14px;font-weight:600;width:auto}
+.ct-cta .main-button{background:var(--green);color:var(--cream);border:1px solid var(--green);box-shadow:0 10px 24px rgba(24,43,29,.22)}
+.ct-cta .main-button:hover{background:var(--green-dark);transform:translateY(-2px);box-shadow:0 14px 28px rgba(24,43,29,.26)}
+.ct-cta .secondary-button{background:transparent;color:var(--green);border:1px solid rgba(33,58,39,.35)}
+.ct-cta .secondary-button:hover{background:rgba(220,225,212,.55);border-color:var(--green);transform:translateY(-2px)}
+@media(max-width:860px){.ct-layout{grid-template-columns:1fr}.ct-why-grid,.ct-grid2{grid-template-columns:1fr}.ct-why-grid div{border:0;padding:16px 0}}
+@media(max-width:600px){.ct-roles{grid-template-columns:1fr}}
 </style>
   <link rel="icon" type="image/png" href="assets/images/Wafra-Favicon.png">
   <link rel="apple-touch-icon" href="assets/images/Wafra-Favicon.png">
@@ -1269,30 +1279,106 @@
 <div class="ct-info"><span class="ct-ico">&#9742;</span><div><b>Phone Number</b><span class="t">+20 100 123 4567</span></div></div>
 <div class="ct-info"><span class="ct-ico">&#8982;</span><div><b>Location</b><span class="t">Nasr City, Cairo Egypt</span></div></div><hr>
 <h3 style="font-size:20px">Follow Wafra</h3><div class="ct-info"><span class="ct-ico">f</span><div><b>Facebook</b><span class="t">facebook.com/wafra</span></div></div></aside>
-<form class="ct-card" onsubmit="event.preventDefault();this.querySelector('.ct-send').textContent='Message sent ✓'">
+<form class="ct-card" id="ct-form">
 <div class="ct-step"><i>1</i>I&rsquo;m contacting Wafra as a... *</div>
-<div class="ct-roles" id="ct-roles"><div class="ct-role on"><span>&#9786;</span><b>Individual</b><small>I have a question or need assistance.</small></div><div class="ct-role"><span>&#8962;</span><b>Food Business</b><small>I want to showcase my food business or menu.</small></div><div class="ct-role"><span>&#10070;</span><b>Corporate Partner</b><small>I&rsquo;m interested in CSR or sustainability partnerships.</small></div></div>
+<div class="ct-roles" id="ct-roles">
+  <button type="button" class="ct-role on" data-role="individual" aria-pressed="true"><span>&#9786;</span><b>Individual</b><small>I have a question or need assistance.</small></button>
+  <button type="button" class="ct-role" data-role="food_business" aria-pressed="false"><span>&#8962;</span><b>Food Business</b><small>I want to showcase my food business or menu.</small></button>
+  <button type="button" class="ct-role" data-role="corporate_partner" aria-pressed="false"><span>&#10070;</span><b>Corporate Partner</b><small>I&rsquo;m interested in CSR or sustainability partnerships.</small></button>
+  <button type="button" class="ct-role" data-role="charity" aria-pressed="false"><span>&#10084;</span><b>Charity</b><small>We distribute meals and want to partner with Wafra.</small></button>
+</div>
 <div class="ct-step"><i>2</i>Your contact details</div>
-<div class="ct-grid2"><div class="ct-field"><label>Full Name *</label><input required placeholder="Enter your full name"></div><div class="ct-field"><label>Email Address *</label><input type="email" required placeholder="Enter your email address"></div>
-<div class="ct-field"><label>Phone Number <em>Optional</em></label><input placeholder="Enter your phone number"></div><div class="ct-field"><label>Subject *</label><input required placeholder="What is this about?"></div></div>
-<div class="ct-field"><label>Message *</label><textarea required placeholder="Tell us how we can help"></textarea></div>
-<button class="ct-send" type="submit">Send Message &rarr;</button><p class="ct-note">&#128274; Your information will only be used to respond to your inquiry.</p></form></div></section>
+<div class="ct-grid2">
+  <div class="ct-field"><label for="ct-name">Full Name *</label><input id="ct-name" name="full_name" required maxlength="150" placeholder="Enter your full name"></div>
+  <div class="ct-field"><label for="ct-email">Email Address *</label><input id="ct-email" name="email" type="email" required maxlength="254" placeholder="Enter your email address"></div>
+  <div class="ct-field"><label for="ct-phone">Phone Number <em>Optional</em></label><input id="ct-phone" name="phone" maxlength="40" placeholder="Enter your phone number"></div>
+  <div class="ct-field"><label for="ct-subject">Subject *</label><input id="ct-subject" name="subject" required maxlength="200" placeholder="What is this about?"></div>
+</div>
+<div class="ct-field"><label for="ct-message">Message *</label><textarea id="ct-message" name="message" required maxlength="4000" placeholder="Tell us how we can help"></textarea></div>
+<button class="ct-send" id="ct-send" type="submit">Send Message &rarr;</button>
+<div class="ct-feedback" id="ct-feedback" hidden role="status"></div>
+<p class="ct-note">&#128274; Your information will only be used to respond to your inquiry.</p>
+</form></div></section>
 <section class="ct-why"><div class="container ct-center"><p class="eyebrow">WHY CONTACT WAFRA?</p><h2 class="section-title">Every Conversation<br>Starts Something Good.</h2><p>From discovering great food to supporting local businesses and building meaningful community initiatives, we&rsquo;re always happy to connect with people who share our purpose.</p>
-<div class="ct-why-grid"><div><span class="ct-ico">&#9786;</span><h4>Here to Help</h4><p>Support for individuals and customers.</p></div><div><span class="ct-ico">&#10047;</span><h4>Here to Grow</h4><p>Opportunities for food businesses to showcase their offerings.</p></div><div><span class="ct-ico">&#10084;</span><h4>Here to Collaborate</h4><p>Partnerships that support communities and sustainability.</p></div></div></div></section>
+<div class="ct-why-grid"><div><span class="ct-ico">&#9786;</span><h4>Here to Help</h4><p>Support for individuals and customers.</p></div><div><span class="ct-ico">&#10047;</span><h4>Here to Grow</h4><p>Opportunities for food businesses to showcase their offerings.</p></div><div><span class="ct-ico">&#10084;</span><h4>Here to Collaborate</h4><p>Partnerships with charities and communities to reduce waste.</p></div></div></div></section>
 <section class="ct-cta container"><h2 class="section-title">Let&rsquo;s Make Good Things<br>Happen Together.</h2><p>Whether you&rsquo;re discovering Wafra for the first time, growing a food business, or exploring a meaningful partnership, there&rsquo;s a place for you here.</p><div class="row"><a href="explore-meals.html" class="main-button">Explore Meals <span>&rarr;</span></a><a href="signup-choice.html" class="secondary-button signup-trigger">Join Wafra <span>&rarr;</span></a></div></section>
 </main>
-<script>
-
-
-
-   
-
-
-  
-document.querySelectorAll('#ct-roles .ct-role').forEach(function(r){r.onclick=function(){document.querySelectorAll('#ct-roles .ct-role').forEach(function(x){x.classList.remove('on')});r.classList.add('on')}});
-</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="supabaseClient.js"></script>
+<script>
+(function () {
+  "use strict";
+  var selectedRole = "individual";
+  var roleButtons = document.querySelectorAll("#ct-roles .ct-role");
+  var form = document.getElementById("ct-form");
+  var submitBtn = document.getElementById("ct-send");
+  var feedback = document.getElementById("ct-feedback");
+
+  roleButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      roleButtons.forEach(function (other) {
+        other.classList.remove("on");
+        other.setAttribute("aria-pressed", "false");
+      });
+      btn.classList.add("on");
+      btn.setAttribute("aria-pressed", "true");
+      selectedRole = btn.getAttribute("data-role") || "individual";
+    });
+  });
+
+  function showFeedback(message, isError) {
+    feedback.hidden = false;
+    feedback.className = "ct-feedback " + (isError ? "err" : "ok");
+    feedback.textContent = message;
+  }
+
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    feedback.hidden = true;
+
+    var payload = {
+      inquiry_type: selectedRole,
+      full_name: document.getElementById("ct-name").value.trim(),
+      email: document.getElementById("ct-email").value.trim(),
+      phone: document.getElementById("ct-phone").value.trim() || null,
+      subject: document.getElementById("ct-subject").value.trim(),
+      message: document.getElementById("ct-message").value.trim()
+    };
+
+    if (!payload.full_name || !payload.email || !payload.subject || !payload.message) {
+      showFeedback("Please fill in all required fields.", true);
+      return;
+    }
+
+    if (!window.sb) {
+      showFeedback("Unable to connect right now. Please try again later.", true);
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending…";
+
+    var result = await window.sb.from("contact_inquiries").insert(payload);
+    submitBtn.disabled = false;
+
+    if (result.error) {
+      submitBtn.textContent = "Send Message →";
+      showFeedback("Could not send your message: " + (result.error.message || "Please try again."), true);
+      return;
+    }
+
+    form.reset();
+    submitBtn.textContent = "Message sent ✓";
+    showFeedback("Thank you — your inquiry has been received by the Wafra team.", false);
+  });
+
+  form.addEventListener("input", function () {
+    if (submitBtn.textContent !== "Send Message →") {
+      submitBtn.textContent = "Send Message →";
+    }
+  });
+})();
+</script>
 <div id="site-footer"></div>
 </body>
 </html>

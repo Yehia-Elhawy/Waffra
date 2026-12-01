@@ -114,7 +114,7 @@
         </div>
       </section>
 
-      <section class="panel">
+      <section class="panel" style="margin-bottom:22px">
         <div class="panel-head">
           <div><h2 class="panel-title">Donation pipeline</h2><p class="panel-sub">Meals moving from donors to charities.</p></div>
           <a href="charity.html" class="btn small" data-role-link="charity">Open charity desk</a>
@@ -123,6 +123,25 @@
           <table>
             <thead><tr><th>Donation</th><th>Donor</th><th>Charity</th><th>Items</th><th>Status</th><th>Created</th><th>Action</th></tr></thead>
             <tbody id="donations-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div><h2 class="panel-title">Contact inquiries</h2><p class="panel-sub">Messages sent from the Contact page, including Charity, Business, Corporate, and Individual inquiries.</p></div>
+          <span class="tag" id="inquiries-count">0 new</span>
+        </div>
+        <div class="toolbar" role="group" aria-label="Filter contact inquiries">
+          <button class="filter-btn active" type="button" data-inquiry-filter="all">All</button>
+          <button class="filter-btn" type="button" data-inquiry-filter="new">New</button>
+          <button class="filter-btn" type="button" data-inquiry-filter="in_progress">In progress</button>
+          <button class="filter-btn" type="button" data-inquiry-filter="resolved">Resolved</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Inquiry</th><th>From</th><th>Role</th><th>Subject &amp; Message</th><th>Status</th><th>Received</th><th>Action</th></tr></thead>
+            <tbody id="inquiries-body"></tbody>
           </table>
         </div>
       </section>
@@ -165,8 +184,10 @@
       var donations = [];
       var deliveries = [];
       var payments = [];
+      var inquiries = [];
       var directory = {};
       var filter = "all";
+      var inquiryFilter = "all";
       var lastSync = null;
 
       function byId(rows, id) {
@@ -204,7 +225,8 @@
           A.fetchRows("orders", "id,customer_id,partner_id,order_type,status,total_amount,created_at,payments(status,amount),order_items(quantity,unit_price,menu_item_id)"),
           A.fetchRows("donations", "id,donor_user_id,donor_type,partner_id,charity_id,status,created_at,donation_items(quantity,menu_item_id)"),
           A.fetchRows("deliveries", "id,donation_id,charity_id,beneficiaries_count,proof_image_url,delivered_at"),
-          A.fetchRows("payments", "id,order_id,method,amount,status,paid_at,transaction_ref,idempotency_key")
+          A.fetchRows("payments", "id,order_id,method,amount,status,paid_at,transaction_ref,idempotency_key"),
+          A.fetchRows("contact_inquiries", "id,inquiry_type,full_name,email,phone,subject,message,status,created_at")
         ]);
 
         results.forEach(function (result, index) {
@@ -220,6 +242,7 @@
         donations = results[6].rows;
         deliveries = results[7].rows;
         payments = results[8].rows;
+        inquiries = results[9].rows;
 
         var ids = [];
         orders.forEach(function (row) { ids.push(row.customer_id); });
@@ -391,6 +414,43 @@
         }).join("");
       }
 
+      function renderInquiries() {
+        var body = document.getElementById("inquiries-body");
+        var newCount = inquiries.filter(function (row) { return row.status === "new"; }).length;
+        var countEl = document.getElementById("inquiries-count");
+        if (countEl) countEl.textContent = newCount + " new";
+        if (!body) return;
+
+        var rows = inquiries.filter(function (row) { return inquiryFilter === "all" || row.status === inquiryFilter; })
+          .slice()
+          .sort(function (a, b) {
+            return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+          });
+
+        if (!rows.length) { body.innerHTML = A.emptyRow(7, "No contact inquiries in this view."); return; }
+
+        body.innerHTML = rows.map(function (row) {
+          var actions = row.status === "resolved"
+            ? '<span class="muted">Resolved</span>'
+            : '<div class="actions">' +
+                (row.status === "new"
+                  ? '<button class="btn small" type="button" data-inquiry-status="in_progress" data-id="' + row.id + '">In progress</button>'
+                  : "") +
+                '<button class="btn small solid" type="button" data-inquiry-status="resolved" data-id="' + row.id + '">Resolve</button>' +
+              "</div>";
+          var contactSub = [row.email, row.phone].filter(Boolean).join(" · ");
+          return `<tr>
+            <td class="cell-title">INQ-${String(row.id).padStart(4, "0")}</td>
+            <td><span class="cell-title">${A.esc(row.full_name)}</span><span class="cell-sub">${A.esc(contactSub || "—")}</span></td>
+            <td>${A.badge(row.inquiry_type)}</td>
+            <td><span class="cell-title">${A.esc(row.subject)}</span><span class="cell-sub">${A.esc(row.message)}</span></td>
+            <td>${A.badge(row.status)}</td>
+            <td>${A.esc(A.timeAgo(row.created_at))}</td>
+            <td>${actions}</td>
+          </tr>`;
+        }).join("");
+      }
+
       function renderHealth() {
         var box = document.getElementById("health-list");
         box.innerHTML = `
@@ -510,11 +570,40 @@
         renderOrders();
         renderPayments();
         renderDonations();
+        renderInquiries();
         renderHealth();
         renderActivity();
       }
 
       document.addEventListener("click", async function (event) {
+        var inquiryFilterBtn = event.target.closest("[data-inquiry-filter]");
+        if (inquiryFilterBtn) {
+          inquiryFilter = inquiryFilterBtn.getAttribute("data-inquiry-filter");
+          document.querySelectorAll("[data-inquiry-filter]").forEach(function (btn) {
+            btn.classList.toggle("active", btn === inquiryFilterBtn);
+          });
+          renderInquiries();
+          return;
+        }
+
+        var inquiryStatusBtn = event.target.closest("[data-inquiry-status]");
+        if (inquiryStatusBtn) {
+          var inqId = Number(inquiryStatusBtn.getAttribute("data-id"));
+          var nextStatus = inquiryStatusBtn.getAttribute("data-inquiry-status");
+          inquiryStatusBtn.disabled = true;
+          var inqRes = await A.updateRow("contact_inquiries", { status: nextStatus }, { id: inqId });
+          if (!inqRes.ok) {
+            A.reportError(inqRes.error, "Inquiry update");
+            inquiryStatusBtn.disabled = false;
+            return;
+          }
+          var target = inquiries.find(function (r) { return String(r.id) === String(inqId); });
+          if (target) target.status = nextStatus;
+          A.toast("INQ-" + String(inqId).padStart(4, "0") + " → " + nextStatus.replace(/_/g, " "));
+          renderInquiries();
+          return;
+        }
+
         if (event.target.closest("#review-close")) {
           document.getElementById("review-dialog").close();
           return;
