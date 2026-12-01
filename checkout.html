@@ -1184,6 +1184,42 @@
           return;
         }
         document.documentElement.classList.remove("auth-pending");
+        if (window.getWafraUserProfile) {
+          window.getWafraUserProfile().then(function (userProf) {
+            if (!userProf) return;
+            var rawName = String(userProf.name || "").trim() || (userProf.email ? userProf.email.split("@")[0] : "Wafra User");
+            var parts = rawName.split(/\s+/);
+            var prev = {};
+            try { prev = JSON.parse(localStorage.getItem("wafra_profile")) || {}; } catch (e) {}
+            var prevEmail = String(prev.email || "").toLowerCase();
+            var nextEmail = String(userProf.email || prev.email || "");
+            var emailChanged = !!(nextEmail && prevEmail && prevEmail !== nextEmail.toLowerCase());
+            var updated = Object.assign({}, prev, {
+              firstName: parts[0] || "Wafra",
+              lastName: parts.slice(1).join(" "),
+              email: nextEmail,
+              phone: userProf.phone || prev.phone || "",
+              memberSince: userProf.created_at || prev.memberSince || new Date().toISOString()
+            });
+            try { localStorage.setItem("wafra_profile", JSON.stringify(updated)); } catch (e) {}
+            try {
+              var addrs = JSON.parse(localStorage.getItem("wafra_addresses"));
+              if (Array.isArray(addrs) && addrs.length) {
+                var changed = false;
+                addrs = addrs.map(function (a) {
+                  var fn = String(a.fullName || "").trim();
+                  if (emailChanged || !fn || /^sarah?\s+ahmed$/i.test(fn) || fn === "User" || fn === "Wafra User") {
+                    a = Object.assign({}, a, { fullName: rawName });
+                    if (userProf.phone) a.phone = userProf.phone;
+                    changed = true;
+                  }
+                  return a;
+                });
+                if (changed) localStorage.setItem("wafra_addresses", JSON.stringify(addrs));
+              }
+            } catch (e) {}
+          }).catch(function () {});
+        }
       }).catch(deny);
 
       window.sb.auth.onAuthStateChange(function (event, session) {

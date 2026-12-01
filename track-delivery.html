@@ -53,6 +53,7 @@
     img{ display: block; max-width: 100%; }
     a{ color: inherit; text-decoration: none; }
     button{ font-family: inherit; cursor: pointer; }
+    [hidden]{ display: none !important; }
 
     .container{
       width: min(1200px, calc(100% - 48px));
@@ -671,6 +672,48 @@
     .final-actions .secondary-button,
     .final-actions .main-button{ min-height: 50px; }
 
+    .pay-success-banner{
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 0 auto 28px;
+      padding: 16px 22px;
+      max-width: 760px;
+      border: 1px solid #BFD3B2;
+      border-radius: 14px;
+      background: #EBF4E6;
+      color: var(--green);
+      font-size: 14px;
+      line-height: 1.5;
+      box-shadow: 0 10px 26px rgba(33, 58, 39, .08);
+    }
+    .pay-success-icon{
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--green);
+      color: var(--cream);
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .pay-success-banner p{ margin: 0; font-weight: 500; }
+    .pay-success-banner .my-orders-link{
+      display: inline-block;
+      margin: 0 2px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--green);
+      color: var(--cream);
+      font-weight: 700;
+      text-decoration: none;
+      transition: background .2s ease;
+    }
+    .pay-success-banner .my-orders-link:hover{ background: var(--green-dark); }
+
     @media (max-width: 860px){
       .details-grid{ grid-template-columns: 1fr; }
     }
@@ -729,6 +772,11 @@
     ================================================================= -->
     <section class="flow-page track-top">
       <div class="flow-container">
+
+        <div class="pay-success-banner" id="pay-success-banner" role="status" hidden>
+          <span class="pay-success-icon" aria-hidden="true">✓</span>
+          <p>Your payment was successful! Click on <a href="account.html#orders" class="my-orders-link">My Orders</a> to view your order.</p>
+        </div>
 
         <div class="page-head">
           <div class="head-icon" id="head-icon">
@@ -901,13 +949,13 @@
               <div id="pay-rows"></div>
             </div>
 
-            <div class="side-card" id="address-card">
+            <div class="side-card" id="address-card" hidden>
               <span class="pin">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
               </span>
               <div>
                 <small>DELIVERING TO</small>
-                <b id="addr-name">Sara Ahmed</b>
+                <b id="addr-name"></b>
                 <p id="addr-text"></p>
               </div>
             </div>
@@ -918,7 +966,7 @@
               </span>
               <div>
                 <small>YOUR MEAL DONATION</small>
-                <b id="don-title">5 meals donated</b>
+                <b id="don-title"></b>
                 <p id="don-text"></p>
               </div>
             </div>
@@ -928,6 +976,7 @@
 
         <div class="final-actions">
           <a href="index.html" class="secondary-button">Back to Home</a>
+          <a href="account.html#orders" class="secondary-button">My Orders</a>
           <a href="explore-meals.html" class="main-button">Continue Exploring Meals →</a>
         </div>
 
@@ -940,8 +989,8 @@
   <!-- ===================================================================
        4. FOOTER (same as index.html)
   =================================================================== -->
-  
-
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="supabaseClient.js"></script>
   <script>
 
     
@@ -995,9 +1044,49 @@
       }
 
       const DEFAULT_PROFILE = {
-        firstName: "Sarah", lastName: "Ahmed", email: "sarah.ahmed@example.com",
-        phone: "1001234567", dob: "", photo: "", memberSince: "2026-03-01"
+        firstName: "Wafra", lastName: "User", email: "",
+        phone: "", dob: "", photo: "", memberSince: new Date().toISOString()
       };
+
+      function syncSupabaseProfile(onSynced) {
+        if (!window.getWafraUserProfile) return;
+        window.getWafraUserProfile().then(function (userProf) {
+          if (!userProf) return;
+          var rawName = String(userProf.name || "").trim();
+          if (!rawName && userProf.email) rawName = userProf.email.split("@")[0];
+          if (!rawName) rawName = "Wafra User";
+          var parts = rawName.split(/\s+/);
+          var prev = readJSON("wafra_profile", {}) || {};
+          var prevEmail = String(prev.email || "").toLowerCase();
+          var nextEmail = String(userProf.email || prev.email || "");
+          var emailChanged = !!(nextEmail && prevEmail && prevEmail !== nextEmail.toLowerCase());
+          var updated = Object.assign({}, DEFAULT_PROFILE, prev, {
+            firstName: parts[0] || "Wafra",
+            lastName: parts.slice(1).join(" "),
+            email: nextEmail,
+            phone: userProf.phone || prev.phone || "",
+            memberSince: userProf.created_at || prev.memberSince || new Date().toISOString()
+          });
+          writeJSON("wafra_profile", updated);
+
+          var addrs = readJSON("wafra_addresses", null);
+          if (Array.isArray(addrs) && addrs.length) {
+            var changed = false;
+            addrs = addrs.map(function (a) {
+              var fn = String(a.fullName || "").trim();
+              if (emailChanged || !fn || /^sarah?\s+ahmed$/i.test(fn) || fn === "User" || fn === "Wafra User") {
+                a = Object.assign({}, a, { fullName: rawName });
+                if (userProf.phone) a.phone = userProf.phone;
+                changed = true;
+              }
+              return a;
+            });
+            if (changed) writeJSON("wafra_addresses", addrs);
+          }
+
+          if (typeof onSynced === "function") onSynced(updated, rawName);
+        }).catch(function () {});
+      }
 
       function getProfile() { return Object.assign({}, DEFAULT_PROFILE, readJSON("wafra_profile", {})); }
       function saveProfile(profile) { return writeJSON("wafra_profile", profile); }
@@ -1278,7 +1367,7 @@
       return {
         CHARITIES: CHARITIES, PLACEHOLDER: PLACEHOLDER,
         readJSON: readJSON, writeJSON: writeJSON,
-        getProfile: getProfile, saveProfile: saveProfile, fullName: fullName, initials: initials, formatPhone: formatPhone,
+        getProfile: getProfile, saveProfile: saveProfile, fullName: fullName, initials: initials, formatPhone: formatPhone, syncSupabaseProfile: syncSupabaseProfile,
         getAddresses: getAddresses, saveAddresses: saveAddresses, getAddress: getAddress, buildingText: buildingText, floorText: floorText,
         getOrders: getOrders, loadOrders: loadOrders, saveOrders: saveOrders, recordOrder: recordOrder,
         orderStage: orderStage, TRACK_TIMES: TRACK_TIMES, donationId: donationId, charityText: charityText,
@@ -1350,10 +1439,20 @@
         $("paid-badge").classList.add("cash");
       }
 
+      // ---------- Payment success banner (personal orders paid online) ----------
+      if (hasPersonal && order.paid && !order.cancelled) {
+        $("pay-success-banner").hidden = false;
+      }
+
       // ---------- Address ----------
       if (hasPersonal && order.address) {
         const a = order.address;
-        $("addr-name").textContent = a.fullName;
+        const pName = Wafra.fullName(Wafra.getProfile());
+        const displayAddrName = (!a.fullName || /^sarah?\s+ahmed$/i.test(a.fullName) || a.fullName === "User" || a.fullName === "Wafra User")
+          ? pName
+          : a.fullName;
+        $("address-card").hidden = false;
+        $("addr-name").textContent = displayAddrName;
         $("addr-text").textContent = [a.street, a.building, a.floor, a.area, (a.city || "Cairo") + ", Egypt"].join(", ") +
                                      (order.directions ? " — " + order.directions : "");
       } else {
@@ -1367,9 +1466,32 @@
         $("donation-card").hidden = false;
         $("don-title").textContent = meals + (meals === 1 ? " meal" : " meals") + " donated";
         $("don-text").textContent = (c && c.mode === "own" && c.charity)
-          ? "Your meals will support " + c.charity.name + ". Thank you for making a difference."
+          ? "Delivering to " + c.charity.name + ". Thank you for making a difference."
           : "Wafra will deliver your meals to a suitable charity. Thank you for making a difference.";
+      } else {
+        $("donation-card").hidden = true;
       }
+
+      // ---------- Sync real logged-in user name from Supabase ----------
+      Wafra.syncSupabaseProfile(function (updatedProfile, realName) {
+        if (hasPersonal && order.address) {
+          var cur = String(order.address.fullName || "").trim();
+          if (!cur || /^sarah?\s+ahmed$/i.test(cur) || cur === "User" || cur === "Wafra User") {
+            order.address.fullName = realName;
+            $("addr-name").textContent = realName;
+            Wafra.write("wafraOrder", order);
+            var list = Wafra.getOrders();
+            var idx = list.findIndex(function (o) { return o.id === order.id; });
+            if (idx !== -1) {
+              list[idx] = order;
+              Wafra.saveOrders(list);
+            }
+          }
+        }
+        if (hasDonation && !hasPersonal) {
+          $("head-lead").textContent = "Thank you, " + realName + " — your donated meals are confirmed and will reach those in need.";
+        }
+      });
 
       // ---------- Donation-only order: no delivery to track ----------
       if (!hasPersonal) {
@@ -1470,8 +1592,6 @@
 
   </script>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="supabaseClient.js"></script>
 <div id="site-footer"></div>
 </body>
 </html>
