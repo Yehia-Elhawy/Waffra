@@ -242,7 +242,7 @@
     .cart-continue:hover{ background: var(--sage); }
 
     /* ===================================
-       SELECT ITEM SIDE PANEL (options, pastries videos, jars pictures)
+       SELECT ITEM SIDE PANEL (meal options and totals)
     =================================== */
     .opt-body{ flex: 1; overflow-y: auto; padding: 8px 24px 24px; }
     .opt-note{ margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: var(--sage-card); color: #435247; font-size: 12.5px; line-height: 1.6; }
@@ -563,7 +563,7 @@
 
     <!-- ===================================
          4. SUGGESTED MEALS
-         Every card has ONE button: "Select Item" (data-meal = the key used in the MENU settings in the script).
+         Live meals from verified partners are loaded by the script.
     =================================== -->
     <section class="list-section" id="meals">
       <p class="eyebrow">Meals</p>
@@ -571,65 +571,10 @@
       <p class="sub">Explore a selection of delicious meals from different restaurants and food businesses.</p>
 
       <div class="meal-grid" id="meal-grid">
-
-        <!-- CARD 1: spicy / not spicy -->
-        <article class="meal-card" data-meal="grape" data-search="stuffed grape leaves home oven">
-          <div class="meal-photo"><img src="assets/images/stuffed-grape-leaves.webp" alt="Stuffed Grape Leaves" width="1024" height="683" loading="lazy">
-            <button class="fav-btn" type="button" aria-label="Save meal" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button></div>
-          <div class="meal-body"><h3>Stuffed Grape Leaves</h3><span class="from">Home Oven</span><p class="meal-price">EGP 160</p><p class="meal-rating">★ 4.8</p><button class="select-item" type="button">Select Item</button></div>
-        </article>
-
-        <!-- CARD 2: grain base + toppings -->
-        <article class="meal-card" data-meal="med-bowl" data-search="mediterranean bowl green basket">
-          <div class="meal-photo"><img src="assets/images/mediterranean-bowl.webp" alt="Mediterranean Bowl" width="1024" height="914" loading="lazy">
-            <button class="fav-btn" type="button" aria-label="Save meal" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button></div>
-          <div class="meal-body"><h3>Mediterranean Bowl</h3><span class="from">Green Basket</span><p class="meal-price">EGP 95</p><p class="meal-rating">★ 4.8</p><button class="select-item" type="button">Select Item</button></div>
-        </article>
-
-        <!-- CARD 3: Greek salad, remove what you don't like -->
-        <article class="meal-card" data-meal="greek" data-search="greek salad green basket">
-          <div class="meal-photo"><img src="assets/images/greek-salad.webp" alt="Greek Salad" width="1024" height="683" loading="lazy">
-            <button class="fav-btn" type="button" aria-label="Save meal" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button></div>
-          <div class="meal-body"><h3>Greek Salad</h3><span class="from">Green Basket</span><p class="meal-price">EGP 80</p><p class="meal-rating">★ 4.7</p><button class="select-item" type="button">Select Item</button></div>
-        </article>
-
-        <!-- CARD 4: recommendation with our salad -->
-        <article class="meal-card" data-meal="chicken-box" data-search="chicken rice box daily kitchen">
-          <div class="meal-photo"><img src="assets/images/chicken-rice-box.webp" alt="Chicken &amp; Rice Box" width="1024" height="683" loading="lazy">
-            <button class="fav-btn" type="button" aria-label="Save meal" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button></div>
-          <div class="meal-body"><h3>Chicken &amp; Rice Box</h3><span class="from">Daily Kitchen</span><p class="meal-price">EGP 110</p><p class="meal-rating">★ 4.7</p><button class="select-item" type="button">Select Item</button></div>
-        </article>
-
-        <!-- CARD 5: PASTRIES (side panel with a video for each pastry, multi-select) -->
-        <article class="meal-card" data-meal="pastries" data-search="assorted pastries home oven bakery croissant cinnamon roll cheese olive manakish danish">
-          <div class="meal-photo"><img src="assets/images/assorted-pastries.webp" alt="Assorted Pastries" width="1024" height="1536" loading="lazy">
-            <button class="fav-btn" type="button" aria-label="Save meal" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button></div>
-          <div class="meal-body"><h3>Assorted Pastries</h3><span class="from">Home Oven</span><p class="meal-price">From EGP 40</p><p class="meal-rating">★ 4.6</p><button class="select-item" type="button">Select Item</button></div>
-        </article>
-
-        <!-- CARD 6: salmon is the base (can't be removed) -->
-        <article class="meal-card" data-meal="salmon" data-search="salmon salad box daily kitchen">
-          <div class="meal-photo"><img src="assets/images/salmon-salad-box.webp" alt="Salmon Salad Box" width="1024" height="1076" loading="lazy">
-            <button class="fav-btn" type="button" aria-label="Save meal" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button></div>
-          <div class="meal-body"><h3>Salmon Salad Box</h3><span class="from">Daily Kitchen</span><p class="meal-price">EGP 150</p><p class="meal-rating">★ 4.9</p><button class="select-item" type="button">Select Item</button></div>
-        </article>
-
-        <!-- CARD 7: extra ice cream or fruits -->
-        <article class="meal-card" data-meal="red-velvet" data-search="red velvet slice home oven cake dessert">
-          <div class="meal-photo"><img src="assets/images/red-velvet-slice.webp" alt="Red Velvet Slice" width="1024" height="1133" loading="lazy">
-            <button class="fav-btn" type="button" aria-label="Save meal" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button></div>
-          <div class="meal-body"><h3>Red Velvet Slice</h3><span class="from">Home Oven</span><p class="meal-price">EGP 50</p><p class="meal-rating">★ 4.8</p><button class="select-item" type="button">Select Item</button></div>
-        </article>
-
-        <!-- LAST CARD: JARS (side panel with pictures only, multi-select) -->
-        <article class="meal-card" data-meal="jars" data-search="pantry jar box the pantry jar grains legumes nuts seeds oats">
-          <div class="meal-photo"><img src="assets/images/pantry-jar-box.webp" alt="Pantry Jar Box" width="1024" height="683" loading="lazy">
-            <button class="fav-btn" type="button" aria-label="Save meal" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button></div>
-          <div class="meal-body"><h3>Pantry Jar Box</h3><span class="from">The Pantry Jar</span><p class="meal-price">From EGP 50</p><p class="meal-rating">★ 4.4</p><button class="select-item" type="button">Select Item</button></div>
-        </article>
-
+        <!-- Live meals from verified Wafra partners are loaded from Supabase. -->
       </div>
 
+      <p class="empty-note" id="meal-feed-empty" style="display:none">No meals available right now. Check back soon.</p>
       <p class="empty-note" id="empty-note">No meals or restaurants match your search. Try another word.</p>
     </section>
 
@@ -1006,109 +951,12 @@
 
 
     /* ===================================
-       MENU SETTINGS: what the customer can choose for each card
-       Key = the card's data-meal.
-
-       Normal cards have "groups":
-         type "single"  -> pick ONE (first one is selected by default)
-         type "include" -> everything is included; untick what you don't want ("fixed" = can't be removed)
-         type "add"     -> optional extras; tick to add. "price" = extra cost. "tag" = small badge (e.g. Recommended)
-         option.silent  -> not written in the cart text (use for "no extras")
-
-       Cards with "variants" (pastries, jars) show two square cards per row with MULTI-SELECT:
-         the customer taps the items they want, then "Add to Order"
-         sends every selected item to the cart.
-         img   = the picture used in the CART for that item (each item has its own picture)
-         video = muted preview in the side panel (jars have no video, pictures only)
-         name / desc / detail / price = shown on each item's card
+       MENU SETTINGS
+       Live partner meals are added to MENU when they load (see the end
+       of this script). They need no custom option groups, so the drawer
+       simply confirms the meal and adds one box to the cart.
     =================================== */
-    const MENU = {
-
-      /* CARD 1 */
-      "grape": {
-        groups: [
-          { title: "Spice level", type: "single", options: [ { label: "Not spicy" }, { label: "Spicy" } ] }
-        ]
-      },
-
-      /* CARD 2 */
-      "med-bowl": {
-        groups: [
-          { title: "Choose your grain", type: "single", options: [ { label: "Rice" }, { label: "Quinoa" }, { label: "Bulgur" } ] },
-          { title: "Toppings", type: "include", note: "Untick anything you don't want on top.",
-            options: [ { label: "Falafel" }, { label: "Hummus" }, { label: "Cucumbers" }, { label: "Cherry tomatoes" }, { label: "Kalamata olives" }, { label: "Feta cheese" }, { label: "Fresh herbs" } ] },
-          { title: "Dressing", type: "single", options: [ { label: "Lemon-olive oil" }, { label: "Tahini" } ] }
-        ]
-      },
-
-      /* CARD 3 */
-      "greek": {
-        groups: [
-          { title: "Ingredients", type: "include",
-            note: "Tomatoes, cucumbers, red onion, Kalamata olives and feta, tossed with dried oregano. Don't like something? Just untick it.",
-            options: [ { label: "Tomatoes" }, { label: "Cucumbers" }, { label: "Red onion" }, { label: "Kalamata olives" }, { label: "Feta cheese" } ] },
-          { title: "Dressing", type: "single", options: [ { label: "Olive oil & lemon juice" }, { label: "Red wine vinegar" } ] }
-        ]
-      },
-
-      /* CARD 4: recommends the Greek Salad we sell */
-      "chicken-box": {
-        groups: [
-          { title: "Recommended with your bowl", type: "add",
-            note: "Pairs perfectly with our Greek Salad: fresh tomatoes, cucumbers, olives and feta.",
-            options: [ { label: "Add a Greek Salad", price: 80, tag: "Recommended" } ] }
-        ]
-      },
-
-      /* CARD 5: PASTRIES (multi-select) */
-      "pastries": {
-        intro: "Tap the pastries you want, then press Add to Order.",
-        variants: [
-          { id: "croissant", name: "Croissant", price: 45, img: "assets/images/video-croiassont.webp",
-            desc: "Buttery, flaky layers baked fresh every morning.", detail: "1 piece · Baked daily" },
-          { id: "cinnamon-roll", name: "Cinnamon Roll", price: 55, img: "assets/images/video-rolls.webp",
-            desc: "Soft rolled dough with cinnamon sugar and a sweet glaze.", detail: "1 piece · Baked daily" },
-          { id: "cheese-pastry", name: "Cheese Pastry", price: 40, img: "assets/images/video-cheesy.webp",
-            desc: "Golden pastry filled with melted cheese.", detail: "1 piece · Baked daily" },
-          { id: "olive-pastry", name: "Olive Pastry", price: 40, img: "assets/images/video-olive.webp",
-            desc: "Savory pastry filled with olives and herbs.", detail: "1 piece · Baked daily" },
-          { id: "mini-manakish", name: "Mini Manakish", price: 50, img: "assets/images/video-mini-manakish.webp",
-            desc: "Small manakish baked with zaatar and olive oil.", detail: "3 pieces · Baked daily" },
-          { id: "danish", name: "Danish", price: 60, img: "assets/images/video-danish.webp",
-            desc: "Light, crisp Danish pastry with a soft sweet filling.", detail: "1 piece · Baked daily" }
-        ]
-      },
-
-      /* CARD 6: the salmon is the base, so it can't be removed */
-      "salmon": {
-        groups: [
-          { title: "How should we cook the salmon?", type: "single", options: [ { label: "Grilled salmon" }, { label: "Baked salmon" } ] },
-          { title: "Ingredients", type: "include", note: "Salmon is the base of this box. Untick any other ingredient you don't want.",
-            options: [ { label: "Salmon (base)", fixed: true }, { label: "Mixed leafy greens" }, { label: "Cherry tomatoes" }, { label: "Cucumbers" }, { label: "Avocado" }, { label: "Red onion" } ] },
-          { title: "Dressing", type: "single", options: [ { label: "Lemon-herb" }, { label: "Olive oil vinaigrette" } ] }
-        ]
-      },
-
-      /* CARD 7 */
-      "red-velvet": {
-        groups: [
-          { title: "Make it special", type: "single",
-            options: [ { label: "Just the slice", silent: true }, { label: "Extra ice cream", price: 80 }, { label: "Fresh fruits on the side", price: 150 } ] }
-        ]
-      },
-
-      /* LAST CARD: JARS (pictures only, no video, multi-select) */
-      "jars": {
-        intro: "Tap the jars you want, then press Add to Order.",
-        variants: [
-          { id: "jar-grains", name: "Grains Jar", price: 65, img: "assets/images/grains.webp", desc: "Wholesome grains for everyday cooking.", detail: "1 jar" },
-          { id: "jar-legumes", name: "Legumes Jar", price: 55, img: "assets/images/legumes.webp", desc: "Lentils, chickpeas and beans, ready to cook.", detail: "1 jar" },
-          { id: "jar-nuts", name: "Nuts Jar", price: 90, img: "assets/images/nuts.webp", desc: "A crunchy mix of fresh nuts.", detail: "1 jar" },
-          { id: "jar-seeds", name: "Seeds Jar", price: 70, img: "assets/images/seeds.webp", desc: "Nutritious seeds for snacking and baking.", detail: "1 jar" },
-          { id: "jar-oats", name: "Oats Jar", price: 50, img: "assets/images/oats.webp", desc: "Rolled oats for breakfast and baking.", detail: "1 jar" }
-        ]
-      }
-    };
+    const MENU = {};
 
 
     /* ===================================
@@ -1163,6 +1011,10 @@
       optTotalLabel.textContent = "Total";
       optAdd.disabled = false;
       const inputs = [];
+
+      if (cfg.groups.length === 0) {
+        optBody.appendChild(make("p", "opt-note", "This meal comes as one box. Press Add to Cart to continue."));
+      }
 
       cfg.groups.forEach(function (group, gi) {
         const box = make("div", "opt-group");
@@ -1227,7 +1079,7 @@
       update();
     }
 
-    /* panel for pastries (videos) and jars (pictures): tap a card to select it, tap again to unselect.
+    /* panel for products with variants: tap a card to select it, tap again to unselect.
        One shared "Add to Order" button sends every selected product to the cart. */
     function renderVariants(meal, cfg) {
       optFoot.style.display = "";
@@ -1388,17 +1240,28 @@
     });
 
 
-    /* LIVE PARTNER MENU: prepend meals uploaded in business-admin.html.
+    /* LIVE PARTNER MENU: meals uploaded in business-admin.html.
        They use the same card markup so search, favourites, cart and
        checkout all work without any extra wiring. */
     (async function () {
-      if (!window.WafraPublicMenu) return;
+      var feedEmpty = document.getElementById("meal-feed-empty");
+
+      if (!window.WafraPublicMenu) {
+        if (feedEmpty) feedEmpty.style.display = "block";
+        return;
+      }
+
       var liveItems = await window.WafraPublicMenu.fetchItems();
-      if (!liveItems.length) return;
+      if (!liveItems.length) {
+        if (feedEmpty) feedEmpty.style.display = "block";
+        return;
+      }
+      if (feedEmpty) feedEmpty.style.display = "none";
 
       var esc = window.WafraPublicMenu.escapeHtml;
       var grid = document.getElementById("meal-grid");
       var fragment = document.createDocumentFragment();
+      var heartPath = "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
 
       liveItems.forEach(function (item) {
         var key = "live-" + item.id;
@@ -1417,13 +1280,18 @@
 
         card.innerHTML =
           '<div class="meal-photo"><img src="' + esc(photo) + '" alt="' + esc(item.name) + '" loading="lazy">' +
-          '<span class="live-tag">Live menu</span></div>' +
+          '<button class="fav-btn" type="button" aria-label="Save ' + esc(item.name) + '" aria-pressed="false">' +
+          '<svg viewBox="0 0 24 24"><path d="' + heartPath + '"/></svg></button></div>' +
           '<div class="meal-body"><h3>' + esc(item.name) + '</h3>' +
           '<span class="from">' + esc(from) + "</span>" +
           '<p class="meal-price">' + esc(item.priceLabel) + "</p>" +
           description +
           '<button class="select-item" type="button">Select Item</button></div>';
 
+        card.querySelector(".fav-btn").addEventListener("click", function () {
+          var selected = this.classList.toggle("selected");
+          this.setAttribute("aria-pressed", String(selected));
+        });
         card.querySelector(".select-item").addEventListener("click", function () {
           selectItem(card);
         });
@@ -1431,7 +1299,7 @@
         items.push(card);
       });
 
-      grid.insertBefore(fragment, grid.firstChild);
+      grid.appendChild(fragment);
       filterItems(heroInput.value || "");
     })();
 

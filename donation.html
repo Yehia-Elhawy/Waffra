@@ -367,6 +367,7 @@
   <link rel="icon" type="image/png" href="assets/images/Wafra-Favicon.png">
   <link rel="apple-touch-icon" href="assets/images/Wafra-Favicon.png">
   <link rel="stylesheet" href="assets/site-chrome.css">
+  <link rel="stylesheet" href="publicMenu.css">
 </head>
 
 <body>
@@ -441,9 +442,8 @@
 
     <!-- ===================================
          4. CHOOSE MEALS TO DONATE
-         Same cards as Explore Meals: ONE button "Select Item".
-         - Normal meals  -> side panel asks HOW MANY BOXES.
-         - Pastries/Jars -> side panel with videos / pictures (multi-select), like Explore Meals.
+         Live meals from verified partners: ONE button "Select Item".
+         The side panel asks HOW MANY BOXES.
     =================================== -->
     <section class="list-section" id="meals">
       <p class="eyebrow">Meals</p>
@@ -451,65 +451,10 @@
       <p class="sub">Explore delicious meals from different food businesses and choose what you'd like to give.</p>
 
       <div class="meal-grid" id="meal-grid">
-
-        <article class="meal-card" data-meal="grape" data-search="stuffed grape leaves home oven">
-          <div class="meal-photo"><img src="assets/images/stuffed-grape-leaves.webp" alt="Stuffed Grape Leaves" width="1024" height="683" loading="lazy">
-            <button class="fav-btn" type="button" aria-label="Save meal" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button></div>
-          <div class="meal-body"><h3>Stuffed Grape Leaves</h3><span class="from">Home Oven</span><p class="meal-price">EGP 160</p><p class="meal-rating">★ 4.8</p><button class="select-item" type="button">Select Item</button></div>
-        </article>
-
-        <!-- CARD 2: grain base + toppings -->
-        <article class="meal-card" data-meal="med-bowl" data-search="mediterranean bowl green basket">
-          <div class="meal-photo"><img src="assets/images/mediterranean-bowl.webp" alt="Mediterranean Bowl" width="1024" height="914" loading="lazy">
-            <button class="fav-btn" type="button" aria-label="Save meal" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button></div>
-          <div class="meal-body"><h3>Mediterranean Bowl</h3><span class="from">Green Basket</span><p class="meal-price">EGP 95</p><p class="meal-rating">★ 4.8</p><button class="select-item" type="button">Select Item</button></div>
-        </article>
-
-        <!-- CARD 3: Greek salad, remove what you don't like -->
-        <article class="meal-card" data-meal="greek" data-search="greek salad green basket">
-          <div class="meal-photo"><img src="assets/images/greek-salad.webp" alt="Greek Salad" width="1024" height="683" loading="lazy">
-            <button class="fav-btn" type="button" aria-label="Save meal" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button></div>
-          <div class="meal-body"><h3>Greek Salad</h3><span class="from">Green Basket</span><p class="meal-price">EGP 80</p><p class="meal-rating">★ 4.7</p><button class="select-item" type="button">Select Item</button></div>
-        </article>
-
-        <!-- CARD 4: recommendation with our salad -->
-        <article class="meal-card" data-meal="chicken-box" data-search="chicken rice box daily kitchen">
-          <div class="meal-photo"><img src="assets/images/chicken-rice-box.webp" alt="Chicken &amp; Rice Box" width="1024" height="683" loading="lazy">
-            <button class="fav-btn" type="button" aria-label="Save meal" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button></div>
-          <div class="meal-body"><h3>Chicken &amp; Rice Box</h3><span class="from">Daily Kitchen</span><p class="meal-price">EGP 110</p><p class="meal-rating">★ 4.7</p><button class="select-item" type="button">Select Item</button></div>
-        </article>
-
-        <!-- CARD 5: PASTRIES (side panel with a video for each pastry, multi-select) -->
-        <article class="meal-card" data-meal="pastries" data-search="assorted pastries home oven bakery croissant cinnamon roll cheese olive manakish danish">
-          <div class="meal-photo"><img src="assets/images/assorted-pastries.webp" alt="Assorted Pastries" width="1024" height="1536" loading="lazy">
-            <button class="fav-btn" type="button" aria-label="Save meal" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button></div>
-          <div class="meal-body"><h3>Assorted Pastries</h3><span class="from">Home Oven</span><p class="meal-price">From EGP 40</p><p class="meal-rating">★ 4.6</p><button class="select-item" type="button">Select Item</button></div>
-        </article>
-
-        <!-- CARD 6: salmon is the base (can't be removed) -->
-        <article class="meal-card" data-meal="salmon" data-search="salmon salad box daily kitchen">
-          <div class="meal-photo"><img src="assets/images/salmon-salad-box.webp" alt="Salmon Salad Box" width="1024" height="1076" loading="lazy">
-            <button class="fav-btn" type="button" aria-label="Save meal" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button></div>
-          <div class="meal-body"><h3>Salmon Salad Box</h3><span class="from">Daily Kitchen</span><p class="meal-price">EGP 150</p><p class="meal-rating">★ 4.9</p><button class="select-item" type="button">Select Item</button></div>
-        </article>
-
-        <!-- CARD 7: extra ice cream or fruits -->
-        <article class="meal-card" data-meal="red-velvet" data-search="red velvet slice home oven cake dessert">
-          <div class="meal-photo"><img src="assets/images/red-velvet-slice.webp" alt="Red Velvet Slice" width="1024" height="1133" loading="lazy">
-            <button class="fav-btn" type="button" aria-label="Save meal" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button></div>
-          <div class="meal-body"><h3>Red Velvet Slice</h3><span class="from">Home Oven</span><p class="meal-price">EGP 50</p><p class="meal-rating">★ 4.8</p><button class="select-item" type="button">Select Item</button></div>
-        </article>
-
-        <!-- LAST CARD: JARS (side panel with pictures only, multi-select) -->
-        <article class="meal-card" data-meal="jars" data-search="pantry jar box the pantry jar grains legumes nuts seeds oats">
-          <div class="meal-photo"><img src="assets/images/pantry-jar-box.webp" alt="Pantry Jar Box" width="1024" height="683" loading="lazy">
-            <button class="fav-btn" type="button" aria-label="Save meal" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button></div>
-          <div class="meal-body"><h3>Pantry Jar Box</h3><span class="from">The Pantry Jar</span><p class="meal-price">From EGP 50</p><p class="meal-rating">★ 4.4</p><button class="select-item" type="button">Select Item</button></div>
-        </article>
-
-
+        <!-- Live meals from verified Wafra partners are loaded from Supabase. -->
       </div>
 
+      <p class="empty-note" id="meal-feed-empty" style="display:none">No meals available right now. Check back soon.</p>
       <p class="empty-note" id="empty-note">No meals match your search. Try another word.</p>
       <button class="clear-search" id="clear-search" type="button">Show all meals</button>
     </section>
@@ -639,7 +584,7 @@
        Every item: { id, name, from, price, img, qty, mode, details, unit }
          price = price of ONE box / ONE piece
          qty   = how many boxes / pieces
-         unit  = "box" for normal meals, "piece" for pastries and jars
+         unit  = "box" for normal meals, "piece" for individual items
        Total of a line = price x qty. Cart total = sum of all lines.
     =================================== */
     const CART_KEY = "wafra_cart";
@@ -711,7 +656,7 @@
 
         const row = make("div", "cart-item");
 
-        /* picture (pastries and jars use their own product picture, never the video) */
+        /* picture (individual items use their own product picture, never the video) */
         const photo = make("div", "cart-item-photo");
         if (item.img) {
           const img = document.createElement("img");
@@ -876,42 +821,9 @@
 
     /* ===================================
        MENU SETTINGS
-       - Every normal meal: the side panel asks HOW MANY BOXES (no extra settings needed).
-       - Pastries + Jars: "variants", same as Explore Meals.
-           img   = the picture used in the CART for that item
-           video = muted preview in the side panel (jars have pictures only)
+       Live partner meals use the standard "how many boxes?" panel.
     =================================== */
-    const MENU = {
-
-      "pastries": {
-        intro: "Tap the pastries you want, then press Add to Order.",
-        variants: [
-          { id: "croissant", name: "Croissant", price: 45, img: "assets/images/video-croiassont.webp",
-            desc: "Buttery, flaky layers baked fresh every morning.", detail: "1 piece · Baked daily" },
-          { id: "cinnamon-roll", name: "Cinnamon Roll", price: 55, img: "assets/images/video-rolls.webp",
-            desc: "Soft rolled dough with cinnamon sugar and a sweet glaze.", detail: "1 piece · Baked daily" },
-          { id: "cheese-pastry", name: "Cheese Pastry", price: 40, img: "assets/images/video-cheesy.webp",
-            desc: "Golden pastry filled with melted cheese.", detail: "1 piece · Baked daily" },
-          { id: "olive-pastry", name: "Olive Pastry", price: 40, img: "assets/images/video-olive.webp",
-            desc: "Savory pastry filled with olives and herbs.", detail: "1 piece · Baked daily" },
-          { id: "mini-manakish", name: "Mini Manakish", price: 50, img: "assets/images/video-mini-manakish.webp",
-            desc: "Small manakish baked with zaatar and olive oil.", detail: "3 pieces · Baked daily" },
-          { id: "danish", name: "Danish", price: 60, img: "assets/images/video-danish.webp",
-            desc: "Light, crisp Danish pastry with a soft sweet filling.", detail: "1 piece · Baked daily" }
-        ]
-      },
-
-      "jars": {
-        intro: "Tap the jars you want, then press Add to Order.",
-        variants: [
-          { id: "jar-grains", name: "Grains Jar", price: 65, img: "assets/images/grains.webp", desc: "Wholesome grains for everyday cooking.", detail: "1 jar" },
-          { id: "jar-legumes", name: "Legumes Jar", price: 55, img: "assets/images/legumes.webp", desc: "Lentils, chickpeas and beans, ready to cook.", detail: "1 jar" },
-          { id: "jar-nuts", name: "Nuts Jar", price: 90, img: "assets/images/nuts.webp", desc: "A crunchy mix of fresh nuts.", detail: "1 jar" },
-          { id: "jar-seeds", name: "Seeds Jar", price: 70, img: "assets/images/seeds.webp", desc: "Nutritious seeds for snacking and baking.", detail: "1 jar" },
-          { id: "jar-oats", name: "Oats Jar", price: 50, img: "assets/images/oats.webp", desc: "Rolled oats for breakfast and baking.", detail: "1 jar" }
-        ]
-      }
-    };
+    const MENU = {};
 
 
     /* ===================================
@@ -1217,6 +1129,68 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="supabaseClient.js"></script>
+<script src="publicMenu.js"></script>
+<script>
+  /* LIVE PARTNER MEALS: load the meals uploaded by verified businesses
+     so this page never shows the old demo cards. */
+  (async function () {
+    var feedEmpty = document.getElementById("meal-feed-empty");
+
+    if (!window.WafraPublicMenu) {
+      if (feedEmpty) feedEmpty.style.display = "block";
+      return;
+    }
+
+    var liveItems = await window.WafraPublicMenu.fetchItems();
+    if (!liveItems.length) {
+      if (feedEmpty) feedEmpty.style.display = "block";
+      return;
+    }
+    if (feedEmpty) feedEmpty.style.display = "none";
+
+    var esc = window.WafraPublicMenu.escapeHtml;
+    var grid = document.getElementById("meal-grid");
+    var fragment = document.createDocumentFragment();
+    var heartPath = "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
+
+    liveItems.forEach(function (item) {
+      var card = document.createElement("article");
+      card.className = "meal-card live-meal";
+      card.dataset.meal = "live-" + item.id;
+      card.dataset.search = (item.name + " " + item.business + " " + item.city + " " + item.description).toLowerCase();
+
+      var photo = item.imageUrl || "assets/images/food-donation-home.webp";
+      var from = item.city ? item.business + " · " + item.city : item.business;
+      var description = item.description
+        ? '<p class="live-desc">' + esc(item.description) + "</p>"
+        : "";
+
+      card.innerHTML =
+        '<div class="meal-photo"><img src="' + esc(photo) + '" alt="' + esc(item.name) + '" loading="lazy">' +
+        '<button class="fav-btn" type="button" aria-label="Save ' + esc(item.name) + '" aria-pressed="false">' +
+        '<svg viewBox="0 0 24 24"><path d="' + heartPath + '"/></svg></button></div>' +
+        '<div class="meal-body"><h3>' + esc(item.name) + '</h3>' +
+        '<span class="from">' + esc(from) + "</span>" +
+        '<p class="meal-price">' + esc(item.priceLabel) + "</p>" +
+        description +
+        '<button class="select-item" type="button">Select Item</button></div>';
+
+      card.querySelector(".fav-btn").addEventListener("click", function () {
+        var selected = this.classList.toggle("selected");
+        this.setAttribute("aria-pressed", String(selected));
+      });
+      card.querySelector(".select-item").addEventListener("click", function () {
+        selectItem(card);
+      });
+
+      fragment.appendChild(card);
+      items.push(card);
+    });
+
+    grid.appendChild(fragment);
+    filterItems(new URLSearchParams(window.location.search).get("search") || "");
+  })();
+</script>
 <div id="site-footer"></div>
 </body>
 </html>
