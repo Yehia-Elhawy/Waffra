@@ -609,22 +609,6 @@
   =================================== -->
   
   <!-- ===================================
-       SELECT ITEM SIDE PANEL (slides in from the right, filled by the script)
-  =================================== -->
-  <div class="opt-overlay" id="opt-overlay"></div>
-  <aside class="opt-drawer" id="opt-drawer" aria-hidden="true" aria-label="Choose your options">
-    <div class="opt-head">
-      <div><h2 id="opt-title"></h2><span class="opt-from" id="opt-from"></span></div>
-      <button class="opt-close" id="opt-close" type="button" aria-label="Close">×</button>
-    </div>
-    <div class="opt-body" id="opt-body"></div>
-    <div class="opt-foot" id="opt-foot">
-      <div class="opt-total"><span id="opt-total-label">Total</span><strong id="opt-total">EGP 0</strong></div>
-      <button class="opt-add" id="opt-add" type="button">Add to Cart</button>
-    </div>
-  </aside>
-
-  <!-- ===================================
        CART DRAWER (slides in from the right)
   =================================== -->
   <div class="cart-overlay" id="cart-overlay"></div>
@@ -950,299 +934,15 @@
     renderCart();
 
 
-    /* ===================================
-       MENU SETTINGS
-       Live partner meals are added to MENU when they load (see the end
-       of this script). They need no custom option groups, so the drawer
-       simply confirms the meal and adds one box to the cart.
-    =================================== */
-    const MENU = {};
-
-
-    /* ===================================
-       SIDE PANEL: opens when "Select Item" is pressed
-    =================================== */
-    const optDrawer = document.getElementById("opt-drawer");
-    const optOverlay = document.getElementById("opt-overlay");
-    const optBody = document.getElementById("opt-body");
-    const optFoot = document.getElementById("opt-foot");
-    const optAdd = document.getElementById("opt-add");
-    const optTotal = document.getElementById("opt-total");
-    const optTotalLabel = document.getElementById("opt-total-label");
-
-    function openOptions() {
-      optDrawer.classList.add("open");
-      optOverlay.classList.add("open");
-      optDrawer.setAttribute("aria-hidden", "false");
-      document.body.classList.add("modal-open");
-      document.getElementById("opt-close").focus();
-
-      /* Start muted previews only after the drawer has become visible. */
-      requestAnimationFrame(function () {
-        optBody.querySelectorAll(".variant-media video").forEach(function (video) {
-          const attempt = video.play();
-          if (attempt && typeof attempt.catch === "function") {
-            attempt.catch(function () {
-              /* Hover/tap will retry playback if the browser delays autoplay. */
-            });
-          }
-        });
-      });
-    }
-
-    function closeOptions() {
-      optBody.querySelectorAll("video").forEach(function (v) { v.pause(); });
-      optDrawer.classList.remove("open");
-      optOverlay.classList.remove("open");
-      optDrawer.setAttribute("aria-hidden", "true");
-      if (!cartDrawer.classList.contains("open")) document.body.classList.remove("modal-open");
-    }
-
-    /* add to cart, close the panel and show the cart */
+    /* add to cart and show the cart */
     function addAndShowCart(item) {
       addToCart(item);
-      closeOptions();
       openCart();
     }
 
-    /* panel for cards with choices (spicy, ingredients, extras...) */
-    function renderCustom(meal, cfg) {
-      optFoot.style.display = "";
-      optTotalLabel.textContent = "Total";
-      optAdd.disabled = false;
-      const inputs = [];
-
-      if (cfg.groups.length === 0) {
-        optBody.appendChild(make("p", "opt-note", "This meal comes as one box. Press Add to Cart to continue."));
-      }
-
-      cfg.groups.forEach(function (group, gi) {
-        const box = make("div", "opt-group");
-        box.appendChild(make("h4", "", group.title));
-        if (group.note) box.appendChild(make("p", "opt-note", group.note));
-
-        const list = [];
-        group.options.forEach(function (opt, oi) {
-          const row = make("label", "opt-row" + (opt.fixed ? " fixed" : ""));
-          const input = document.createElement("input");
-          input.type = group.type === "single" ? "radio" : "checkbox";
-          if (group.type === "single") { input.name = "grp" + gi; input.checked = (oi === 0); }
-          if (group.type === "include") input.checked = true;
-          if (opt.fixed) input.disabled = true;
-          input.addEventListener("change", update);
-          row.appendChild(input);
-          row.appendChild(make("span", "opt-label", opt.label));
-          if (opt.tag) row.appendChild(make("span", "opt-tag", opt.tag));
-          if (opt.price) row.appendChild(make("span", "opt-price", "+" + money(opt.price)));
-          box.appendChild(row);
-          list.push(input);
-        });
-
-        inputs.push(list);
-        optBody.appendChild(box);
-      });
-
-      function collect() {
-        let price = meal.price;
-        const details = [];
-        cfg.groups.forEach(function (group, gi) {
-          group.options.forEach(function (opt, oi) {
-            const on = inputs[gi][oi].checked;
-            if (group.type === "single" && on) {
-              price += opt.price || 0;
-              if (!opt.silent) details.push(opt.label);
-            } else if (group.type === "add" && on) {
-              price += opt.price || 0;
-              details.push("+ " + opt.label.replace(/^Add (a |an )?/i, ""));
-            } else if (group.type === "include" && !on && !opt.fixed) {
-              details.push("No " + opt.label.toLowerCase());
-            }
-          });
-        });
-        return { price: price, details: details };
-      }
-
-      function update() {
-        const r = collect();
-        optTotal.textContent = money(r.price);
-        optAdd.textContent = "Add to Cart · " + money(r.price);
-      }
-
-      optAdd.onclick = function () {
-        const r = collect();
-        meal.price = r.price;
-        meal.details = r.details.join(" · ");
-        meal.id = meal.id + "|" + r.details.join(",").toLowerCase();
-        addAndShowCart(meal);
-      };
-
-      update();
-    }
-
-    /* panel for products with variants: tap a card to select it, tap again to unselect.
-       One shared "Add to Order" button sends every selected product to the cart. */
-    function renderVariants(meal, cfg) {
-      optFoot.style.display = "";
-      optBody.classList.add("variants-grid");
-      if (cfg.intro) optBody.appendChild(make("p", "opt-note", cfg.intro));
-
-      const chosen = {};   /* id -> true for every selected item */
-
-      function refreshFooter() {
-        let count = 0;
-        let total = 0;
-        cfg.variants.forEach(function (v) {
-          if (chosen[v.id]) { count++; total += v.price; }
-        });
-        optTotalLabel.textContent = "Selected (" + count + ")";
-        optTotal.textContent = money(total);
-        optAdd.textContent = count > 0
-          ? "Add to Order \u00b7 " + count + (count === 1 ? " item" : " items") + " \u00b7 " + money(total)
-          : "Add to Order";
-        optAdd.disabled = count === 0;
-      }
-
-      cfg.variants.forEach(function (v) {
-        const card = make("article", "variant");
-        card.tabIndex = 0;
-        card.setAttribute("role", "checkbox");
-        card.setAttribute("aria-checked", "false");
-        card.setAttribute("aria-label", v.name + ", " + money(v.price));
-
-        /* TOP: video (or picture) */
-        const media = make("div", "variant-media");
-        media.dataset.initial = v.name.charAt(0);
-
-        /* if the video can't load: show the product picture; if that fails too: a soft placeholder */
-        function showFallback() {
-          if (media.querySelector("img")) return;
-          const old = media.querySelector("video");
-          if (old) { old.pause(); old.remove(); }
-          const img = document.createElement("img");
-          img.src = v.img;
-          img.alt = v.name;
-          img.addEventListener("error", function () { img.remove(); media.classList.add("media-empty"); });
-          media.insertBefore(img, media.firstChild);
-        }
-
-        if (v.video) {
-          /* muted + looping + autoplay so the customer can see the product */
-          const video = document.createElement("video");
-          video.controls = false;
-          video.muted = true;
-          video.defaultMuted = true;
-          video.autoplay = true;
-          video.loop = true;
-          video.playsInline = true;
-          video.preload = "auto";
-          video.poster = v.img;
-          video.setAttribute("aria-hidden", "true");
-
-          const src = document.createElement("source");
-          src.src = v.video;
-          src.type = "video/mp4";
-          src.addEventListener("error", showFallback);
-          video.appendChild(src);
-          video.addEventListener("error", showFallback);
-
-          media.appendChild(video);
-          card.addEventListener("mouseenter", function () {
-            const vd = media.querySelector("video");
-            if (vd && vd.paused) { const t = vd.play(); if (t && t.catch) t.catch(function () {}); }
-          });
-        } else {
-          const img = document.createElement("img");
-          img.src = v.img;
-          img.alt = v.name;
-          img.addEventListener("error", function () { img.remove(); media.classList.add("media-empty"); });
-          media.appendChild(img);
-        }
-
-        media.appendChild(make("span", "variant-check", "\u2713"));
-
-        /* BOTTOM: name, description, details, price */
-        const body = make("div", "variant-body");
-        body.appendChild(make("h3", "", v.name));
-        if (v.desc) body.appendChild(make("p", "desc", v.desc));
-        const foot = make("div", "variant-foot");
-        if (v.detail) foot.appendChild(make("span", "detail", v.detail));
-        foot.appendChild(make("strong", "variant-price", money(v.price)));
-        body.appendChild(foot);
-
-        function toggle() {
-          const on = !chosen[v.id];
-          chosen[v.id] = on;
-          card.classList.toggle("selected", on);
-          card.setAttribute("aria-checked", on ? "true" : "false");
-          refreshFooter();
-        }
-
-        card.addEventListener("click", toggle);
-        card.addEventListener("keydown", function (event) {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            toggle();
-          }
-        });
-
-        card.appendChild(media);
-        card.appendChild(body);
-        optBody.appendChild(card);
-      });
-
-      /* Add to Order: every selected item goes to the cart with its own name, price, picture and details */
-      optAdd.onclick = function () {
-        let added = 0;
-        cfg.variants.forEach(function (v) {
-          if (!chosen[v.id]) return;
-          addToCart({
-            id: v.id,
-            name: v.name,
-            from: meal.from,
-            price: v.price,
-            img: v.img,
-            qty: 1,
-            mode: DEFAULT_MODE,
-            details: v.detail || ""
-          });
-          added++;
-        });
-        if (added === 0) return;
-        closeOptions();
-        openCart();
-      };
-
-      refreshFooter();
-    }
-
-    function selectItem(card) {
-      const cfg = MENU[card.dataset.meal];
-      if (!cfg) return;
-      const meal = mealFromCard(card);
-
-      document.getElementById("opt-title").textContent = meal.name;
-      document.getElementById("opt-from").textContent = meal.from;
-      optBody.innerHTML = "";
-      optBody.classList.remove("variants-grid");
-      optDrawer.classList.toggle("wide", !!cfg.variants);
-      optBody.scrollTop = 0;
-
-      if (cfg.variants) renderVariants(meal, cfg);
-      else renderCustom(meal, cfg);
-
-      openOptions();
-    }
-
-    document.querySelectorAll(".meal-card .select-item").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        selectItem(btn.closest(".meal-card"));
-      });
-    });
-
 
     /* LIVE PARTNER MENU: meals uploaded in business-admin.html.
-       They use the same card markup so search, favourites, cart and
-       checkout all work without any extra wiring. */
+       Clicking Add to Cart adds the meal directly to the cart without an empty options drawer. */
     (async function () {
       var feedEmpty = document.getElementById("meal-feed-empty");
 
@@ -1265,9 +965,6 @@
 
       liveItems.forEach(function (item) {
         var key = "live-" + item.id;
-        // An empty group set means "no custom choices" in the options drawer.
-        MENU[key] = { groups: [] };
-
         var card = document.createElement("article");
         card.className = "meal-card live-meal";
         card.dataset.meal = key;
@@ -1286,14 +983,14 @@
           '<span class="from">' + esc(from) + "</span>" +
           '<p class="meal-price">' + esc(item.priceLabel) + "</p>" +
           description +
-          '<button class="select-item" type="button">Select Item</button></div>';
+          '<button class="select-item" type="button">Add to Cart</button></div>';
 
         card.querySelector(".fav-btn").addEventListener("click", function () {
           var selected = this.classList.toggle("selected");
           this.setAttribute("aria-pressed", String(selected));
         });
         card.querySelector(".select-item").addEventListener("click", function () {
-          selectItem(card);
+          addAndShowCart(mealFromCard(card));
         });
         fragment.appendChild(card);
         items.push(card);
@@ -1303,13 +1000,9 @@
       filterItems(heroInput.value || "");
     })();
 
-    document.getElementById("opt-close").addEventListener("click", closeOptions);
-    optOverlay.addEventListener("click", closeOptions);
-
     document.addEventListener("keydown", function (event) {
       if (event.key !== "Escape") return;
-      if (optDrawer.classList.contains("open")) closeOptions();
-      else if (cartDrawer.classList.contains("open")) closeCart();
+      if (cartDrawer.classList.contains("open")) closeCart();
     });
 
 

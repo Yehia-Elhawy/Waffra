@@ -1314,10 +1314,28 @@
         };
       }
 
-      // After an order is placed: empty what was bought (the whole cart, or only the "Donate now" items)
+      // After an order is placed: empty what was bought (the whole cart, or only the checked-out items)
       function clearCart() {
         try {
-          if (source() === "cart") localStorage.removeItem("wafra_cart");
+          if (source() === "cart") {
+            localStorage.removeItem("wafra_cart");
+          } else {
+            const paidItems = readLocal("wafra_checkout") || [];
+            const existingCart = readLocal("wafra_cart") || [];
+            if (existingCart.length && paidItems.length) {
+              const remaining = existingCart.slice();
+              paidItems.forEach(function (paid) {
+                const pMode = paid.mode === "donate" ? "donate" : "buy";
+                const idx = remaining.findIndex(function (c) {
+                  const cMode = c.mode === "donate" ? "donate" : "buy";
+                  return String(c.id) === String(paid.id) && cMode === pMode;
+                });
+                if (idx !== -1) remaining.splice(idx, 1);
+              });
+              if (remaining.length) localStorage.setItem("wafra_cart", JSON.stringify(remaining));
+              else localStorage.removeItem("wafra_cart");
+            }
+          }
           ["wafra_checkout", "wafra_checkout_order", "wafra_checkout_donation", "wafra_checkout_source"].forEach(function (k) { localStorage.removeItem(k); });
           sessionStorage.removeItem("wafraDonationChoice");
           sessionStorage.removeItem("wafraDeliveryNotes");

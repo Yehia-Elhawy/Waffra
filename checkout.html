@@ -72,6 +72,7 @@
     img{ display: block; max-width: 100%; }
     a{ color: inherit; text-decoration: none; }
     button{ font-family: inherit; cursor: pointer; }
+    [hidden]{ display: none !important; }
 
     .container{
       width: min(1200px, calc(100% - 48px));
@@ -279,6 +280,83 @@
     /* =====================================================================
        6. CHECKOUT: SECTION HEADERS
     ===================================================================== */
+
+    .checkout-split{
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 38px;
+      align-items: start;
+    }
+
+    .checkout-section{ min-width: 0; }
+    .checkout-split .checkout-section + .checkout-section{
+      margin-top: 0;
+      padding-left: 38px;
+      border-left: 1px solid var(--sage);
+    }
+
+    .checkout-split .summary-box{
+      width: 100%;
+      margin: 22px 0 0;
+    }
+
+    .checkout-split .form-grid{
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .section-pay{
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 1px solid var(--sage);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .section-pay .main-button{
+      width: 100%;
+      min-height: 54px;
+    }
+
+    .main-button:disabled{
+      opacity: .45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .destination.is-locked .option-grid{
+      opacity: .55;
+    }
+
+    .option-card:disabled{
+      cursor: not-allowed;
+      transform: none;
+      border-color: var(--sage);
+      background: var(--cream-dark);
+      box-shadow: none;
+    }
+
+    .option-card:disabled:hover{
+      transform: none;
+      border-color: var(--sage);
+    }
+
+    .option-lock-tag{
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--sage);
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      vertical-align: middle;
+    }
 
     .checkout-section + .checkout-section{ margin-top: 64px; }
 
@@ -863,6 +941,19 @@
 
     
 
+    @media (max-width: 980px){
+      .checkout-split{
+        grid-template-columns: 1fr;
+        gap: 44px;
+      }
+      .checkout-split .checkout-section + .checkout-section{
+        padding-left: 0;
+        border-left: none;
+        padding-top: 40px;
+        border-top: 1px solid var(--sage);
+      }
+    }
+
     @media (max-width: 768px){
       
 
@@ -969,6 +1060,8 @@
         <p class="demo-payment-note" role="note"><strong>Demo payment, no real money.</strong> This is a graduation project; no payment gateway is connected.</p>
 
 
+        <div class="checkout-split">
+
         <!-- ===========================================================
              A. ORDER FOR MYSELF
              Items are rendered by JS (section 5) from the "cart" data.
@@ -1035,6 +1128,11 @@
             <p class="info-note">Delivery fees will be calculated according to the applicable delivery rules.</p>
           </div>
 
+          <div class="section-pay">
+            <button type="button" class="main-button" id="pay-personal-btn">Proceed to Payment →</button>
+            <p class="actions-hint" id="pay-personal-hint" style="margin-top:0;text-align:center">Pay for your personal order.</p>
+          </div>
+
         </section>
 
 
@@ -1065,7 +1163,7 @@
           </div>
 
           <!-- Where should the donation go? -->
-          <div class="destination">
+          <div class="destination" id="donation-destination">
             <h3>Where Would You Like Your Donation to Go?</h3>
             <p>Choose a charity you’d like to support, or let Wafra select a suitable organization for your donation.</p>
 
@@ -1074,7 +1172,7 @@
               <button type="button" class="option-card" role="radio" aria-checked="false" data-option="own">
                 <span class="radio-dot"></span>
                 <div>
-                  <b>I’ll Choose a Charity</b>
+                  <b>I’ll Choose a Charity <em class="option-lock-tag" hidden>Locked</em></b>
                   <span>Select the charitable organization you’d like your donated meals to support.</span>
                 </div>
               </button>
@@ -1082,7 +1180,7 @@
               <button type="button" class="option-card selected" role="radio" aria-checked="true" data-option="wafra">
                 <span class="radio-dot"></span>
                 <div>
-                  <b>Let Wafra Choose</b>
+                  <b>Let Wafra Choose <em class="option-lock-tag" hidden>Locked</em></b>
                   <span>Let Wafra select a suitable charitable organization for your donated meals.</span>
                 </div>
               </button>
@@ -1107,7 +1205,14 @@
             </div>
           </div>
 
+          <div class="section-pay">
+            <button type="button" class="main-button" id="pay-donation-btn">Proceed to Payment →</button>
+            <p class="actions-hint" id="pay-donation-hint" style="margin-top:0;text-align:center">Pay for your donated meals.</p>
+          </div>
+
         </section>
+
+        </div><!-- /.checkout-split -->
 
       </div>
     </section>
@@ -1349,6 +1454,8 @@
       return subtotal;
     }
 
+    var syncCheckoutControls = function () {};
+
     // Redraws everything
     function render() {
 
@@ -1361,6 +1468,7 @@
 
       // Save the cart so the meals pages + payment pages see the same items
       saveCart();
+      syncCheckoutControls();
     }
 
     // One click listener for every + / − / Remove button
@@ -1407,6 +1515,8 @@
     (function () {
 
       const cards    = document.querySelectorAll(".option-card");
+      const destBox  = document.getElementById("donation-destination");
+      const lockTags = document.querySelectorAll(".option-lock-tag");
       const status   = document.getElementById("option-status");
       const field    = document.getElementById("charity-field");
       const select   = document.getElementById("charity-select");
@@ -1414,6 +1524,10 @@
       const current  = document.getElementById("charity-current");
       const list     = document.getElementById("charity-list");
       const payButton = document.getElementById("pay-button");
+      const payPersonalBtn  = document.getElementById("pay-personal-btn");
+      const payPersonalHint = document.getElementById("pay-personal-hint");
+      const payDonationBtn  = document.getElementById("pay-donation-btn");
+      const payDonationHint = document.getElementById("pay-donation-hint");
 
       let mode = "wafra";      // "wafra" or "own"
       let chosen = null;       // the selected charity object
@@ -1471,6 +1585,7 @@
       // "I'll Choose a Charity" / "Let Wafra Choose"
       cards.forEach(function (card) {
         card.addEventListener("click", function () {
+          if (cart.donation.length === 0 || card.disabled) return;
 
           cards.forEach(function (c) {
             c.classList.remove("selected");
@@ -1492,6 +1607,7 @@
 
       // Open / close the dropdown
       trigger.addEventListener("click", function () {
+        if (cart.donation.length === 0) return;
         list.hidden ? openList() : closeList();
       });
 
@@ -1520,7 +1636,7 @@
       // Click outside / Esc closes the dropdown
       document.addEventListener("click", function (event) {
         // (clicks on the option cards / pay button open the list themselves)
-        if (select.contains(event.target) || event.target.closest(".option-card, #pay-button")) return;
+        if (select.contains(event.target) || event.target.closest(".option-card, #pay-button, #pay-donation-btn")) return;
         closeList();
       });
 
@@ -1534,8 +1650,21 @@
         const savedId = saved && saved.charity ? (saved.charity.id || saved.charity) : null;
         const savedOption = savedId ? list.querySelector('[data-id="' + savedId + '"]') : null;
         if (saved && saved.mode === "own") {
-          document.querySelector('.option-card[data-option="own"]').click();
-          if (savedOption) savedOption.click();
+          mode = "own";
+          cards.forEach(function (c) {
+            var on = c.dataset.option === "own";
+            c.classList.toggle("selected", on);
+            c.setAttribute("aria-checked", String(on));
+          });
+          if (savedOption) {
+            chosen = charities.find(function (c) { return c.id === savedId; }) || null;
+            if (chosen) {
+              savedOption.classList.add("selected");
+              savedOption.setAttribute("aria-selected", "true");
+              current.classList.remove("placeholder");
+              current.innerHTML = logoHTML(chosen) + nameHTML(chosen);
+            }
+          }
         }
       } catch (e) {}
 
@@ -1545,6 +1674,73 @@
       notes.addEventListener("input", function () {
         try { sessionStorage.setItem("wafraDeliveryNotes", JSON.stringify(notes.value)); } catch (e) {}
       });
+
+      function goSingleSectionPayment(itemsList, isDonation) {
+        try {
+          localStorage.setItem("wafra_checkout", JSON.stringify(itemsList));
+          localStorage.setItem("wafra_checkout_order", JSON.stringify(isDonation ? [] : itemsList));
+          localStorage.setItem("wafra_checkout_donation", JSON.stringify(isDonation ? itemsList : []));
+          localStorage.setItem("wafra_checkout_source", "direct");
+        } catch (e) {}
+        window.location.href = "payment.html";
+      }
+
+      syncCheckoutControls = function () {
+        const hasPersonal = cart.personal.length > 0;
+        const hasDonation = cart.donation.length > 0;
+
+        if (payPersonalBtn) payPersonalBtn.disabled = !hasPersonal;
+        if (payPersonalHint) {
+          payPersonalHint.textContent = hasPersonal
+            ? "Proceed to pay for your personal order."
+            : "Add meals to Order for Myself to proceed to payment.";
+        }
+
+        if (payDonationBtn) payDonationBtn.disabled = !hasDonation;
+        if (payDonationHint) {
+          payDonationHint.textContent = hasDonation
+            ? "Proceed to pay for your donated meals."
+            : "Add donation meals to proceed to payment.";
+        }
+
+        if (destBox) destBox.classList.toggle("is-locked", !hasDonation);
+        cards.forEach(function (c) {
+          c.disabled = !hasDonation;
+          c.setAttribute("aria-disabled", String(!hasDonation));
+        });
+        lockTags.forEach(function (t) { t.hidden = hasDonation; });
+
+        if (!hasDonation) {
+          field.hidden = true;
+          select.classList.remove("error");
+          closeList();
+          status.textContent = "🔒 Locked — add at least one meal to Donate Meals to choose where your donation goes.";
+        } else {
+          field.hidden = (mode !== "own");
+          updateStatus();
+        }
+      };
+
+      if (payPersonalBtn) {
+        payPersonalBtn.addEventListener("click", function () {
+          if (!cart.personal.length) return;
+          goSingleSectionPayment(cart.personal, false);
+        });
+      }
+
+      if (payDonationBtn) {
+        payDonationBtn.addEventListener("click", function () {
+          if (!cart.donation.length) return;
+          if (mode === "own" && !chosen) {
+            select.classList.add("error");
+            openList();
+            status.textContent = "Please choose a charity before proceeding to payment.";
+            field.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+          }
+          goSingleSectionPayment(cart.donation, true);
+        });
+      }
 
       // Can't continue to payment with an empty cart,
       // or if "I'll Choose" is selected without a charity
@@ -1560,10 +1756,17 @@
           openList();
           status.textContent = "Please choose a charity before proceeding to payment.";
           field.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
         }
+        try {
+          localStorage.setItem("wafra_checkout_source", "cart");
+          localStorage.setItem("wafra_checkout", JSON.stringify(cart.personal.concat(cart.donation)));
+          localStorage.setItem("wafra_checkout_order", JSON.stringify(cart.personal));
+          localStorage.setItem("wafra_checkout_donation", JSON.stringify(cart.donation));
+        } catch (e) {}
       });
 
-      updateStatus();
+      syncCheckoutControls();
 
     })();
 
