@@ -41,6 +41,19 @@
 
       <section class="panel" style="margin-bottom:22px">
         <div class="panel-head">
+          <div><h2 class="panel-title">Open surplus pool</h2><p class="panel-sub">Surplus batches open to any verified charity. Claim one to accept it.</p></div>
+          <span class="tag" id="open-count">0 open</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Donation</th><th>Business</th><th>Items</th><th>Meals</th><th>Created</th><th>Action</th></tr></thead>
+            <tbody id="open-donations-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-bottom:22px">
+        <div class="panel-head">
           <div><h2 class="panel-title">Donations</h2><p class="panel-sub">New requests appear at the top with the donor and pickup details.</p></div>
           <span class="tag" id="new-count">0 new</span>
         </div>
@@ -106,12 +119,29 @@
 
       var A = window.WafraAdmin;
       var charity = null;
+      var partners = [];
+      var openDonations = [];
       var donations = [];
       var deliveries = [];
       var directory = {};
       var filter = "all";
       var NEXT = { pending: "accepted", accepted: "picked_up" };
       var NEXT_LABEL = { pending: "Accept", accepted: "Mark picked up" };
+
+      function mealTotal(donation) {
+        return (donation.donation_items || []).reduce(function (sum, item) {
+          return sum + Number(item.quantity || 0);
+        }, 0);
+      }
+
+      function donorDisplay(row) {
+        if (row.partner_id) {
+          var biz = partners.find(function (p) { return String(p.id) === String(row.partner_id); });
+          if (biz) return biz.business_name + (biz.city ? " (" + biz.city + ")" : "");
+        }
+        var donor = directory[String(row.donor_user_id)];
+        return donor ? (donor.name || donor.email) : ((row.donor_type || "Donor").replace(/_/g, " "));
+      }
 
       function itemNames(donation) {
         var items = donation.donation_items || [];
@@ -130,6 +160,8 @@
 
       async function load() {
         charity = null;
+        partners = [];
+        openDonations = [];
         donations = [];
         deliveries = [];
 
@@ -142,23 +174,33 @@
         if (!charityResult.rows.length) return;
         charity = charityResult.rows[0];
 
-        var donationResult = await A.fetchRows(
-          "donations",
-          "id,donor_user_id,donor_type,charity_id,status,created_at,donation_items(quantity,menu_item_id,menu_items(name))",
-          { charity_id: charity.id }
-        );
-        if (donationResult.error) A.reportError(donationResult.error, "Donations load");
-        else donations = donationResult.rows;
+        var results = await Promise.all([
+          A.fetchRows(
+            "donations",
+            "id,donor_user_id,donor_type,partner_id,charity_id,status,created_at,donation_items(quantity,menu_item_id,menu_items(name))",
+            null
+          ),
+          A.fetchRows(
+            "deliveries",
+            "id,donation_id,charity_id,beneficiaries_count,proof_image_url,delivered_at,notes",
+            { charity_id: charity.id }
+          ),
+          A.fetchRows("partners", "id,business_name,city", { is_verified: true })
+        ]);
 
-        var deliveryResult = await A.fetchRows(
-          "deliveries",
-          "id,donation_id,charity_id,beneficiaries_count,proof_image_url,delivered_at,notes",
-          { charity_id: charity.id }
-        );
-        if (deliveryResult.error) A.reportError(deliveryResult.error, "Deliveries load");
-        else deliveries = deliveryResult.rows;
+        if (results[0].error) A.reportError(results[0].error, "Donations load");
+        else {
+          var allDonations = results[0].rows || [];
+          openDonations = allDonations.filter(function (row) { return row.charity_id == null && row.status === "pending"; });
+          donations = allDonations.filter(function (row) { return String(row.charity_id) === String(charity.id); });
+        }
 
-        directory = await A.directory(donations.map(function (row) { return row.donor_user_id; }).filter(Boolean));
+        if (results[1].error) A.reportError(results[1].error, "Deliveries load");
+        else deliveries = results[1].rows;
+
+        if (!results[2].error) partners = results[2].rows;
+
+        directory = await A.directory(donations.concat(openDonations).map(function (row) { return row.donor_user_id; }).filter(Boolean));
       }
 
       function renderKpis() {
@@ -177,6 +219,30 @@
         ]);
       }
 
+      function renderOpenPool() {
+        var body = document.getElementById("open-donations-body");
+        var countEl = document.getElementById("open-count");
+        if (countEl) countEl.textContent = openDonations.length + " open";
+        if (!body) return;
+        if (!openDonations.length) {
+          body.innerHTML = A.emptyRow(6, charity ? "No open surplus batches right now." : "Complete charity signup to view open surplus batches.");
+          return;
+        }
+        var sorted = openDonations.slice().sort(function (a, b) {
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+        });
+        body.innerHTML = sorted.map(function (row) {
+          return `<tr>
+            <td class="cell-title">DN-${String(row.id).padStart(4, "0")}</td>
+            <td>${A.esc(donorDisplay(row))}</td>
+            <td>${A.esc(itemNames(row))}</td>
+            <td><strong>${mealTotal(row)}</strong></td>
+            <td>${A.esc(A.timeAgo(row.created_at))}</td>
+            <td><button class="btn small solid" type="button" data-claim="${row.id}"${charity && !charity.is_verified ? " disabled" : ""}>Claim &amp; Accept</button></td>
+          </tr>`;
+        }).join("");
+      }
+
       function renderDonations() {
         var body = document.getElementById("donations-body");
         var rows = donations.filter(function (row) { return filter === "all" || row.status === filter; });
@@ -193,8 +259,7 @@
               : (row.status === "rejected" ? '<span class="muted">Declined</span>' : A.badge(row.status)));
           var reject = row.status === "pending"
             ? ' <button class="btn small danger" type="button" data-reject="' + row.id + '">Decline</button>' : "";
-          var donor = directory[String(row.donor_user_id)];
-          var donorLabel = donor ? (donor.name || donor.email) : ((row.donor_type || "Donor").replace(/_/g, " "));
+          var donorLabel = donorDisplay(row);
           var proof = deliveryFor(row.id);
           return `<tr>
             <td class="cell-title">DN-${String(row.id).padStart(4, "0")}</td>
@@ -255,6 +320,7 @@
 
       function renderAll() {
         renderKpis();
+        renderOpenPool();
         renderDonations();
         renderDeliveryForm();
         renderProfile();
@@ -269,6 +335,23 @@
       }
 
       document.addEventListener("click", async function (event) {
+        var claimBtn = event.target.closest("[data-claim]");
+        if (claimBtn) {
+          var claimId = Number(claimBtn.getAttribute("data-claim"));
+          claimBtn.disabled = true;
+          var claimResult = await A.callRpc("wafra_claim_open_donation", { p_donation_id: claimId });
+          if (!claimResult.ok) {
+            A.reportError(claimResult.error, "Claim surplus batch");
+            await load();
+            renderAll();
+            return;
+          }
+          A.toast("DN-" + String(claimId).padStart(4, "0") + " claimed and accepted.");
+          await load();
+          renderAll();
+          return;
+        }
+
         var filterBtn = event.target.closest("[data-filter]");
         if (filterBtn) {
           filter = filterBtn.getAttribute("data-filter");

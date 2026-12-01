@@ -121,7 +121,7 @@
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Donation</th><th>Donor</th><th>Charity</th><th>Items</th><th>Status</th><th>Created</th></tr></thead>
+            <thead><tr><th>Donation</th><th>Donor</th><th>Charity</th><th>Items</th><th>Status</th><th>Created</th><th>Action</th></tr></thead>
             <tbody id="donations-body"></tbody>
           </table>
         </div>
@@ -202,7 +202,7 @@
           A.fetchRows("users", "id,name,email,role,phone,created_at,is_active"),
           A.fetchRows("menu_items", "id,partner_id,name,price,stock_quantity,is_available"),
           A.fetchRows("orders", "id,customer_id,partner_id,order_type,status,total_amount,created_at,payments(status,amount),order_items(quantity,unit_price,menu_item_id)"),
-          A.fetchRows("donations", "id,donor_user_id,donor_type,charity_id,status,created_at,donation_items(quantity,menu_item_id)"),
+          A.fetchRows("donations", "id,donor_user_id,donor_type,partner_id,charity_id,status,created_at,donation_items(quantity,menu_item_id)"),
           A.fetchRows("deliveries", "id,donation_id,charity_id,beneficiaries_count,proof_image_url,delivered_at"),
           A.fetchRows("payments", "id,order_id,method,amount,status,paid_at,transaction_ref,idempotency_key")
         ]);
@@ -349,19 +349,44 @@
 
       function renderDonations() {
         var body = document.getElementById("donations-body");
-        if (!donations.length) { body.innerHTML = A.emptyRow(6, "No donations in Supabase yet."); return; }
-        body.innerHTML = donations.slice().sort(function (a, b) {
+        if (!donations.length) { body.innerHTML = A.emptyRow(7, "No donations in Supabase yet."); return; }
+        var verifiedCharities = charities.filter(function (c) { return !!c.is_verified; });
+        var sorted = donations.slice().sort(function (a, b) {
+          var aOpen = !a.charity_id && a.status === "pending" ? 1 : 0;
+          var bOpen = !b.charity_id && b.status === "pending" ? 1 : 0;
+          if (aOpen !== bOpen) return bOpen - aOpen;
           return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
-        }).slice(0, 8).map(function (row) {
+        });
+        body.innerHTML = sorted.slice(0, 12).map(function (row) {
           var charityRow = byId(charities, row.charity_id);
-          var donorLabel = row.donor_type ? String(row.donor_type).replace(/_/g, " ") : "Donor";
+          var partnerRow = row.partner_id ? byId(partners, row.partner_id) : null;
+          var donorLabel = partnerRow
+            ? partnerRow.business_name
+            : labelForUser(row.donor_user_id, row.donor_type ? String(row.donor_type).replace(/_/g, " ") : "Donor");
+          var charityCell = row.charity_id
+            ? A.esc(charityRow ? (charityRow.name || "Charity") : ("Charity #" + row.charity_id))
+            : '<span class="badge open">Open to all</span>';
+          var actionCell = !row.charity_id && row.status === "pending"
+            ? (verifiedCharities.length
+                ? '<div class="assign-control">' +
+                    '<select data-assign-select="' + row.id + '" aria-label="Choose charity for DN-' + String(row.id).padStart(4, "0") + '">' +
+                      '<option value="">Pick charity…</option>' +
+                      verifiedCharities.map(function (c) {
+                        return '<option value="' + c.id + '">' + A.esc(c.name) + (c.city ? " · " + A.esc(c.city) : "") + "</option>";
+                      }).join("") +
+                    "</select>" +
+                    '<button class="btn small solid" type="button" data-assign-donation="' + row.id + '">Assign</button>' +
+                  "</div>"
+                : '<span class="muted">No verified charities</span>')
+            : '<span class="muted">—</span>';
           return `<tr>
             <td class="cell-title">DN-${String(row.id).padStart(4, "0")}</td>
-            <td>${A.esc(labelForUser(row.donor_user_id, donorLabel))}</td>
-            <td>${A.esc(charityRow ? (charityRow.name || "Charity") : "—")}</td>
+            <td>${A.esc(donorLabel)}</td>
+            <td>${charityCell}</td>
             <td>${A.esc(itemList(row.donation_items, menu))}</td>
             <td>${A.badge(row.status)}</td>
             <td>${A.esc(A.timeAgo(row.created_at))}</td>
+            <td>${actionCell}</td>
           </tr>`;
         }).join("");
       }
@@ -506,6 +531,26 @@
           reviewBtn.disabled = true;
           await openReview(reviewBtn.getAttribute("data-review"));
           reviewBtn.disabled = false;
+          return;
+        }
+
+        var assignBtn = event.target.closest("[data-assign-donation]");
+        if (assignBtn) {
+          var donationId = Number(assignBtn.getAttribute("data-assign-donation"));
+          var select = document.querySelector('[data-assign-select="' + donationId + '"]');
+          var charityId = select ? Number(select.value) : 0;
+          if (!charityId) { A.toast("Pick a verified charity first.", "error"); return; }
+          assignBtn.disabled = true;
+          var assignRes = await A.callRpc("wafra_assign_donation_charity", { p_donation_id: donationId, p_charity_id: charityId });
+          if (!assignRes.ok) {
+            A.reportError(assignRes.error, "Charity assignment");
+            assignBtn.disabled = false;
+            return;
+          }
+          var assignedCharity = byId(charities, charityId);
+          A.toast("DN-" + String(donationId).padStart(4, "0") + " assigned to " + (assignedCharity ? assignedCharity.name : "charity") + ".");
+          await load();
+          renderAll();
           return;
         }
 

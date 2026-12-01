@@ -53,18 +53,59 @@
 
       <section class="kpi-grid" id="kpi-grid" aria-label="Business key figures"></section>
 
+      <div class="split">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Surplus donations</h2>
+              <p class="panel-sub">Build a donation bulk from your menu and send it to a charity or open it to all.</p>
+            </div>
+            <button class="btn solid" type="button" id="open-donate-picker">+ Add to donate</button>
+          </div>
+          <div class="panel-body" id="donation-bulk-body"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Surplus impact</h2>
+              <p class="panel-sub">Meals from your surplus donations once delivered to beneficiaries.</p>
+            </div>
+            <div class="actions" role="group" aria-label="Chart range">
+              <button class="filter-btn active" type="button" data-chart-view="month">This month</button>
+              <button class="filter-btn" type="button" data-chart-view="six_months">6 months</button>
+            </div>
+          </div>
+          <div class="panel-body" id="surplus-chart-body"></div>
+        </section>
+      </div>
+
       <section class="panel" style="margin-bottom:22px">
         <div class="panel-head">
-          <div><h2 class="panel-title">Incoming orders</h2><p class="panel-sub">Accept new orders and advance their preparation status.</p></div>
-          <span class="tag" id="new-count">0 new</span>
+          <div>
+            <h2 class="panel-title">Your surplus donations</h2>
+            <p class="panel-sub">Track every surplus batch from creation through charity delivery.</p>
+          </div>
+          <span class="tag" id="surplus-count">0 batches</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Donation</th><th>Charity</th><th>Items</th><th>Meals</th><th>Status</th><th>Updated</th></tr></thead>
+            <tbody id="surplus-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-bottom:22px">
+        <div class="panel-head">
+          <div><h2 class="panel-title">Incoming orders</h2><p class="panel-sub">Complete confirmed customer orders or cancel them if unavailable.</p></div>
+          <span class="tag" id="confirmed-count">0 confirmed</span>
         </div>
         <div class="toolbar" role="group" aria-label="Filter business orders">
           <button class="filter-btn active" type="button" data-filter="all">All</button>
-          <button class="filter-btn" type="button" data-filter="pending">New</button>
           <button class="filter-btn" type="button" data-filter="confirmed">Confirmed</button>
-          <button class="filter-btn" type="button" data-filter="preparing">Preparing</button>
-          <button class="filter-btn" type="button" data-filter="ready">Ready</button>
           <button class="filter-btn" type="button" data-filter="completed">Completed</button>
+          <button class="filter-btn" type="button" data-filter="cancelled">Cancelled</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -143,6 +184,66 @@
     </div>
   </main>
 
+  <dialog class="dialog-box" id="donate-picker-dialog" aria-labelledby="picker-title">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">DONATION BULK</p>
+        <h2 id="picker-title">Add meals from your menu</h2>
+      </div>
+      <button class="btn" type="button" id="picker-close">Close</button>
+    </div>
+    <div class="dialog-body">
+      <div class="field">
+        <label for="picker-search">Search your menu</label>
+        <input id="picker-search" type="search" placeholder="Filter by meal name…">
+      </div>
+      <div class="picker-list" id="picker-list"></div>
+    </div>
+    <div class="dialog-foot">
+      <span class="muted" id="picker-summary">0 meals selected</span>
+      <button class="btn solid" type="button" id="picker-done">Done</button>
+    </div>
+  </dialog>
+
+  <dialog class="dialog-box" id="donate-submit-dialog" aria-labelledby="donate-submit-title">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">DONATE SURPLUS</p>
+        <h2 id="donate-submit-title">Choose a charity</h2>
+      </div>
+      <button class="btn" type="button" id="donate-submit-close">Close</button>
+    </div>
+    <form id="donate-submit-form">
+      <div class="dialog-body">
+        <div class="charity-choices">
+          <label class="charity-option">
+            <input type="radio" name="charity_mode" value="open" checked>
+            <div>
+              <strong>Open to all (Let Wafra choose)</strong>
+              <span>Any verified charity can claim this surplus batch, and Wafra admin can also assign it.</span>
+            </div>
+          </label>
+          <label class="charity-option">
+            <input type="radio" name="charity_mode" value="specific">
+            <div>
+              <strong>Choose a specific charity</strong>
+              <span>Send this donation request directly to one verified charity.</span>
+            </div>
+          </label>
+        </div>
+        <div class="field" id="specific-charity-wrap" hidden>
+          <label for="donate-charity-select">Verified charity</label>
+          <select id="donate-charity-select"></select>
+        </div>
+        <div class="mode-banner live" id="donate-summary-box" style="margin-bottom:0"></div>
+      </div>
+      <div class="dialog-foot">
+        <button class="btn" type="button" id="donate-submit-cancel">Back</button>
+        <button class="btn solid" type="submit" id="confirm-donate-btn">Confirm &amp; donate surplus</button>
+      </div>
+    </form>
+  </dialog>
+
   <div id="site-footer"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -156,14 +257,18 @@
       var partner = null;
       var menu = [];
       var orders = [];
+      var charities = [];
+      var donations = [];
+      var donationBulk = [];
+      var deductStock = true;
+      var chartView = "month";
       var directory = {};
       var filter = "all";
       var editingMenuId = null;
       var editingImagePath = null;
       var menuActivity = [];
       var MENU_BUCKET = "menu-images";
-      var NEXT = { pending: "confirmed", confirmed: "preparing", preparing: "ready", ready: "completed" };
-      var NEXT_LABEL = { pending: "Accept", confirmed: "Start preparing", preparing: "Mark ready", ready: "Complete" };
+      var VISIBLE_ORDER_STATUSES = ["confirmed", "completed", "cancelled"];
 
       function itemNames(order) {
         var items = order.order_items || [];
@@ -266,30 +371,119 @@
         A.toast(partner.reviewed_at ? "Your application still needs attention." : "Your application is still pending review.");
       }
 
+      function donationMealTotal(donation) {
+        return (donation.donation_items || []).reduce(function (sum, item) {
+          return sum + Number(item.quantity || 0);
+        }, 0);
+      }
+
+      function donationDeliveredDate(donation) {
+        var delivery = A.asList(donation.deliveries)[0];
+        return (delivery && delivery.delivered_at) || donation.created_at;
+      }
+
+      function donationItemNames(donation) {
+        var items = donation.donation_items || [];
+        if (!items.length) return "—";
+        return items.map(function (item) {
+          var embedded = item.menu_items;
+          var first = Array.isArray(embedded) ? embedded[0] : embedded;
+          var found = first || menu.find(function (row) { return String(row.id) === String(item.menu_item_id); });
+          return (item.quantity || 1) + " × " + (found ? found.name : "Menu item #" + item.menu_item_id);
+        }).join(", ");
+      }
+
+      function deliveredThisMonthTotals() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = now.getMonth();
+        var meals = 0;
+        var batches = 0;
+        donations.forEach(function (row) {
+          if (row.status !== "delivered") return;
+          var dt = new Date(donationDeliveredDate(row));
+          if (!isNaN(dt.getTime()) && dt.getFullYear() === y && dt.getMonth() === m) {
+            meals += donationMealTotal(row);
+            batches += 1;
+          }
+        });
+        return { meals: meals, batches: batches };
+      }
+
+      function bulkEntryFor(menuId) {
+        return donationBulk.find(function (item) { return String(item.menu_item_id) === String(menuId); }) || null;
+      }
+
+      function setBulkQuantity(menuId, qty) {
+        var item = menu.find(function (row) { return String(row.id) === String(menuId); });
+        if (!item) return;
+        var next = Math.max(0, Math.round(Number(qty || 0)));
+        var existing = bulkEntryFor(menuId);
+        if (next === 0) {
+          donationBulk = donationBulk.filter(function (row) { return String(row.menu_item_id) !== String(menuId); });
+          return;
+        }
+        if (deductStock && next > Number(item.stock_quantity || 0)) {
+          A.toast("Only " + Number(item.stock_quantity || 0) + " in stock for " + item.name + ".", "error");
+          return;
+        }
+        if (existing) existing.quantity = next;
+        else donationBulk.push({ menu_item_id: item.id, quantity: next });
+      }
+
+      function validateBulkStock() {
+        if (!deductStock) return [];
+        var issues = [];
+        donationBulk.forEach(function (entry) {
+          var item = menu.find(function (row) { return String(row.id) === String(entry.menu_item_id); });
+          var available = Number(item ? item.stock_quantity : 0);
+          if (!item || entry.quantity > available) {
+            issues.push((item ? item.name : "Item #" + entry.menu_item_id) + " (need " + entry.quantity + ", stock " + available + ")");
+          }
+        });
+        return issues;
+      }
+
       async function load() {
         menu = [];
         orders = [];
+        charities = [];
+        donations = [];
         if (!partner) return;
 
-        var menuResult = await A.fetchRows("menu_items", "id,partner_id,name,description,price,stock_quantity,is_available,image_url", { partner_id: partner.id });
-        if (menuResult.error) A.reportError(menuResult.error, "Menu load");
-        else menu = menuResult.rows;
+        var results = await Promise.all([
+          A.fetchRows("menu_items", "id,partner_id,name,description,price,stock_quantity,is_available,image_url", { partner_id: partner.id }),
+          A.fetchRows("orders", "id,customer_id,partner_id,order_type,status,total_amount,created_at,order_items(quantity,unit_price,menu_item_id),payments(status,amount)", null),
+          A.fetchRows("charities", "id,name,city", { is_verified: true }),
+          A.fetchRows("donations", "id,donor_user_id,donor_type,partner_id,charity_id,status,created_at,donation_items(quantity,menu_item_id,menu_items(name)),deliveries(delivered_at,beneficiaries_count)", { partner_id: partner.id, donor_type: "partner" })
+        ]);
 
-        var orderResult = await A.fetchRows(
-          "orders",
-          "id,customer_id,partner_id,order_type,status,total_amount,created_at,order_items(quantity,unit_price,menu_item_id),payments(status,amount)",
-          null
-        );
-        if (orderResult.error) A.reportError(orderResult.error, "Orders load");
-        else orders = (orderResult.rows || []).filter(menuHasOrder);
+        if (results[0].error) A.reportError(results[0].error, "Menu load");
+        else menu = results[0].rows;
+
+        if (results[1].error) A.reportError(results[1].error, "Orders load");
+        else orders = (results[1].rows || []).filter(function (row) {
+          return menuHasOrder(row) && VISIBLE_ORDER_STATUSES.indexOf(row.status) !== -1;
+        });
+
+        if (results[2].error) A.reportError(results[2].error, "Charities load");
+        else charities = results[2].rows;
+
+        if (results[3].error) A.reportError(results[3].error, "Surplus donations load");
+        else donations = results[3].rows;
+
+        donationBulk = donationBulk.filter(function (entry) {
+          return menu.some(function (row) { return String(row.id) === String(entry.menu_item_id); });
+        });
 
         var ids = orders.map(function (row) { return row.customer_id; });
         directory = await A.directory(ids.filter(Boolean));
       }
 
       function renderKpis() {
-        var newCount = orders.filter(function (row) { return row.status === "pending"; }).length;
-        var preparing = orders.filter(function (row) { return ["confirmed", "preparing", "ready"].indexOf(row.status) !== -1; }).length;
+        var confirmedCount = orders.filter(function (row) { return row.status === "confirmed"; }).length;
+        var completedCount = orders.filter(function (row) { return row.status === "completed"; }).length;
+        var cancelledCount = orders.filter(function (row) { return row.status === "cancelled"; }).length;
         var paidValue = 0;
         orders.forEach(function (order) {
           A.asList(order.payments).forEach(function (payment) {
@@ -297,28 +491,246 @@
           });
         });
         var lowStock = menu.filter(function (row) { return Number(row.stock_quantity || 0) <= 3; }).length;
+        var monthly = deliveredThisMonthTotals();
 
         A.setKpis([
-          { label: "New orders", value: newCount, note: "Need your acceptance", accent: true },
-          { label: "In preparation", value: preparing, note: "Confirmed through ready" },
+          { label: "Confirmed orders", value: confirmedCount, note: "Ready for handover", accent: true },
+          { label: "Completed", value: completedCount, note: "Handed to customer" },
+          { label: "Cancelled", value: cancelledCount, note: "Cancelled orders" },
           { label: "Paid order value", value: A.money(paidValue), note: "From payment records" },
-          { label: "Menu items", value: menu.length, note: "Surplus listings" },
-          { label: "Low stock", value: lowStock, note: "3 items or fewer" },
-          { label: "Completed", value: orders.filter(function (row) { return row.status === "completed"; }).length, note: "Handed to delivery" }
+          { label: "Meals donated this month", value: monthly.meals, note: monthly.batches + " delivered surplus batch" + (monthly.batches === 1 ? "" : "es") },
+          { label: "Low stock", value: lowStock, note: "3 items or fewer" }
         ]);
+      }
+
+      function renderDonationBulk() {
+        var box = document.getElementById("donation-bulk-body");
+        if (!box) return;
+        if (!partner) {
+          box.innerHTML = '<div class="bulk-empty">Complete business signup to donate surplus meals.</div>';
+          return;
+        }
+        var totalMeals = donationBulk.reduce(function (sum, entry) { return sum + Number(entry.quantity || 0); }, 0);
+        var listHtml = donationBulk.length ? '<div class="bulk-list">' + donationBulk.map(function (entry) {
+          var item = menu.find(function (row) { return String(row.id) === String(entry.menu_item_id); });
+          if (!item) return "";
+          var stock = Number(item.stock_quantity || 0);
+          var overStock = deductStock && entry.quantity > stock;
+          var thumb = item.image_url
+            ? '<img class="menu-thumb" src="' + A.esc(item.image_url) + '" alt="' + A.esc(item.name) + '" loading="lazy">'
+            : '<span class="menu-thumb-empty">No photo</span>';
+          return '<div class="bulk-row">' +
+            '<div class="bulk-item">' + thumb + '<div class="bulk-meta">' +
+              '<b>' + A.esc(item.name) + ' <span class="badge ' + (item.is_available ? "approved" : "pending") + '">' + (item.is_available ? "Available" : "Paused") + '</span></b>' +
+              '<small' + (overStock ? ' style="color:#A6283D;font-weight:700"' : "") + '>Menu stock: ' + stock + (overStock ? " (exceeds stock)" : "") + '</small>' +
+            '</div></div>' +
+            '<div class="actions">' +
+              '<span class="stock-control">' +
+                '<button type="button" data-bulk-delta="-1" data-menu-id="' + item.id + '" aria-label="Decrease quantity">−</button>' +
+                '<b>' + entry.quantity + '</b>' +
+                '<button type="button" data-bulk-delta="1" data-menu-id="' + item.id + '" aria-label="Increase quantity">+</button>' +
+              '</span>' +
+              '<button class="btn small danger" type="button" data-bulk-remove="' + item.id + '">Remove</button>' +
+            '</div></div>';
+        }).join("") + '</div>' : '<div class="bulk-empty">No items in your donation bulk yet. Click <strong>+ Add to donate</strong> to choose meals from your menu.</div>';
+
+        var stockIssues = validateBulkStock();
+        var warningHtml = stockIssues.length
+          ? '<p style="margin-top:12px;color:#A6283D;font-size:12.5px;font-weight:600">Insufficient menu stock for: ' + A.esc(stockIssues.join(", ")) + ". Uncheck stock deduction or lower quantities.</p>"
+          : "";
+
+        box.innerHTML = listHtml + warningHtml +
+          '<div class="bulk-footer">' +
+            '<label class="stock-toggle"><input type="checkbox" id="deduct-stock-toggle"' + (deductStock ? " checked" : "") + '> Deduct donated quantities from menu stock</label>' +
+            '<div class="actions">' +
+              '<span class="tag">' + totalMeals + ' meal' + (totalMeals === 1 ? "" : "s") + ' in bulk</span>' +
+              (donationBulk.length ? '<button class="btn small" type="button" id="clear-bulk-btn">Clear</button>' : "") +
+              '<button class="btn solid" type="button" id="open-donate-submit"' + (!donationBulk.length || stockIssues.length ? " disabled" : "") + '>Donate surplus</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderPickerList() {
+        var list = document.getElementById("picker-list");
+        var summary = document.getElementById("picker-summary");
+        if (!list) return;
+        var q = (document.getElementById("picker-search").value || "").trim().toLowerCase();
+        var rows = menu.filter(function (row) {
+          return !q || String(row.name || "").toLowerCase().indexOf(q) !== -1;
+        });
+
+        var totalMeals = donationBulk.reduce(function (sum, entry) { return sum + Number(entry.quantity || 0); }, 0);
+        if (summary) summary.textContent = donationBulk.length + " item" + (donationBulk.length === 1 ? "" : "s") + " (" + totalMeals + " meal" + (totalMeals === 1 ? "" : "s") + ") in bulk";
+
+        if (!rows.length) {
+          list.innerHTML = '<div class="bulk-empty">' + (menu.length ? "No menu items match your search." : "Upload menu items first so you can donate surplus meals.") + "</div>";
+          return;
+        }
+
+        list.innerHTML = rows.map(function (item) {
+          var existing = bulkEntryFor(item.id);
+          var qty = existing ? existing.quantity : 0;
+          var stock = Number(item.stock_quantity || 0);
+          var thumb = item.image_url
+            ? '<img class="menu-thumb" src="' + A.esc(item.image_url) + '" alt="' + A.esc(item.name) + '" loading="lazy">'
+            : '<span class="menu-thumb-empty">No photo</span>';
+          var control = qty > 0
+            ? '<span class="stock-control">' +
+                '<button type="button" data-bulk-delta="-1" data-menu-id="' + item.id + '" aria-label="Decrease quantity">−</button>' +
+                '<b>' + qty + '</b>' +
+                '<button type="button" data-bulk-delta="1" data-menu-id="' + item.id + '" aria-label="Increase quantity">+</button>' +
+              '</span>'
+            : '<button class="btn small solid" type="button" data-bulk-add="' + item.id + '"' + (deductStock && stock < 1 ? " disabled" : "") + '>+ Add</button>';
+
+          return '<div class="picker-row">' +
+            '<div class="picker-item">' + thumb + '<div class="picker-meta">' +
+              '<b>' + A.esc(item.name) + ' <span class="badge ' + (item.is_available ? "approved" : "pending") + '">' + (item.is_available ? "Available" : "Paused") + '</span></b>' +
+              '<small>Stock: ' + stock + ' · ' + A.money(item.price) + '</small>' +
+            '</div></div>' +
+            control +
+          '</div>';
+        }).join("");
+      }
+
+      function renderSurplusChart() {
+        var box = document.getElementById("surplus-chart-body");
+        if (!box) return;
+        var delivered = donations.filter(function (row) { return row.status === "delivered"; });
+        var monthly = deliveredThisMonthTotals();
+        var now = new Date();
+        var monthLabel = now.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+        var buckets = [];
+
+        if (chartView === "month") {
+          var y = now.getFullYear();
+          var m = now.getMonth();
+          var currentWeek = Math.min(3, Math.floor((now.getDate() - 1) / 7));
+          var labels = ["Wk 1 (1–7)", "Wk 2 (8–14)", "Wk 3 (15–21)", "Wk 4 (22+)"];
+          buckets = labels.map(function (label, idx) {
+            return { label: label, value: 0, current: idx === currentWeek };
+          });
+          delivered.forEach(function (row) {
+            var dt = new Date(donationDeliveredDate(row));
+            if (!isNaN(dt.getTime()) && dt.getFullYear() === y && dt.getMonth() === m) {
+              var wk = Math.min(3, Math.floor((dt.getDate() - 1) / 7));
+              buckets[wk].value += donationMealTotal(row);
+            }
+          });
+        } else {
+          for (var offset = 5; offset >= 0; offset--) {
+            var d = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+            buckets.push({
+              year: d.getFullYear(),
+              month: d.getMonth(),
+              label: d.toLocaleDateString("en-US", { month: "short" }),
+              value: 0,
+              current: offset === 0
+            });
+          }
+          delivered.forEach(function (row) {
+            var dt = new Date(donationDeliveredDate(row));
+            if (isNaN(dt.getTime())) return;
+            var match = buckets.find(function (b) { return b.year === dt.getFullYear() && b.month === dt.getMonth(); });
+            if (match) match.value += donationMealTotal(row);
+          });
+        }
+
+        var maxVal = buckets.reduce(function (m, b) { return Math.max(m, b.value); }, 0) || 1;
+        var barsHtml = buckets.map(function (b) {
+          var pct = b.value > 0 ? Math.max(8, Math.round((b.value / maxVal) * 100)) : 0;
+          return '<div class="bar-col' + (b.current ? " is-current" : "") + '" title="' + A.esc(b.label + ": " + b.value + " meals") + '">' +
+            '<span class="bar-value">' + b.value + '</span>' +
+            '<div class="bar-track"><div class="bar-fill" style="height:' + pct + '%"></div></div>' +
+            '<span class="bar-label">' + A.esc(b.label) + '</span>' +
+          '</div>';
+        }).join("");
+
+        box.innerHTML = '<div class="chart-summary">' +
+            '<div><span class="chart-figure">' + monthly.meals + ' meals</span></div>' +
+            '<span class="chart-caption">Delivered in ' + A.esc(monthLabel) + ' (' + monthly.batches + ' batch' + (monthly.batches === 1 ? "" : "es") + ')</span>' +
+          '</div>' +
+          '<div class="bar-chart" role="img" aria-label="Delivered surplus meals bar chart">' + barsHtml + '</div>' +
+          '<p class="panel-sub" style="margin-top:10px">Counts only your business surplus batches once marked delivered by a charity.</p>';
+      }
+
+      function renderSurplusHistory() {
+        var body = document.getElementById("surplus-body");
+        var countTag = document.getElementById("surplus-count");
+        if (countTag) countTag.textContent = donations.length + " batch" + (donations.length === 1 ? "" : "es");
+        if (!body) return;
+        if (!donations.length) {
+          body.innerHTML = A.emptyRow(6, partner ? "No surplus donations yet. Use \"+ Add to donate\" above to create your first batch." : "Complete business signup to view your donations.");
+          return;
+        }
+        var sorted = donations.slice().sort(function (a, b) {
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+        });
+        body.innerHTML = sorted.map(function (row) {
+          var charity = charities.find(function (c) { return String(c.id) === String(row.charity_id); });
+          var charityCell = row.charity_id
+            ? A.esc(charity ? charity.name : ("Charity #" + row.charity_id)) + (charity && charity.city ? '<span class="cell-sub">' + A.esc(charity.city) + "</span>" : "")
+            : '<span class="badge open">Open to all</span><span class="cell-sub">Waiting for charity or Wafra</span>';
+          var meals = donationMealTotal(row);
+          var dateText = row.status === "delivered"
+            ? "Delivered " + A.dateLabel(donationDeliveredDate(row))
+            : A.timeAgo(row.created_at);
+          return `<tr>
+            <td class="cell-title">DN-${String(row.id).padStart(4, "0")}</td>
+            <td>${charityCell}</td>
+            <td>${A.esc(donationItemNames(row))}</td>
+            <td><strong>${meals}</strong></td>
+            <td>${A.badge(row.status)}</td>
+            <td>${A.esc(dateText)}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      function openDonateSubmitDialog() {
+        if (!donationBulk.length) {
+          A.toast("Add at least one meal to your donation bulk first.", "error");
+          return;
+        }
+        var issues = validateBulkStock();
+        if (issues.length) {
+          A.toast("Insufficient stock for: " + issues.join(", "), "error");
+          return;
+        }
+        var select = document.getElementById("donate-charity-select");
+        select.innerHTML = charities.length
+          ? '<option value="">Choose a verified charity…</option>' + charities.map(function (c) {
+              return '<option value="' + c.id + '">' + A.esc(c.name) + (c.city ? " · " + A.esc(c.city) : "") + "</option>";
+            }).join("")
+          : '<option value="">No verified charities available yet</option>';
+
+        var openRadio = document.querySelector('input[name="charity_mode"][value="open"]');
+        if (openRadio) openRadio.checked = true;
+        document.getElementById("specific-charity-wrap").hidden = true;
+
+        var totalMeals = donationBulk.reduce(function (sum, entry) { return sum + Number(entry.quantity || 0); }, 0);
+        document.getElementById("donate-summary-box").innerHTML =
+          "<strong>" + totalMeals + " meal" + (totalMeals === 1 ? "" : "s") + "</strong> across " +
+          donationBulk.length + " menu item" + (donationBulk.length === 1 ? "" : "s") + " · " +
+          (deductStock ? "Menu stock will be deducted." : "Menu stock will stay unchanged.");
+
+        var dialog = document.getElementById("donate-submit-dialog");
+        if (typeof dialog.showModal === "function") dialog.showModal();
+        else dialog.setAttribute("open", "");
       }
 
       function renderOrders() {
         var body = document.getElementById("orders-body");
         var rows = orders.filter(function (row) { return filter === "all" || row.status === filter; });
-        document.getElementById("new-count").textContent = orders.filter(function (row) { return row.status === "pending"; }).length + " new";
+        var confirmedCount = orders.filter(function (row) { return row.status === "confirmed"; }).length;
+        document.getElementById("confirmed-count").textContent = confirmedCount + " confirmed";
 
         if (!rows.length) { body.innerHTML = A.emptyRow(7, partner ? "No orders in this view." : "Complete business signup to see your orders."); return; }
 
         body.innerHTML = rows.map(function (row) {
-          var next = NEXT[row.status];
-          var action = next
-            ? '<button class="btn small solid" type="button" data-advance="' + row.id + '">' + NEXT_LABEL[row.status] + "</button>"
+          var action = row.status === "confirmed"
+            ? '<div class="actions">' +
+                '<button class="btn small solid" type="button" data-order-status="completed" data-id="' + row.id + '">Complete</button>' +
+                '<button class="btn small danger" type="button" data-order-status="cancelled" data-id="' + row.id + '">Cancel</button>' +
+              "</div>"
             : '<span class="muted">' + A.esc(row.status) + "</span>";
           var customer = directory[String(row.customer_id)];
           return `<tr>
@@ -370,18 +782,23 @@
         }
 
         var flow = document.getElementById("kitchen-flow");
-        var total = orders.length || 1;
-        var done = orders.filter(function (row) { return row.status === "completed"; }).length;
+        var activeOrDone = orders.filter(function (row) { return row.status === "confirmed" || row.status === "completed"; });
+        var total = activeOrDone.length || 1;
+        var done = activeOrDone.filter(function (row) { return row.status === "completed"; }).length;
         var pct = Math.round((done / total) * 100);
         flow.innerHTML = '<div class="progress" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + pct + '%"></span></div>' +
-          '<p class="panel-sub" style="margin-top:10px">' + pct + "% of visible orders completed (" + done + " of " + orders.length + ").</p>";
+          '<p class="panel-sub" style="margin-top:10px">' + pct + "% of confirmed orders completed (" + done + " of " + activeOrDone.length + ").</p>";
       }
 
       function renderActivity() {
         var orderActivity = orders.map(function (row) {
-          return { text: "Order WF-" + String(row.id).padStart(4, "0") + " placed (" + row.status + ").", at: row.created_at };
+          return { text: "Order WF-" + String(row.id).padStart(4, "0") + " (" + row.status + ").", at: row.created_at };
         });
-        A.renderActivity(orderActivity.concat(menuActivity));
+        var donationActivity = donations.map(function (row) {
+          var meals = donationMealTotal(row);
+          return { text: "Surplus DN-" + String(row.id).padStart(4, "0") + " · " + meals + " meal" + (meals === 1 ? "" : "s") + " (" + row.status.replace(/_/g, " ") + ").", at: row.created_at };
+        });
+        A.renderActivity(orderActivity.concat(donationActivity).concat(menuActivity));
       }
 
       function resetMenuForm() {
@@ -502,6 +919,9 @@
 
       function renderAll() {
         renderKpis();
+        renderDonationBulk();
+        renderSurplusChart();
+        renderSurplusHistory();
         renderOrders();
         renderMenu();
         renderProfile();
@@ -509,6 +929,74 @@
       }
 
       document.addEventListener("click", async function (event) {
+        if (event.target.closest("#open-donate-picker")) {
+          if (!partner) { A.toast("Complete partner signup first.", "error"); return; }
+          renderPickerList();
+          var pickerDialog = document.getElementById("donate-picker-dialog");
+          if (typeof pickerDialog.showModal === "function") pickerDialog.showModal();
+          else pickerDialog.setAttribute("open", "");
+          return;
+        }
+
+        if (event.target.closest("#picker-close") || event.target.closest("#picker-done")) {
+          document.getElementById("donate-picker-dialog").close();
+          return;
+        }
+
+        if (event.target.closest("#open-donate-submit")) {
+          openDonateSubmitDialog();
+          return;
+        }
+
+        if (event.target.closest("#donate-submit-close") || event.target.closest("#donate-submit-cancel")) {
+          document.getElementById("donate-submit-dialog").close();
+          return;
+        }
+
+        if (event.target.closest("#clear-bulk-btn")) {
+          donationBulk = [];
+          renderDonationBulk();
+          renderPickerList();
+          return;
+        }
+
+        var bulkAddBtn = event.target.closest("[data-bulk-add]");
+        if (bulkAddBtn) {
+          setBulkQuantity(bulkAddBtn.getAttribute("data-bulk-add"), 1);
+          renderDonationBulk();
+          renderPickerList();
+          return;
+        }
+
+        var bulkDeltaBtn = event.target.closest("[data-bulk-delta]");
+        if (bulkDeltaBtn) {
+          var menuId = bulkDeltaBtn.getAttribute("data-menu-id");
+          var cur = bulkEntryFor(menuId);
+          var delta = Number(bulkDeltaBtn.getAttribute("data-bulk-delta") || 0);
+          setBulkQuantity(menuId, (cur ? cur.quantity : 0) + delta);
+          renderDonationBulk();
+          renderPickerList();
+          return;
+        }
+
+        var bulkRemoveBtn = event.target.closest("[data-bulk-remove]");
+        if (bulkRemoveBtn) {
+          setBulkQuantity(bulkRemoveBtn.getAttribute("data-bulk-remove"), 0);
+          renderDonationBulk();
+          renderPickerList();
+          return;
+        }
+
+        var chartViewBtn = event.target.closest("[data-chart-view]");
+        if (chartViewBtn) {
+          chartView = chartViewBtn.getAttribute("data-chart-view");
+          document.querySelectorAll("[data-chart-view]").forEach(function (btn) {
+            btn.classList.toggle("active", btn === chartViewBtn);
+          });
+          renderSurplusChart();
+          return;
+        }
+
         var editMenuBtn = event.target.closest("[data-edit-menu]");
         if (editMenuBtn) {
           var editRow = menu.find(function (row) { return String(row.id) === String(editMenuBtn.getAttribute("data-edit-menu")); });
@@ -529,16 +1017,17 @@
           return;
         }
 
-        var advanceBtn = event.target.closest("[data-advance]");
-        if (advanceBtn) {
-          var order = orders.find(function (row) { return String(row.id) === String(advanceBtn.getAttribute("data-advance")); });
-          if (!order || !NEXT[order.status]) return;
-          advanceBtn.disabled = true;
-          var from = order.status;
-          var result = await A.callRpc("wafra_set_order_status", { p_order_id: order.id, p_status: NEXT[from] });
-          if (!result.ok) { A.reportError(result.error, "Order update"); advanceBtn.disabled = false; return; }
-          order.status = NEXT[from];
-          A.toast("WF-" + String(order.id).padStart(4, "0") + " → " + order.status.replace(/_/g, " "));
+        var orderStatusBtn = event.target.closest("[data-order-status]");
+        if (orderStatusBtn) {
+          var order = orders.find(function (row) { return String(row.id) === String(orderStatusBtn.getAttribute("data-id")); });
+          var nextStatus = orderStatusBtn.getAttribute("data-order-status");
+          if (!order || order.status !== "confirmed") return;
+          if (nextStatus === "cancelled" && !window.confirm("Cancel order WF-" + String(order.id).padStart(4, "0") + "?")) return;
+          orderStatusBtn.disabled = true;
+          var result = await A.callRpc("wafra_set_order_status", { p_order_id: order.id, p_status: nextStatus });
+          if (!result.ok) { A.reportError(result.error, "Order update"); orderStatusBtn.disabled = false; return; }
+          order.status = nextStatus;
+          A.toast("WF-" + String(order.id).padStart(4, "0") + " → " + order.status);
           renderAll();
           return;
         }
@@ -586,6 +1075,64 @@
       });
 
       document.getElementById("menu-form").addEventListener("submit", handleMenuSubmit);
+      document.getElementById("picker-search").addEventListener("input", renderPickerList);
+      document.addEventListener("change", function (event) {
+        if (event.target && event.target.id === "deduct-stock-toggle") {
+          deductStock = !!event.target.checked;
+          renderDonationBulk();
+          renderPickerList();
+          return;
+        }
+        if (event.target && event.target.name === "charity_mode") {
+          var specific = event.target.value === "specific";
+          document.getElementById("specific-charity-wrap").hidden = !specific;
+        }
+      });
+
+      document.getElementById("donate-submit-form").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        if (!partner || !donationBulk.length) return;
+        var issues = validateBulkStock();
+        if (issues.length) {
+          A.toast("Insufficient stock for: " + issues.join(", "), "error");
+          return;
+        }
+        var modeEl = document.querySelector('input[name="charity_mode"]:checked');
+        var mode = modeEl ? modeEl.value : "open";
+        var charityId = null;
+        if (mode === "specific") {
+          var rawCharity = document.getElementById("donate-charity-select").value;
+          if (!rawCharity) {
+            A.toast("Choose a verified charity or switch to Open to all.", "error");
+            return;
+          }
+          charityId = Number(rawCharity);
+        }
+
+        var submitBtn = document.getElementById("confirm-donate-btn");
+        submitBtn.disabled = true;
+        var itemsPayload = donationBulk.map(function (entry) {
+          return { menu_item_id: Number(entry.menu_item_id), quantity: Number(entry.quantity) };
+        });
+
+        var result = await A.callRpc("wafra_create_partner_donation", {
+          p_charity_id: charityId,
+          p_items: itemsPayload,
+          p_deduct_stock: deductStock
+        });
+        submitBtn.disabled = false;
+        if (!result.ok) {
+          A.reportError(result.error, "Surplus donation");
+          return;
+        }
+
+        var donationId = result.data;
+        donationBulk = [];
+        document.getElementById("donate-submit-dialog").close();
+        A.toast("Surplus donation DN-" + String(donationId || "").padStart(4, "0") + " submitted.");
+        await load();
+        renderAll();
+      });
       document.getElementById("menu-photo").addEventListener("change", function () {
         var file = this.files[0];
         var preview = document.getElementById("menu-photo-preview");
