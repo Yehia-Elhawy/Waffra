@@ -364,29 +364,39 @@
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      padding: 34px 34px 36px;
+      padding: 32px 34px 36px;
+    }
+
+    .path-eyebrow{
+      margin-bottom: 10px;
+      color: var(--green-light);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
     }
 
     .path-body h3{
-      font-family: var(--font-display);
-      font-size: clamp(26px, 2.6vw, 34px);
-      font-weight: 400;
-      line-height: 1.25;
+      font-family: var(--font-body);
+      font-size: clamp(21px, 2vw, 25px);
+      font-weight: 600;
+      line-height: 1.3;
       margin-bottom: 12px;
+      color: var(--green);
     }
 
-    .path-body > p{
+    .path-body > p:not(.path-eyebrow){
       color: #526055;
-      font-size: 15px;
-      line-height: 1.8;
+      font-size: 14.5px;
+      line-height: 1.75;
       margin-bottom: 20px;
     }
 
-    /* Green check list (used in several sections) */
+    /* Check list inside path cards */
     .check-list{
       list-style: none;
       display: grid;
-      gap: 14px;
+      gap: 13px;
       margin-bottom: 28px;
     }
 
@@ -394,24 +404,19 @@
       position: relative;
       padding-left: 32px;
       color: #435247;
-      font-size: 15px;
-      line-height: 1.6;
+      font-size: 14px;
+      line-height: 1.55;
     }
 
     .check-list li::before{
-      content: "✓";
+      content: "";
       position: absolute;
       left: 0;
       top: 1px;
-      width: 22px;
-      height: 22px;
-      display: grid;
-      place-items: center;
+      width: 21px;
+      height: 21px;
       border-radius: 50%;
-      background: var(--green);
-      color: var(--cream);
-      font-size: 12px;
-      font-weight: 700;
+      background: #E2E5D8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23213A27' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
     }
 
     .path-body .main-button,
@@ -426,7 +431,7 @@
     ===================================================================== */
 
     .discover-section{
-      padding: clamp(76px, 7vw, 110px) 24px;
+      padding: clamp(76px, 7vw, 100px) 24px clamp(52px, 5vw, 72px);
       background: var(--cream);
     }
 
@@ -434,7 +439,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 22px;
-      margin-top: clamp(40px, 5vw, 60px);
+      margin-top: clamp(40px, 5vw, 56px);
     }
 
     .info-card{
@@ -473,15 +478,15 @@
 
     .info-card h3{
       margin-bottom: 10px;
-      font-size: clamp(17px, 1.4vw, 19px);
-      font-weight: 700;
+      font-size: clamp(16px, 1.35vw, 18px);
+      font-weight: 600;
       line-height: 1.4;
     }
 
     .info-card p{
       color: #526055;
-      font-size: 14px;
-      line-height: 1.75;
+      font-size: 13.5px;
+      line-height: 1.7;
     }
 
     .note-bar{
@@ -489,14 +494,14 @@
       align-items: center;
       gap: 18px;
       margin-top: 28px;
-      padding: 20px 26px;
+      padding: 22px 26px;
       border: 1px solid var(--sage);
       border-radius: 15px;
       background: #fff;
       box-shadow: 0 10px 28px rgba(33, 58, 39, .05);
       color: #435247;
-      font-size: 14.5px;
-      line-height: 1.7;
+      font-size: 14px;
+      line-height: 1.75;
     }
 
     .note-bar .info-icon{ flex: 0 0 56px; width: 56px; height: 56px; margin: 0; background: var(--sage); }
@@ -507,8 +512,8 @@
     ===================================================================== */
 
     .why-section{
-      padding: clamp(72px, 6.5vw, 100px) 24px;
-      background: var(--cream-dark);
+      padding: clamp(56px, 5.5vw, 84px) 24px clamp(76px, 7vw, 108px);
+      background: var(--cream);
     }
 
     .why-grid{
@@ -538,28 +543,28 @@
       color: var(--green);
     }
 
-    .why-item h3{ margin-bottom: 10px; font-size: 17px; font-weight: 700; }
+    .why-item h3{ margin-bottom: 10px; font-size: 16.5px; font-weight: 600; line-height: 1.35; }
 
     .why-item p{
       color: #435247;
-      font-size: 14px;
-      line-height: 1.75;
+      font-size: 13.5px;
+      line-height: 1.7;
     }
 
     .cta-inline{
-      margin-top: clamp(54px, 6vw, 80px);
+      margin-top: clamp(58px, 6vw, 84px);
       text-align: center;
     }
 
     .cta-inline h3{
       font-family: var(--font-display);
-      font-size: clamp(28px, 3.2vw, 40px);
+      font-size: clamp(30px, 3.4vw, 42px);
       font-weight: 400;
       line-height: 1.2;
     }
 
     .cta-inline p{
-      max-width: 500px;
+      max-width: 520px;
       margin: 14px auto 28px;
       color: #526055;
       font-size: 15px;
@@ -568,11 +573,11 @@
 
 
     /* =====================================================================
-       8. GETTING STARTED (3 steps joined by a line)
+       8. GETTING STARTED (3 steps joined by a dotted line)
     ===================================================================== */
 
     .steps-section{
-      padding: clamp(68px, 6vw, 95px) 24px;
+      padding: clamp(72px, 6.5vw, 100px) 24px;
       background: var(--sage-card);
     }
 
@@ -581,52 +586,69 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: clamp(24px, 3vw, 46px);
-      margin-top: clamp(44px, 5vw, 64px);
+      margin-top: clamp(44px, 5vw, 60px);
     }
 
-    /* Thin line behind the numbered circles */
+    /* Dotted line behind the step icon circles */
     .steps-grid::before{
       content: "";
       position: absolute;
-      top: 27px;
+      top: 28px;
       left: 16.6%;
       right: 16.6%;
-      height: 1.5px;
-      background: var(--green-light);
-      opacity: .5;
+      border-top: 1.5px dashed rgba(33, 58, 39, .28);
     }
 
     .step-item{ position: relative; text-align: center; }
 
-    .step-number{
+    .step-circle{
       position: relative;
-      width: 54px;
-      height: 54px;
-      margin: 0 auto 22px;
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 18px;
       display: grid;
       place-items: center;
       border-radius: 50%;
-      background: var(--green);
-      color: var(--cream);
-      font-family: var(--font-display);
-      font-size: 24px;
+      background: #E2E5D8;
+      border: 1px solid rgba(33, 58, 39, .1);
+      color: var(--green);
+      box-shadow: 0 6px 16px rgba(33, 58, 39, .06);
+    }
+    .step-circle svg{
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
-    .step-item h3{ margin-bottom: 10px; font-size: 19px; font-weight: 700; }
+    .step-label{
+      display: block;
+      margin-bottom: 8px;
+      color: var(--green-light);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+    }
+
+    .step-item h3{ margin-bottom: 10px; font-size: 18px; font-weight: 600; line-height: 1.35; }
 
     .step-item p{
-      max-width: 290px;
+      max-width: 295px;
       margin: auto;
       color: #435247;
-      font-size: 14.5px;
-      line-height: 1.8;
+      font-size: 14px;
+      line-height: 1.75;
     }
 
     .steps-footnote{
-      margin: 38px auto 0;
+      margin: 42px auto 0;
       text-align: center;
       color: #526055;
-      font-size: 13.5px;
+      font-size: 13px;
     }
 
 
@@ -640,16 +662,19 @@
     }
 
     .corp-intro-extra{
-      max-width: 620px;
-      margin: 18px auto 0;
+      max-width: 680px;
+      margin: 22px auto 0;
       text-align: center;
       color: #526055;
       font-size: 15px;
       line-height: 1.8;
     }
+    .corp-intro-extra + .corp-intro-extra{
+      margin-top: 14px;
+    }
 
     .corp-subtitle{
-      margin: clamp(44px, 5vw, 64px) 0 26px;
+      margin: clamp(46px, 5vw, 66px) 0 26px;
       text-align: center;
       font-family: var(--font-display);
       font-size: clamp(26px, 2.8vw, 34px);
@@ -668,18 +693,22 @@
 
 
     /* =====================================================================
-       10. TOGETHER (centered heading + 3-image collage + checklist)
+       10. TOGETHER (centered heading + 3-image collage + numbered timeline)
     ===================================================================== */
 
     .together-section{
       padding: clamp(72px, 6.5vw, 100px) 24px;
-      background: var(--cream-dark);
+      background: var(--sage-card);
+    }
+
+    .together-section .section-head p:not(.eyebrow){
+      max-width: 650px;
     }
 
     .together-grid{
       display: grid;
       grid-template-columns: 1.05fr 0.95fr;
-      gap: clamp(32px, 5vw, 72px);
+      gap: clamp(32px, 5vw, 68px);
       align-items: center;
       margin-top: clamp(40px, 5vw, 56px);
     }
@@ -703,9 +732,53 @@
       height: 230px;
     }
 
-    .together-checks .check-list{
-      gap: 18px;
-      margin-bottom: 0;
+    .collage-caption{
+      grid-column: 1 / -1;
+      margin-top: 2px;
+      color: #67746A;
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+
+    .together-steps{
+      position: relative;
+      list-style: none;
+      display: grid;
+      gap: 24px;
+    }
+
+    .together-steps::before{
+      content: "";
+      position: absolute;
+      left: 16px;
+      top: 16px;
+      bottom: 16px;
+      border-left: 1.5px dashed rgba(33, 58, 39, .24);
+    }
+
+    .together-steps li{
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      color: #435247;
+      font-size: 14.5px;
+      line-height: 1.65;
+    }
+
+    .together-num{
+      position: relative;
+      z-index: 1;
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--green);
+      color: var(--cream);
+      font-size: 13px;
+      font-weight: 700;
     }
 
 
@@ -714,7 +787,7 @@
     ===================================================================== */
 
     .purpose-section{
-      padding: clamp(68px, 6vw, 95px) 24px;
+      padding: clamp(72px, 6.5vw, 100px) 24px;
       background: var(--cream);
     }
 
@@ -722,7 +795,7 @@
 
 
     /* =====================================================================
-       12. CONNECT (2 cards with icon circles)
+       12. CONNECT (2 cards with centered icon circle + left-aligned CTA)
     ===================================================================== */
 
     .connect-section{
@@ -749,7 +822,7 @@
 
     .connect-card img{
       width: 100%;
-      height: 230px;
+      height: 240px;
       object-fit: cover;
     }
 
@@ -757,15 +830,15 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 30px 30px 34px;
+      align-items: flex-start;
+      text-align: left;
+      padding: 28px 34px 34px;
     }
 
     .connect-icon{
       width: 56px;
       height: 56px;
-      margin: 0 auto 16px;
+      margin: 0 auto 20px;
       display: grid;
       place-items: center;
       border-radius: 50%;
@@ -773,17 +846,22 @@
       color: var(--green);
     }
 
-    .connect-body h3{ margin-bottom: 10px; font-size: 21px; font-weight: 700; }
+    .connect-body h3{
+      margin-bottom: 10px;
+      font-family: var(--font-display);
+      font-size: clamp(23px, 2.2vw, 28px);
+      font-weight: 400;
+      line-height: 1.25;
+    }
 
     .connect-body p{
       margin-bottom: 24px;
-      max-width: 360px;
       color: #526055;
       font-size: 14.5px;
-      line-height: 1.8;
+      line-height: 1.75;
     }
 
-    .connect-body .main-button{ margin-top: auto; min-height: 50px; }
+    .connect-body .main-button{ margin-top: auto; min-height: 48px; }
 
 
     /* =====================================================================
@@ -1021,7 +1099,7 @@
           </h1>
 
           <p class="hero-description">
-            Join Wafra to showcase your food, reach more customers and turn surplus into impact.
+            Whether you're looking to showcase your food offerings or create meaningful community impact, Wafra gives your business an opportunity to be part of something bigger.
           </p>
 
           <div class="hero-buttons">
@@ -1042,9 +1120,9 @@
       <div class="container">
 
         <div class="section-head">
-          <p class="eyebrow">CHOOSE YOUR PATH</p>
+          <p class="eyebrow">TWO WAYS TO WORK WITH WAFRA</p>
           <h2 class="section-title">Find Your Place With Wafra</h2>
-          <p>Whether you want to list your food or build a meaningful partnership, there's a place for you here.</p>
+          <p>Whether you want to introduce your food business to more customers or collaborate on meaningful food initiatives, there is a place for you at Wafra.</p>
         </div>
 
         <div class="paths-grid">
@@ -1053,15 +1131,17 @@
           <article class="path-card">
             <img src="assets/images/about1.webp" alt="Chef plating food" width="1024" height="682" loading="lazy">
             <div class="path-body">
+              <p class="path-eyebrow">FOR FOOD BUSINESSES</p>
               <h3>Showcase Your Food Business</h3>
-              <p>Create your profile, list your products and let more people discover what you make.</p>
+              <p>Are you a restaurant, café, bakery, food brand, or independent food business? Join Wafra and give your food offerings a place to be discovered.</p>
               <ul class="check-list">
-                <li>Build a profile for your business</li>
-                <li>Offer surplus food at reduced prices</li>
-                <li>Reach new customers near you</li>
-                <li>Support food donation initiatives</li>
+                <li>Showcase your menu and food products.</li>
+                <li>Introduce your business to new customers.</li>
+                <li>Make your offerings available through the Wafra platform.</li>
+                <li>Become part of a community that values responsible food consumption.</li>
+                <li>Explore opportunities to participate in food donation initiatives.</li>
               </ul>
-              <a href="business_signup.html" class="main-button green">Get Started <span aria-hidden="true">→</span></a>
+              <a href="business_signup.html" class="main-button green">List Your Business <span aria-hidden="true">→</span></a>
             </div>
           </article>
 
@@ -1069,13 +1149,15 @@
           <article class="path-card">
             <img src="assets/images/login.webp" alt="Team preparing food donations" width="1024" height="682" loading="lazy">
             <div class="path-body">
+              <p class="path-eyebrow">FOR COMPANIES</p>
               <h3>Create Impact Through Partnership</h3>
-              <p>Work with Wafra on programs that bring good food to the people who need it.</p>
+              <p>Work with Wafra on food donation initiatives and community activities that help make good food more accessible to those who need it.</p>
               <ul class="check-list">
-                <li>Sponsor meals through trusted charities</li>
-                <li>Run team and community giving programs</li>
-                <li>Track the impact you create</li>
-                <li>Build a lasting partnership with Wafra</li>
+                <li>Collaborate on food donation initiatives.</li>
+                <li>Organize corporate food donation activities.</li>
+                <li>Support charitable organizations and communities.</li>
+                <li>Engage employees in meaningful community activities.</li>
+                <li>Participate in practical CSR initiatives.</li>
               </ul>
               <a href="#partnerships" class="main-button green">Explore Partnerships <span aria-hidden="true">→</span></a>
             </div>
@@ -1093,9 +1175,9 @@
       <div class="container">
 
         <div class="section-head">
-          <p class="eyebrow">WHO CAN JOIN</p>
+          <p class="eyebrow">FOOD BUSINESSES</p>
           <h2 class="section-title">Your Food Deserves to Be Discovered.</h2>
-          <p>Wafra welcomes food businesses of every size that want to cut waste and reach more people.</p>
+          <p>Whether you run a well-established restaurant, a local café, a bakery, or an independent food business, Wafra gives you a platform to showcase your menu and connect with people looking for great food.</p>
         </div>
 
         <div class="four-grid">
@@ -1103,32 +1185,32 @@
           <article class="info-card">
             <div class="info-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></div>
             <h3>Restaurants</h3>
-            <p>Offer end-of-day meals instead of throwing them away.</p>
+            <p>Showcase your meals and make your menu available to customers exploring Wafra.</p>
           </article>
 
           <article class="info-card">
             <div class="info-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3"/><path d="M10 2v3"/><path d="M14 2v3"/></svg></div>
             <h3>Cafés</h3>
-            <p>Share unsold pastries and drinks with nearby customers.</p>
+            <p>Introduce your drinks, snacks, desserts, and café favorites.</p>
           </article>
 
           <article class="info-card">
-            <div class="info-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/></svg></div>
-            <h3>Bakeries &amp; Sweets</h3>
-            <p>Give fresh bakes a second chance every day.</p>
+            <div class="info-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18"/><path d="M5 17a7 7 0 0 1 14 0"/><path d="M12 10V7"/><circle cx="12" cy="6" r="1"/><path d="M2 20h20"/></svg></div>
+            <h3>Bakeries &amp; Dessert Shops</h3>
+            <p>Display your baked goods, sweets, and freshly prepared treats.</p>
           </article>
 
           <article class="info-card">
-            <div class="info-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/><path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M9 14h.01"/><path d="M15 14h.01"/></svg></div>
-            <h3>Hotels &amp; Catering</h3>
-            <p>Turn event surplus into meals for people in need.</p>
+            <div class="info-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div>
+            <h3>Small &amp; Independent Food Businesses</h3>
+            <p>Give your growing food business an opportunity to reach a wider audience, even if you primarily operate through social media or an Instagram page.</p>
           </article>
 
         </div>
 
         <div class="note-bar">
-          <div class="info-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></div>
-          <p>Not sure if your business fits? <a href="contact.html"><strong>Get in touch</strong></a> and our team will help you find the right way to join.</p>
+          <div class="info-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></div>
+          <p><strong>Open to small and established businesses.</strong> A business does not have to be a large restaurant chain to be considered. Independent food businesses, including those that mainly operate through an Instagram page, can express interest in joining. Every business goes through onboarding and verification before it can publish listings or sell through the platform.</p>
         </div>
 
       </div>
@@ -1142,43 +1224,41 @@
       <div class="container">
 
         <div class="section-head">
-          <p class="eyebrow">WHY WAFRA</p>
           <h2 class="section-title">Why Join Wafra?</h2>
-          <p>Everything you need to reduce waste and grow, in one place.</p>
         </div>
 
         <div class="why-grid">
 
           <article class="why-item">
-            <div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 4l9 6"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div>
+            <div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg></div>
             <h3>Showcase Your Menu</h3>
-            <p>Put your products in front of people looking for great food.</p>
-          </article>
-
-          <article class="why-item">
-            <div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div>
-            <h3>Sell Surplus Smartly</h3>
-            <p>Turn extra food into income instead of waste.</p>
+            <p>Give your food products and offerings a dedicated space on Wafra.</p>
           </article>
 
           <article class="why-item">
             <div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-            <h3>Grow Your Customer Base</h3>
-            <p>Reach new customers who care about food and community.</p>
+            <h3>Reach More Customers</h3>
+            <p>Make it easier for people exploring Wafra to discover your business.</p>
           </article>
 
           <article class="why-item">
-            <div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M2 12h20"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg></div>
-            <h3>Be Part of Something Bigger</h3>
-            <p>Help feed people and support a more sustainable food system.</p>
+            <div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg></div>
+            <h3>Grow Your Online Presence</h3>
+            <p>Present your food offerings through a dedicated platform.</p>
+          </article>
+
+          <article class="why-item">
+            <div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+            <h3>Be Part of Something Meaningful</h3>
+            <p>Explore opportunities to contribute to food donation initiatives and responsible food consumption.</p>
           </article>
 
         </div>
 
         <div class="cta-inline">
           <h3>Ready to Showcase Your Food?</h3>
-          <p>Create your business account in a few minutes and start listing today.</p>
-          <a href="business_signup.html" class="main-button green">Join Wafra <span aria-hidden="true">→</span></a>
+          <p>Join Wafra and introduce your food business to a community that values good food and meaningful choices.</p>
+          <a href="business_signup.html" class="main-button green">List Your Business <span aria-hidden="true">→</span></a>
         </div>
 
       </div>
@@ -1192,33 +1272,36 @@
       <div class="container">
 
         <div class="section-head">
-          <p class="eyebrow">HOW TO JOIN</p>
+          <p class="eyebrow">HOW FOOD BUSINESSES JOIN WAFRA</p>
           <h2 class="section-title">Getting Started Is Simple</h2>
         </div>
 
         <div class="steps-grid">
 
           <article class="step-item">
-            <div class="step-number">1</div>
+            <div class="step-circle" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg></div>
+            <span class="step-label">STEP 1</span>
             <h3>Tell Us About Your Business</h3>
-            <p>Sign up and share a few details about what you make and where you are.</p>
+            <p>Share your business information, contact details, and the type of food you offer.</p>
           </article>
 
           <article class="step-item">
-            <div class="step-number">2</div>
-            <h3>Review &amp; Verification</h3>
-            <p>Our team checks your details to keep Wafra safe and trusted.</p>
+            <div class="step-circle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
+            <span class="step-label">STEP 2</span>
+            <h3>Business Review &amp; Verification</h3>
+            <p>Our team reviews your submitted information to help ensure that businesses listed on Wafra meet the platform's requirements.</p>
           </article>
 
           <article class="step-item">
-            <div class="step-number">3</div>
+            <div class="step-circle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9 5 4h14l2 5"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></div>
+            <span class="step-label">STEP 3</span>
             <h3>Showcase Your Offerings</h3>
-            <p>Add your meals and start reaching customers.</p>
+            <p>Once approved and onboarded, you can introduce your menu and food products to customers exploring Wafra.</p>
           </article>
 
         </div>
 
-        <p class="steps-footnote">It takes just a few minutes to get started — and we'll guide you every step of the way.</p>
+        <p class="steps-footnote">Joining is not automatic. Listings are published only once your business has been reviewed and onboarded.</p>
 
       </div>
     </section>
@@ -1231,33 +1314,34 @@
       <div class="container">
 
         <div class="section-head">
-          <p class="eyebrow">CORPORATE PARTNERSHIPS</p>
-          <h2 class="section-title">Turn Your Social Responsibility Into Real Impact.</h2>
-          <p>Partner with Wafra to bring meaningful, measurable change to the communities around you.</p>
+          <p class="eyebrow">CORPORATE PARTNERSHIPS &amp; SUSTAINABILITY</p>
+          <h2 class="section-title">Turn Your Social Responsibility<br>Into Real Impact.</h2>
+          <p>Your company can make a difference beyond the workplace. Partner with Wafra to support food donation initiatives, take part in community activities, and help make good food more accessible to those in need.</p>
         </div>
 
-        <p class="corp-intro-extra">Every partnership is tailored to align with your organization's values while delivering transparent, sustainable community impact.</p>
+        <p class="corp-intro-extra">Wafra offers companies an opportunity to collaborate on practical initiatives connected to food donation, community support, and responsible food consumption.</p>
+        <p class="corp-intro-extra">Companies can explore opportunities to work with Wafra, food businesses, and charitable organizations to organize meaningful activities and contribute to communities.</p>
 
         <h3 class="corp-subtitle">Corporate Partnership Opportunities</h3>
 
         <div class="three-grid">
 
           <article class="info-card">
-            <div class="info-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
-            <h3>Sponsored Meal Programs</h3>
-            <p>Fund meals that reach families through trusted charities.</p>
+            <div class="info-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></div>
+            <h3>Corporate Food Donation Initiatives</h3>
+            <p>Work with Wafra to support food donation activities and help make meals available to communities in need.</p>
           </article>
 
           <article class="info-card">
-            <div class="info-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-            <h3>Community Giving Days</h3>
-            <p>Bring your team together around a shared cause.</p>
+            <div class="info-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></div>
+            <h3>Community &amp; Charity Events</h3>
+            <p>Explore opportunities to organize food donation activities for children, orphans, and communities that need support.</p>
           </article>
 
           <article class="info-card">
             <div class="info-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div>
-            <h3>Sustainability Collaborations</h3>
-            <p>Work with us on programs that reduce food waste at scale.</p>
+            <h3>Sustainability &amp; CSR Collaborations</h3>
+            <p>Turn your company's social responsibility goals into practical food-related initiatives that support people and encourage responsible food consumption.</p>
           </article>
 
         </div>
@@ -1267,15 +1351,15 @@
 
 
     <!-- =================================================================
-         9. TOGETHER (images + checklist)
+         9. TOGETHER (images + numbered timeline)
     ================================================================= -->
     <section class="together-section" id="together">
       <div class="container">
 
         <div class="section-head">
-          <p class="eyebrow">PARTNER WITH US</p>
+          <p class="eyebrow">WHAT A PARTNERSHIP COULD LOOK LIKE</p>
           <h2 class="section-title">Together, We Can Make It Happen.</h2>
-          <p>Every partnership helps good food reach the people who need it most, turning corporate generosity into lasting impact.</p>
+          <p><strong>Example: A Corporate Food Donation Day.</strong> Imagine your company organizing a food donation initiative to support a local community. Through a collaboration with Wafra, you could explore ways to connect with food providers and charitable organizations to help make that initiative possible.</p>
         </div>
 
         <div class="together-grid">
@@ -1284,17 +1368,16 @@
             <img class="collage-wide" src="assets/images/login.webp" alt="Chefs preparing food in kitchen" width="1024" height="682" loading="lazy">
             <img src="assets/images/business2.webp" alt="Prepared donation boxes" width="853" height="527" loading="lazy">
             <img src="assets/images/business3.webp" alt="Packed meals ready for donation" width="566" height="415" loading="lazy">
+            <p class="collage-caption">Illustrative example of a potential collaboration, not a completed Wafra event.</p>
           </div>
 
-          <div class="together-checks">
-            <ul class="check-list">
-              <li>Support verified local charities and food programs in your community</li>
-              <li>Build measurable social responsibility initiatives for your organization</li>
-              <li>Create meaningful engagement opportunities for employees and teams</li>
-              <li>Reduce food waste while expanding access to quality meals</li>
-              <li>Track real-world community impact through transparent partnership reporting</li>
-            </ul>
-          </div>
+          <ol class="together-steps">
+            <li><span class="together-num">1</span><span>A company expresses interest in organizing a food donation activity.</span></li>
+            <li><span class="together-num">2</span><span>Wafra helps connect the company with suitable food businesses and charitable organizations.</span></li>
+            <li><span class="together-num">3</span><span>Food businesses prepare meals for the initiative.</span></li>
+            <li><span class="together-num">4</span><span>The participating organizations coordinate the distribution process.</span></li>
+            <li><span class="together-num">5</span><span>The company and Wafra may share the story of the initiative and its community purpose.</span></li>
+          </ol>
 
         </div>
       </div>
@@ -1308,34 +1391,34 @@
       <div class="container">
 
         <div class="section-head">
-          <p class="eyebrow">OUR PROMISE</p>
-          <h2 class="section-title">More Than a Partnership, A Shared Purpose.</h2>
+          <p class="eyebrow">WHY PARTNER WITH WAFRA?</p>
+          <h2 class="section-title">More Than a Partnership.<br>A Shared Purpose.</h2>
         </div>
 
         <div class="why-grid">
 
           <article class="why-item">
-            <div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
-            <h3>Meaningful Community Impact</h3>
-            <p>Every action helps real people in your community.</p>
+            <div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+            <h3>Meaningful Community Contribution</h3>
+            <p>Support food-related initiatives that aim to make a positive difference in people's lives.</p>
           </article>
 
           <article class="why-item">
-            <div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
-            <h3>A Trusted Network</h3>
-            <p>Work with verified businesses and charities.</p>
+            <div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/></svg></div>
+            <h3>A Practical CSR Opportunity</h3>
+            <p>Explore ways to translate your company's social responsibility goals into real community activities.</p>
           </article>
 
           <article class="why-item">
-            <div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-            <h3>Collaboration That Lasts</h3>
-            <p>We grow with you, one partnership at a time.</p>
+            <div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
+            <h3>Collaboration Across Businesses</h3>
+            <p>Connect with food businesses and charitable organizations through a shared purpose.</p>
           </article>
 
           <article class="why-item">
-            <div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.4 5.1 5.6.8-4 4 .9 5.6L12 16l-4.9 2.5.9-5.6-4-4 5.6-.8Z"/></svg></div>
-            <h3>Inspiring Others</h3>
-            <p>Show other businesses what a second life for food can do.</p>
+            <div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div>
+            <h3>Supporting a More Sustainable Food System</h3>
+            <p>Be part of initiatives that aim to reduce food waste and encourage responsible food consumption.</p>
           </article>
 
         </div>
@@ -1351,7 +1434,7 @@
       <div class="container">
 
         <div class="section-head">
-          <p class="eyebrow">EXPLORE MORE</p>
+          <p class="eyebrow">EXPLORE WAFRA</p>
           <h2 class="section-title">Connect With Other Wafra Experiences</h2>
         </div>
 
@@ -1361,11 +1444,11 @@
             <img src="assets/images/food-donation-home.webp" alt="Delicious meals" width="800" height="450" loading="lazy">
             <div class="connect-body">
               <div class="connect-icon" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
               </div>
               <h3>Ready to Discover Great Food?</h3>
-              <p>Browse fresh meals from local food businesses.</p>
-              <a href="explore-meals.html" class="main-button green">Explore Meals <span aria-hidden="true">→</span></a>
+              <p>Explore delicious meals from different food businesses and discover what's available on Wafra.</p>
+              <a href="explore-meals.html" class="main-button green">Order Now <span aria-hidden="true">→</span></a>
             </div>
           </article>
 
@@ -1376,8 +1459,8 @@
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
               </div>
               <h3>Want to Do Something Good?</h3>
-              <p>Donate a meal and help good food reach people who need it.</p>
-              <a href="donation.html" class="main-button green">Donate a Meal <span aria-hidden="true">→</span></a>
+              <p>Choose a meal to donate and help make good food accessible to someone who needs it.</p>
+              <a href="donation.html" class="main-button green">Donate Now <span aria-hidden="true">→</span></a>
             </div>
           </article>
 
