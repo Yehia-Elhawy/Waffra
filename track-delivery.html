@@ -1192,7 +1192,7 @@
 
       function charityText(order) {
         const c = order.choice;
-        return c && c.mode === "own" && c.charity ? c.charity.name : "a charity selected by Wafra";
+        return c && c.charity && c.charity.name ? c.charity.name : "Wafra's recommended charity";
       }
 
       // Saves a placed order in the history (My Orders / My Donations) + its notifications
@@ -1483,9 +1483,9 @@
         const c = order.choice;
         $("donation-card").hidden = false;
         $("don-title").textContent = meals + (meals === 1 ? " meal" : " meals") + " donated";
-        $("don-text").textContent = (c && c.mode === "own" && c.charity)
+        $("don-text").textContent = (c && c.charity && c.charity.name)
           ? "Delivering to " + c.charity.name + ". Thank you for making a difference."
-          : "Wafra will deliver your meals to a suitable charity. Thank you for making a difference.";
+          : "Wafra will deliver your meals to a recommended charity. Thank you for making a difference.";
       } else {
         $("donation-card").hidden = true;
       }

@@ -58,7 +58,7 @@
           <div class="panel-head">
             <div>
               <h2 class="panel-title">Surplus donations</h2>
-              <p class="panel-sub">Build a donation bulk from your menu and send it to a charity or open it to all.</p>
+              <p class="panel-sub">Build a donation bulk from your menu and send it to Wafra's recommended charity or a charity you choose.</p>
             </div>
             <button class="btn solid" type="button" id="open-donate-picker">+ Add to donate</button>
           </div>
@@ -216,11 +216,11 @@
     <form id="donate-submit-form">
       <div class="dialog-body">
         <div class="charity-choices">
-          <label class="charity-option">
-            <input type="radio" name="charity_mode" value="open" checked>
+          <label class="charity-option" id="recommended-charity-option">
+            <input type="radio" name="charity_mode" value="recommended" checked>
             <div>
-              <strong>Open to all (Let Wafra choose)</strong>
-              <span>Any verified charity can claim this surplus batch, and Wafra admin can also assign it.</span>
+              <strong id="recommended-charity-title">Recommended by Wafra</strong>
+              <span id="recommended-charity-sub">Send directly to Wafra's recommended charity for your area.</span>
             </div>
           </label>
           <label class="charity-option">
@@ -258,6 +258,7 @@
       var menu = [];
       var orders = [];
       var charities = [];
+      var recommendedCharities = [];
       var donations = [];
       var donationBulk = [];
       var deductStock = true;
@@ -448,6 +449,7 @@
         menu = [];
         orders = [];
         charities = [];
+        recommendedCharities = [];
         donations = [];
         if (!partner) return;
 
@@ -455,7 +457,8 @@
           A.fetchRows("menu_items", "id,partner_id,name,description,price,stock_quantity,is_available,image_url", { partner_id: partner.id }),
           A.fetchRows("orders", "id,customer_id,partner_id,order_type,status,total_amount,created_at,order_items(quantity,unit_price,menu_item_id),payments(status,amount)", null),
           A.fetchRows("charities", "id,name,city", { is_verified: true }),
-          A.fetchRows("donations", "id,donor_user_id,donor_type,partner_id,charity_id,status,created_at,donation_items(quantity,menu_item_id,menu_items(name)),deliveries(delivered_at,beneficiaries_count)", { partner_id: partner.id, donor_type: "partner" })
+          A.fetchRows("donations", "id,donor_user_id,donor_type,partner_id,charity_id,status,created_at,donation_items(quantity,menu_item_id,menu_items(name)),deliveries(delivered_at,beneficiaries_count)", { partner_id: partner.id, donor_type: "partner" }),
+          A.callRpc("wafra_get_recommended_charities")
         ]);
 
         if (results[0].error) A.reportError(results[0].error, "Menu load");
@@ -471,6 +474,8 @@
 
         if (results[3].error) A.reportError(results[3].error, "Surplus donations load");
         else donations = results[3].rows;
+
+        recommendedCharities = (results[4] && results[4].ok && Array.isArray(results[4].data)) ? results[4].data : [];
 
         donationBulk = donationBulk.filter(function (entry) {
           return menu.some(function (row) { return String(row.id) === String(entry.menu_item_id); });
@@ -685,6 +690,14 @@
         }).join("");
       }
 
+      function recommendedCharityForPartner() {
+        var normCity = partner && partner.city ? A.normalizeLocation(partner.city) : "";
+        if (!normCity) return null;
+        return recommendedCharities.find(function (rc) {
+          return A.normalizeLocation(rc.location || rc.location_key) === normCity;
+        }) || null;
+      }
+
       function openDonateSubmitDialog() {
         if (!donationBulk.length) {
           A.toast("Add at least one meal to your donation bulk first.", "error");
@@ -695,16 +708,41 @@
           A.toast("Insufficient stock for: " + issues.join(", "), "error");
           return;
         }
+        var partnerNormCity = partner && partner.city ? A.normalizeLocation(partner.city) : "";
+        var sortedCharities = charities.slice().sort(function (a, b) {
+          var aSame = partnerNormCity && A.normalizeLocation(a.city) === partnerNormCity ? 1 : 0;
+          var bSame = partnerNormCity && A.normalizeLocation(b.city) === partnerNormCity ? 1 : 0;
+          if (aSame !== bSame) return bSame - aSame;
+          return String(a.name || "").localeCompare(String(b.name || ""));
+        });
         var select = document.getElementById("donate-charity-select");
-        select.innerHTML = charities.length
-          ? '<option value="">Choose a verified charity…</option>' + charities.map(function (c) {
+        select.innerHTML = sortedCharities.length
+          ? '<option value="">Choose a verified charity…</option>' + sortedCharities.map(function (c) {
               return '<option value="' + c.id + '">' + A.esc(c.name) + (c.city ? " · " + A.esc(c.city) : "") + "</option>";
             }).join("")
           : '<option value="">No verified charities available yet</option>';
 
-        var openRadio = document.querySelector('input[name="charity_mode"][value="open"]');
-        if (openRadio) openRadio.checked = true;
-        document.getElementById("specific-charity-wrap").hidden = true;
+        var rec = recommendedCharityForPartner();
+        var recRadio = document.querySelector('input[name="charity_mode"][value="recommended"]');
+        var specificRadio = document.querySelector('input[name="charity_mode"][value="specific"]');
+        var recOption = document.getElementById("recommended-charity-option");
+        var recTitle = document.getElementById("recommended-charity-title");
+        var recSub = document.getElementById("recommended-charity-sub");
+
+        if (rec) {
+          if (recRadio) { recRadio.disabled = false; recRadio.checked = true; }
+          if (recOption) recOption.classList.remove("is-disabled");
+          if (recTitle) recTitle.textContent = "Recommended by Wafra: " + rec.charity_name;
+          if (recSub) recSub.textContent = "Area match (" + (rec.charity_city || rec.location) + ") — your surplus batch will go directly to this charity.";
+          document.getElementById("specific-charity-wrap").hidden = true;
+        } else {
+          if (recRadio) { recRadio.checked = false; recRadio.disabled = true; }
+          if (specificRadio) specificRadio.checked = true;
+          if (recOption) recOption.classList.add("is-disabled");
+          if (recTitle) recTitle.textContent = "Recommended by Wafra (unavailable)";
+          if (recSub) recSub.textContent = "No recommended charity is set for " + (partner && partner.city ? partner.city : "your area") + " yet — please choose a specific charity below.";
+          document.getElementById("specific-charity-wrap").hidden = false;
+        }
 
         var totalMeals = donationBulk.reduce(function (sum, entry) { return sum + Number(entry.quantity || 0); }, 0);
         document.getElementById("donate-summary-box").innerHTML =
@@ -1098,12 +1136,18 @@
           return;
         }
         var modeEl = document.querySelector('input[name="charity_mode"]:checked');
-        var mode = modeEl ? modeEl.value : "open";
+        var mode = modeEl ? modeEl.value : "recommended";
         var charityId = null;
-        if (mode === "specific") {
+        var useRecommended = mode === "recommended";
+        if (useRecommended) {
+          if (!recommendedCharityForPartner()) {
+            A.toast("No recommended charity is set for your area yet. Choose a specific charity.", "error");
+            return;
+          }
+        } else {
           var rawCharity = document.getElementById("donate-charity-select").value;
           if (!rawCharity) {
-            A.toast("Choose a verified charity or switch to Open to all.", "error");
+            A.toast("Choose a verified charity before donating.", "error");
             return;
           }
           charityId = Number(rawCharity);
@@ -1118,7 +1162,8 @@
         var result = await A.callRpc("wafra_create_partner_donation", {
           p_charity_id: charityId,
           p_items: itemsPayload,
-          p_deduct_stock: deductStock
+          p_deduct_stock: deductStock,
+          p_use_recommended: useRecommended
         });
         submitBtn.disabled = false;
         if (!result.ok) {

@@ -1227,7 +1227,7 @@
 
       function charityText(order) {
         const c = order.choice;
-        return c && c.mode === "own" && c.charity ? c.charity.name : "a charity selected by Wafra";
+        return c && c.charity && c.charity.name ? c.charity.name : "Wafra's recommended charity";
       }
 
       // Saves a placed order in the history (My Orders / My Donations) + its notifications
@@ -1555,16 +1555,21 @@
         const heart = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
 
         if (choice.mode === "own" && choice.charity) {
-          $("dest-logo").innerHTML = heart + '<img src="' + Wafra.esc(choice.charity.logo) + '" alt="" onerror="this.remove()" loading="lazy">';
+          $("dest-logo").innerHTML = heart + (choice.charity.logo ? '<img src="' + Wafra.esc(choice.charity.logo) + '" alt="" onerror="this.remove()" loading="lazy">' : '');
           $("dest-kicker").textContent = "SELECTED CHARITY";
           $("dest-name").textContent = choice.charity.name;
-          $("dest-arabic").textContent = choice.charity.arabic;
+          $("dest-arabic").textContent = choice.charity.arabic || choice.charity.city || "";
+        } else if (choice.charity) {
+          $("dest-logo").innerHTML = heart + (choice.charity.logo ? '<img src="' + Wafra.esc(choice.charity.logo) + '" alt="" onerror="this.remove()" loading="lazy">' : '');
+          $("dest-kicker").textContent = "RECOMMENDED BY WAFRA";
+          $("dest-name").textContent = choice.charity.name;
+          $("dest-arabic").textContent = choice.charity.city ? "Area match: " + choice.charity.city : (choice.charity.arabic || "");
         } else {
           $("dest-logo").innerHTML = heart;
-          $("dest-kicker").textContent = "LET WAFRA CHOOSE";
-          $("dest-name").textContent = "Wafra will choose a suitable charity";
+          $("dest-kicker").textContent = "RECOMMENDED BY WAFRA";
+          $("dest-name").textContent = "Wafra’s recommended charity";
           $("dest-arabic").removeAttribute("dir");
-          $("dest-arabic").textContent = "We’ll match your meals with an organization that needs them.";
+          $("dest-arabic").textContent = "We’ll route your meals to the recommended charity in your area.";
         }
       }
 

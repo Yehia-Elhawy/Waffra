@@ -260,7 +260,7 @@ tbody tr:hover { background: #FAFAF3; }
 .badge.cancelled, .badge.rejected, .badge.failed { background: #FDEDF0; color: #8E2337; }
 .badge.partner { background: #E4E9F7; color: #3B4B7A; }
 .badge.charity { background: #FCE4EC; color: #8A3553; }
-.badge.open { background: #EBF4E6; color: #213A27; border: 1px solid #BFD3B2; }
+.badge.open, .badge.recommended { background: #EBF4E6; color: #213A27; border: 1px solid #BFD3B2; }
 .badge.new { background: #FBE1A5; color: #6B5417; }
 .badge.in_progress { background: #DDE9F3; color: #2B4F6B; }
 .badge.resolved { background: var(--lime); color: #2F5B39; }
@@ -359,6 +359,7 @@ tbody tr:hover { background: #FAFAF3; }
   cursor: pointer;
 }
 .charity-option:has(input:checked) { border-color: var(--green); background: #EBF4E6; }
+.charity-option.is-disabled { opacity: .6; cursor: not-allowed; background: #F1F2ED; }
 .charity-option input { width: auto; min-height: auto; margin-top: 3px; accent-color: var(--green); }
 .charity-option strong { display: block; font-size: 14px; }
 .charity-option span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
@@ -418,6 +419,17 @@ tbody tr:hover { background: #FAFAF3; }
   color: var(--green);
   font-size: 12px;
 }
+
+/* Recommended charity manager (website admin) */
+.recommend-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 14px;
+  align-items: end;
+  margin-bottom: 14px;
+}
+.recommend-form .field { margin-bottom: 0; }
+.recommend-hint { margin: 0 0 16px; font-size: 12.5px; color: var(--muted); }
 
 .activity-list { display: grid; gap: 14px; }
 .activity-item {
@@ -546,7 +558,7 @@ tbody tr:hover { background: #FAFAF3; }
 }
 
 @media (max-width: 900px) {
-  .menu-form-grid { grid-template-columns: 1fr; }
+  .menu-form-grid, .recommend-form { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 600px) {

@@ -39,7 +39,7 @@
 
       <section class="kpi-grid" id="kpi-grid" aria-label="Charity key figures"></section>
 
-      <section class="panel" style="margin-bottom:22px">
+      <section class="panel" id="open-pool-panel" style="margin-bottom:22px" hidden>
         <div class="panel-head">
           <div><h2 class="panel-title">Open surplus pool</h2><p class="panel-sub">Surplus batches open to any verified charity. Claim one to accept it.</p></div>
           <span class="tag" id="open-count">0 open</span>
@@ -52,7 +52,7 @@
         </div>
       </section>
 
-      <section class="panel" style="margin-bottom:22px">
+      <section class="panel" id="open-pool-panel" style="margin-bottom:22px" hidden>
         <div class="panel-head">
           <div><h2 class="panel-title">Donations</h2><p class="panel-sub">New requests appear at the top with the donor and pickup details.</p></div>
           <span class="tag" id="new-count">0 new</span>
@@ -220,9 +220,12 @@
       }
 
       function renderOpenPool() {
+        var panel = document.getElementById("open-pool-panel");
         var body = document.getElementById("open-donations-body");
         var countEl = document.getElementById("open-count");
         if (countEl) countEl.textContent = openDonations.length + " open";
+        if (panel) panel.hidden = !openDonations.length;
+        if (!body) return;
         if (!body) return;
         if (!openDonations.length) {
           body.innerHTML = A.emptyRow(6, charity ? "No open surplus batches right now." : "Complete charity signup to view open surplus batches.");

@@ -344,6 +344,10 @@
       border-color: var(--sage);
     }
 
+    .option-card.is-unavailable{
+      opacity: .58;
+    }
+
     .option-lock-tag{
       display: inline-block;
       margin-left: 6px;
@@ -1165,7 +1169,7 @@
           <!-- Where should the donation go? -->
           <div class="destination" id="donation-destination">
             <h3>Where Would You Like Your Donation to Go?</h3>
-            <p>Choose a charity you’d like to support, or let Wafra select a suitable organization for your donation.</p>
+            <p>Choose a verified charity you’d like to support, or use Wafra’s recommended charity for the business’s area.</p>
 
             <div class="option-grid" role="radiogroup" aria-label="Donation destination">
 
@@ -1177,17 +1181,17 @@
                 </div>
               </button>
 
-              <button type="button" class="option-card selected" role="radio" aria-checked="true" data-option="wafra">
+              <button type="button" class="option-card selected" id="wafra-rec-card" role="radio" aria-checked="true" data-option="wafra">
                 <span class="radio-dot"></span>
                 <div>
-                  <b>Let Wafra Choose <em class="option-lock-tag" hidden>Locked</em></b>
-                  <span>Let Wafra select a suitable charitable organization for your donated meals.</span>
+                  <b id="wafra-rec-title">Recommended by Wafra <em class="option-lock-tag" hidden>Locked</em></b>
+                  <span id="wafra-rec-sub">Send your donated meals to Wafra’s recommended charity for the area.</span>
                 </div>
               </button>
 
             </div>
 
-            <!-- Charity dropdown (the list itself is built by JS from the "charities" array) -->
+            <!-- Charity dropdown (populated live from verified Supabase charities) -->
             <div class="charity-field" id="charity-field" hidden>
               <span class="charity-label" id="charity-label">Choose a Charity <span>*</span></span>
 
@@ -1201,7 +1205,7 @@
             </div>
 
             <div class="option-status" id="option-status">
-              ✓ You’ve chosen to let Wafra select a suitable charitable organization. You can change this before continuing.
+              Checking Wafra’s recommended charity for your donation area…
             </div>
           </div>
 
@@ -1497,24 +1501,44 @@
 
 
     /* -----------------------------------------------------------------
-       4. DONATION DESTINATION (choose a charity / let Wafra choose)
+       4. DONATION DESTINATION (choose a charity / recommended by Wafra)
     ----------------------------------------------------------------- */
 
-    /* CHANGE THE CHARITIES HERE
-       logo: put the pictures in images/charities/ (a missing logo shows a house icon) */
-    const charities = [
-      { id: "egyptian-food-bank", name: "Egyptian Food Bank", arabic: "بنك الطعام المصري", logo: "assets/images/logobankeltaam.webp" },
-      { id: "misr-el-kheir",      name: "Misr El Kheir",      arabic: "مؤسسة مصر الخير",   logo: "assets/images/logomasrelkherir.webp" },
-      { id: "resala",             name: "Resala Charity",     arabic: "جمعية رسالة",       logo: "assets/images/logoresala.webp" },
-      { id: "al-orman",           name: "Al Orman Association", arabic: "جمعية الأورمان",  logo: "assets/images/logo-elorman.webp" },
-      { id: "red-crescent",       name: "Egyptian Red Crescent", arabic: "الهلال الأحمر المصري", logo: "assets/images/logo-elhelal.webp" },
-      { id: "life-makers",        name: "Life Makers",        arabic: "صناع الحياة",        logo: "assets/images/logolifemakers.webp" },
-      { id: "ahl-masr",           name: "Ahl Masr Foundation", arabic: "مؤسسة أهل مصر",     logo: "assets/images/logoahlmasr.webp" }
+    const BRAND_META = [
+      { match: /food\s*bank|بنك\s*الطعام/i, arabic: "بنك الطعام المصري", logo: "assets/images/logobankeltaam.webp" },
+      { match: /misr\s*el\s*kheir|مصر\s*الخير/i, arabic: "مؤسسة مصر الخير", logo: "assets/images/logomasrelkherir.webp" },
+      { match: /resala|رسالة/i, arabic: "جمعية رسالة", logo: "assets/images/logoresala.webp" },
+      { match: /orman|الأورمان/i, arabic: "جمعية الأورمان", logo: "assets/images/logo-elorman.webp" },
+      { match: /red\s*crescent|الهلال/i, arabic: "الهلال الأحمر المصري", logo: "assets/images/logo-elhelal.webp" },
+      { match: /life\s*makers|صناع\s*الحياة/i, arabic: "صناع الحياة", logo: "assets/images/logolifemakers.webp" },
+      { match: /ahl\s*masr|أهل\s*مصر/i, arabic: "مؤسسة أهل مصر", logo: "assets/images/logoahlmasr.webp" }
     ];
+
+    function brandMetaFor(name, city) {
+      const hit = BRAND_META.find(function (b) { return b.match.test(String(name || "")); });
+      return {
+        arabic: hit ? hit.arabic : (city || "Verified Wafra Charity"),
+        logo: hit ? hit.logo : ""
+      };
+    }
+
+    function normalizeLocation(value) {
+      return String(value == null ? "" : value)
+        .replace(/^\s*Egypt\s*[–—-]\s*/i, "")
+        .trim()
+        .toLowerCase();
+    }
+
+    let charities = [];
+    let recommendedCharities = [];
+    let charityDataLoaded = false;
 
     (function () {
 
       const cards    = document.querySelectorAll(".option-card");
+      const recCard  = document.getElementById("wafra-rec-card");
+      const recTitle = document.getElementById("wafra-rec-title");
+      const recSub   = document.getElementById("wafra-rec-sub");
       const destBox  = document.getElementById("donation-destination");
       const lockTags = document.querySelectorAll(".option-lock-tag");
       const status   = document.getElementById("option-status");
@@ -1529,8 +1553,9 @@
       const payDonationBtn  = document.getElementById("pay-donation-btn");
       const payDonationHint = document.getElementById("pay-donation-hint");
 
-      let mode = "wafra";      // "wafra" or "own"
-      let chosen = null;       // the selected charity object
+      let mode = "wafra";      // "wafra" (Recommended by Wafra) or "own"
+      let chosen = null;       // selected charity object for "own"
+      let recommended = null;  // matched recommended charity object for "wafra"
 
       // Small house icon (fallback when a logo file is missing)
       const houseIcon =
@@ -1538,21 +1563,103 @@
 
       function logoHTML(charity) {
         return '<span class="charity-logo">' + houseIcon +
-               '<img src="' + charity.logo + '" alt="" onerror="this.remove()" loading="lazy"></span>';
+               (charity && charity.logo ? '<img src="' + esc(charity.logo) + '" alt="" onerror="this.remove()" loading="lazy">' : '') +
+               '</span>';
       }
 
       function nameHTML(charity) {
-        return '<span><span class="charity-name">' + charity.name + '</span>' +
-               '<span class="charity-arabic" lang="ar" dir="rtl">' + charity.arabic + '</span></span>';
+        return '<span><span class="charity-name">' + esc(charity.name) + '</span>' +
+               '<span class="charity-arabic">' + esc(charity.arabic || charity.city || "") + '</span></span>';
       }
 
-      // Build the dropdown list
-      list.innerHTML = charities.map(function (c) {
-        return '<li role="presentation"><button type="button" class="charity-option" role="option" aria-selected="false" data-id="' + c.id + '">' +
-                 logoHTML(c) + nameHTML(c) +
-                 '<span class="charity-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg></span>' +
-               '</button></li>';
-      }).join("");
+      function setCardSelected(targetMode) {
+        mode = targetMode;
+        cards.forEach(function (c) {
+          const on = c.dataset.option === targetMode;
+          c.classList.toggle("selected", on);
+          c.setAttribute("aria-checked", String(on));
+        });
+      }
+
+      function buildCharityDropdown() {
+        if (!charities.length) {
+          list.innerHTML = '<li role="presentation" style="padding:14px 16px;color:#526055;font-size:13px;">' +
+            (charityDataLoaded ? "No verified charities available yet." : "Loading verified charities…") + '</li>';
+          return;
+        }
+        list.innerHTML = charities.map(function (c) {
+          const isSel = chosen && String(chosen.id) === String(c.id);
+          return '<li role="presentation"><button type="button" class="charity-option' + (isSel ? ' selected' : '') + '" role="option" aria-selected="' + isSel + '" data-id="' + esc(c.id) + '">' +
+                   logoHTML(c) + nameHTML(c) +
+                   '<span class="charity-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg></span>' +
+                 '</button></li>';
+        }).join("");
+      }
+
+      function resolveRecommendation() {
+        if (!cart.donation.length || !charityDataLoaded) {
+          return { charity: null, area: "", mixed: false };
+        }
+        const citySet = {};
+        const displayByNorm = {};
+        cart.donation.forEach(function (item) {
+          const fromText = String(item.from || "");
+          const rawCity = item.city || (fromText.indexOf(" · ") !== -1 ? fromText.split(" · ").slice(1).join(" · ") : "");
+          const norm = normalizeLocation(rawCity);
+          if (norm) {
+            citySet[norm] = true;
+            if (!displayByNorm[norm]) displayByNorm[norm] = rawCity.trim();
+          }
+        });
+
+        let norms = Object.keys(citySet);
+        if (!norms.length) {
+          try {
+            const addrList = JSON.parse(localStorage.getItem("wafra_addresses"));
+            if (Array.isArray(addrList) && addrList.length) {
+              const def = addrList.find(function (x) { return x.isDefault; }) || addrList[0];
+              const fallbackCity = (def && (def.governorate || def.city || def.country)) || "";
+              const fn = normalizeLocation(fallbackCity);
+              if (fn) {
+                norms = [fn];
+                displayByNorm[fn] = fallbackCity;
+              }
+            }
+          } catch (e) {}
+        }
+
+        if (!norms.length) return { charity: null, area: "", mixed: false };
+
+        const matchedRows = norms.map(function (n) {
+          return recommendedCharities.find(function (rc) {
+            return normalizeLocation(rc.location || rc.location_key) === n;
+          }) || null;
+        });
+
+        const first = matchedRows[0];
+        const allSame = !!first && matchedRows.every(function (r) {
+          return r && String(r.charity_id) === String(first.charity_id);
+        });
+
+        if (norms.length > 1 && !allSame) {
+          return { charity: null, area: "", mixed: true };
+        }
+        if (!first) {
+          return { charity: null, area: displayByNorm[norms[0]] || norms[0], mixed: false };
+        }
+        const meta = brandMetaFor(first.charity_name, first.charity_city || first.location);
+        return {
+          charity: {
+            id: String(first.charity_id),
+            name: first.charity_name,
+            city: first.charity_city || first.location,
+            arabic: meta.arabic,
+            logo: meta.logo
+          },
+          area: first.location || displayByNorm[norms[0]] || "",
+          mixed: false
+        };
+      }
 
       function openList() {
         list.hidden = false;
@@ -1568,9 +1675,16 @@
 
       // Updates the message under the options + saves the choice for the payment page
       function updateStatus() {
+        const activeCharity = mode === "own" ? chosen : recommended;
 
         if (mode === "wafra") {
-          status.textContent = "✓ You’ve chosen to let Wafra select a suitable charitable organization. You can change this before continuing.";
+          if (recommended) {
+            status.textContent = "✓ Wafra recommends " + recommended.name + " (" + (recommended.city || "your area") + "). You can change this before continuing.";
+          } else if (!charityDataLoaded) {
+            status.textContent = "Checking Wafra’s recommended charity for your donation area…";
+          } else {
+            status.textContent = "Please choose a verified charity from the list above.";
+          }
         } else if (chosen) {
           status.textContent = "✓ Your donated meals will support " + chosen.name + ". You can change this before continuing.";
         } else {
@@ -1578,24 +1692,16 @@
         }
 
         try {
-          sessionStorage.setItem("wafraDonationChoice", JSON.stringify({ mode: mode, charity: chosen }));
+          sessionStorage.setItem("wafraDonationChoice", JSON.stringify({ mode: mode, charity: activeCharity || null }));
         } catch (e) {}
       }
 
-      // "I'll Choose a Charity" / "Let Wafra Choose"
+      // "I'll Choose a Charity" / "Recommended by Wafra"
       cards.forEach(function (card) {
         card.addEventListener("click", function () {
           if (cart.donation.length === 0 || card.disabled) return;
 
-          cards.forEach(function (c) {
-            c.classList.remove("selected");
-            c.setAttribute("aria-checked", "false");
-          });
-
-          card.classList.add("selected");
-          card.setAttribute("aria-checked", "true");
-
-          mode = card.dataset.option;
+          setCardSelected(card.dataset.option);
           field.hidden = (mode !== "own");
           select.classList.remove("error");
 
@@ -1617,7 +1723,8 @@
         const option = event.target.closest(".charity-option");
         if (!option) return;
 
-        chosen = charities.find(function (c) { return c.id === option.dataset.id; });
+        chosen = charities.find(function (c) { return String(c.id) === String(option.dataset.id); }) || null;
+        if (!chosen) return;
 
         list.querySelectorAll(".charity-option").forEach(function (o) {
           const on = o === option;
@@ -1645,26 +1752,13 @@
       });
 
       // Bring back a charity chosen earlier in this session
+      let savedOwnId = null;
       try {
         const saved = JSON.parse(sessionStorage.getItem("wafraDonationChoice"));
-        const savedId = saved && saved.charity ? (saved.charity.id || saved.charity) : null;
-        const savedOption = savedId ? list.querySelector('[data-id="' + savedId + '"]') : null;
         if (saved && saved.mode === "own") {
           mode = "own";
-          cards.forEach(function (c) {
-            var on = c.dataset.option === "own";
-            c.classList.toggle("selected", on);
-            c.setAttribute("aria-checked", String(on));
-          });
-          if (savedOption) {
-            chosen = charities.find(function (c) { return c.id === savedId; }) || null;
-            if (chosen) {
-              savedOption.classList.add("selected");
-              savedOption.setAttribute("aria-selected", "true");
-              current.classList.remove("placeholder");
-              current.innerHTML = logoHTML(chosen) + nameHTML(chosen);
-            }
-          }
+          setCardSelected("own");
+          savedOwnId = saved.charity ? String(saved.charity.id || saved.charity) : null;
         }
       } catch (e) {}
 
@@ -1711,15 +1805,74 @@
         lockTags.forEach(function (t) { t.hidden = hasDonation; });
 
         if (!hasDonation) {
+          recommended = null;
+          if (recCard) recCard.classList.remove("is-unavailable");
+          if (recTitle) recTitle.innerHTML = 'Recommended by Wafra <em class="option-lock-tag">Locked</em>';
+          if (recSub) recSub.textContent = "Send your donated meals to Wafra’s recommended charity for the area.";
           field.hidden = true;
           select.classList.remove("error");
           closeList();
           status.textContent = "🔒 Locked — add at least one meal to Donate Meals to choose where your donation goes.";
-        } else {
-          field.hidden = (mode !== "own");
-          updateStatus();
+          return;
         }
+
+        const recInfo = resolveRecommendation();
+        recommended = recInfo.charity;
+
+        if (!charityDataLoaded) {
+          if (recCard) recCard.classList.remove("is-unavailable");
+          if (recTitle) recTitle.innerHTML = 'Recommended by Wafra <em class="option-lock-tag" hidden>Locked</em>';
+          if (recSub) recSub.textContent = "Checking Wafra’s recommended charity for your area…";
+        } else if (recommended) {
+          if (recCard) {
+            recCard.disabled = false;
+            recCard.setAttribute("aria-disabled", "false");
+            recCard.classList.remove("is-unavailable");
+          }
+          if (recTitle) recTitle.innerHTML = 'Recommended by Wafra: ' + esc(recommended.name) + ' <em class="option-lock-tag" hidden>Locked</em>';
+          if (recSub) recSub.textContent = "Area match (" + (recommended.city || recInfo.area) + ") — your donated meals will go directly to this charity.";
+        } else {
+          if (recCard) {
+            recCard.disabled = true;
+            recCard.setAttribute("aria-disabled", "true");
+            recCard.classList.add("is-unavailable");
+          }
+          if (recTitle) recTitle.innerHTML = 'Recommended by Wafra (unavailable) <em class="option-lock-tag" hidden>Locked</em>';
+          if (recSub) {
+            recSub.textContent = recInfo.mixed
+              ? "Your donated meals are from different areas — please choose a charity below."
+              : "No recommended charity is set for " + (recInfo.area || "this area") + " yet — please choose a charity below.";
+          }
+          if (mode === "wafra") setCardSelected("own");
+        }
+
+        field.hidden = (mode !== "own");
+        updateStatus();
       };
+
+      function ensureDonationChoiceReady() {
+        if (!cart.donation.length) return true;
+        if (mode === "wafra") {
+          if (!recommended) {
+            setCardSelected("own");
+            field.hidden = false;
+            select.classList.add("error");
+            openList();
+            status.textContent = "Please choose a charity before proceeding to payment.";
+            field.scrollIntoView({ behavior: "smooth", block: "center" });
+            return false;
+          }
+          return true;
+        }
+        if (!chosen) {
+          select.classList.add("error");
+          openList();
+          status.textContent = "Please choose a charity before proceeding to payment.";
+          field.scrollIntoView({ behavior: "smooth", block: "center" });
+          return false;
+        }
+        return true;
+      }
 
       if (payPersonalBtn) {
         payPersonalBtn.addEventListener("click", function () {
@@ -1731,31 +1884,21 @@
       if (payDonationBtn) {
         payDonationBtn.addEventListener("click", function () {
           if (!cart.donation.length) return;
-          if (mode === "own" && !chosen) {
-            select.classList.add("error");
-            openList();
-            status.textContent = "Please choose a charity before proceeding to payment.";
-            field.scrollIntoView({ behavior: "smooth", block: "center" });
-            return;
-          }
+          if (!ensureDonationChoiceReady()) return;
           goSingleSectionPayment(cart.donation, true);
         });
       }
 
       // Can't continue to payment with an empty cart,
-      // or if "I'll Choose" is selected without a charity
+      // or if a charity hasn't been chosen when required
       payButton.addEventListener("click", function (event) {
         if (!cart.personal.length && !cart.donation.length) {
           event.preventDefault();
           status.textContent = "Your cart is empty. Add some meals before proceeding to payment.";
           return;
         }
-        if (cart.donation.length && mode === "own" && !chosen) {
+        if (!ensureDonationChoiceReady()) {
           event.preventDefault();
-          select.classList.add("error");
-          openList();
-          status.textContent = "Please choose a charity before proceeding to payment.";
-          field.scrollIntoView({ behavior: "smooth", block: "center" });
           return;
         }
         try {
@@ -1766,7 +1909,48 @@
         } catch (e) {}
       });
 
+      buildCharityDropdown();
       syncCheckoutControls();
+
+      (async function loadLiveCharityData() {
+        if (!window.sb) {
+          charityDataLoaded = true;
+          buildCharityDropdown();
+          syncCheckoutControls();
+          return;
+        }
+        try {
+          const [charRes, recRes] = await Promise.all([
+            window.sb.rpc("wafra_public_charities"),
+            window.sb.rpc("wafra_get_recommended_charities")
+          ]);
+          if (!charRes.error && Array.isArray(charRes.data)) {
+            charities = charRes.data.map(function (row) {
+              const meta = brandMetaFor(row.name, row.city);
+              return {
+                id: String(row.id),
+                name: row.name || "Verified Charity",
+                city: row.city || "",
+                arabic: meta.arabic,
+                logo: meta.logo
+              };
+            });
+          }
+          if (!recRes.error && Array.isArray(recRes.data)) {
+            recommendedCharities = recRes.data;
+          }
+        } catch (e) {}
+        charityDataLoaded = true;
+        if (savedOwnId && !chosen) {
+          chosen = charities.find(function (c) { return String(c.id) === savedOwnId; }) || null;
+          if (chosen) {
+            current.classList.remove("placeholder");
+            current.innerHTML = logoHTML(chosen) + nameHTML(chosen);
+          }
+        }
+        buildCharityDropdown();
+        syncCheckoutControls();
+      })();
 
     })();
 

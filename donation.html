@@ -628,10 +628,13 @@
     function mealFromCard(card) {
       const name = card.querySelector("h3").textContent.trim();
       const photo = card.querySelector(".meal-photo img");
+      const fromText = card.querySelector(".from").textContent.trim();
+      const cityFromLabel = fromText.indexOf(" · ") !== -1 ? fromText.split(" · ").slice(1).join(" · ").trim() : "";
       return {
         id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
         name: name,
-        from: card.querySelector(".from").textContent.trim(),
+        from: fromText,
+        city: card.dataset.city || cityFromLabel,
         price: parseFloat(card.querySelector(".meal-price").textContent.replace(/[^0-9.]/g, "")),
         img: photo ? photo.getAttribute("src").replace(/\\/g, "/") : "",
         qty: 1,
@@ -1063,6 +1066,7 @@
             id: v.id,
             name: v.name,
             from: meal.from,
+            city: meal.city || "",
             price: v.price,
             img: v.img,
             qty: 1,
@@ -1157,6 +1161,7 @@
       var card = document.createElement("article");
       card.className = "meal-card live-meal";
       card.dataset.meal = "live-" + item.id;
+      card.dataset.city = item.city || "";
       card.dataset.search = (item.name + " " + item.business + " " + item.city + " " + item.description).toLowerCase();
 
       var photo = item.imageUrl || "assets/images/food-donation-home.webp";

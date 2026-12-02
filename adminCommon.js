@@ -33,6 +33,22 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
+  var STANDARD_LOCATIONS = [
+    "Egypt – Cairo",
+    "Egypt – Giza",
+    "Egypt – Alexandria",
+    "Egypt – Ismailia",
+    "Egypt – Suez",
+    "Egypt – Port Said"
+  ];
+
+  function normalizeLocation(value) {
+    return String(value == null ? "" : value)
+      .replace(/^\s*Egypt\s*[–—-]\s*/i, "")
+      .trim()
+      .toLowerCase();
+  }
+
   function money(value) {
     return "EGP " + Number(value || 0).toLocaleString("en-US");
   }
@@ -299,6 +315,8 @@
     state: state,
     init: init,
     esc: esc,
+    STANDARD_LOCATIONS: STANDARD_LOCATIONS,
+    normalizeLocation: normalizeLocation,
     money: money,
     dateLabel: dateLabel,
     timeAgo: timeAgo,

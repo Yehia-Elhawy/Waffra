@@ -116,6 +116,33 @@
 
       <section class="panel" style="margin-bottom:22px">
         <div class="panel-head">
+          <div><h2 class="panel-title">Recommended charity</h2><p class="panel-sub">Set one verified Wafra-recommended charity per location for businesses and donations in that area.</p></div>
+          <span class="tag" id="rec-count">0 areas</span>
+        </div>
+        <div class="panel-body">
+          <form class="recommend-form" id="rec-form">
+            <div class="field">
+              <label for="rec-location">Location</label>
+              <select id="rec-location" required></select>
+            </div>
+            <div class="field">
+              <label for="rec-charity">Charity name</label>
+              <select id="rec-charity" required></select>
+            </div>
+            <button class="btn solid" type="submit" id="rec-save-btn">Save recommendation</button>
+          </form>
+          <p class="recommend-hint" id="rec-hint"></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Location</th><th>Recommended charity</th><th>Charity city</th><th>Updated</th><th>Action</th></tr></thead>
+              <tbody id="rec-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-bottom:22px">
+        <div class="panel-head">
           <div><h2 class="panel-title">Donation pipeline</h2><p class="panel-sub">Meals moving from donors to charities.</p></div>
           <a href="charity.html" class="btn small" data-role-link="charity">Open charity desk</a>
         </div>
@@ -185,6 +212,7 @@
       var deliveries = [];
       var payments = [];
       var inquiries = [];
+      var recommendedCharities = [];
       var directory = {};
       var filter = "all";
       var inquiryFilter = "all";
@@ -226,7 +254,8 @@
           A.fetchRows("donations", "id,donor_user_id,donor_type,partner_id,charity_id,status,created_at,donation_items(quantity,menu_item_id)"),
           A.fetchRows("deliveries", "id,donation_id,charity_id,beneficiaries_count,proof_image_url,delivered_at"),
           A.fetchRows("payments", "id,order_id,method,amount,status,paid_at,transaction_ref,idempotency_key"),
-          A.fetchRows("contact_inquiries", "id,inquiry_type,full_name,email,phone,subject,message,status,created_at")
+          A.fetchRows("contact_inquiries", "id,inquiry_type,full_name,email,phone,subject,message,status,created_at"),
+          A.callRpc("wafra_get_recommended_charities")
         ]);
 
         results.forEach(function (result, index) {
@@ -243,6 +272,7 @@
         deliveries = results[7].rows;
         payments = results[8].rows;
         inquiries = results[9].rows;
+        recommendedCharities = (results[10] && results[10].ok && Array.isArray(results[10].data)) ? results[10].data : [];
 
         var ids = [];
         orders.forEach(function (row) { ids.push(row.customer_id); });
@@ -366,6 +396,90 @@
             <td>${A.badge(row.status)}</td>
             <td>${row.paid_at ? A.esc(A.dateLabel(row.paid_at)) : "—"}</td>
             <td>${actions}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      function availableLocations() {
+        var map = {};
+        A.STANDARD_LOCATIONS.forEach(function (loc) {
+          map[A.normalizeLocation(loc)] = loc;
+        });
+        partners.concat(charities).forEach(function (row) {
+          var raw = row && row.city ? String(row.city).trim() : "";
+          var key = A.normalizeLocation(raw);
+          if (key && !map[key]) map[key] = raw;
+        });
+        return Object.keys(map).map(function (key) { return map[key]; });
+      }
+
+      function syncRecCharityOptions() {
+        var locSelect = document.getElementById("rec-location");
+        var charitySelect = document.getElementById("rec-charity");
+        var saveBtn = document.getElementById("rec-save-btn");
+        var hint = document.getElementById("rec-hint");
+        if (!locSelect || !charitySelect) return;
+
+        var selectedLoc = locSelect.value || "";
+        var normLoc = A.normalizeLocation(selectedLoc);
+        var matching = charities.filter(function (c) {
+          return !!c.is_verified && A.normalizeLocation(c.city) === normLoc;
+        });
+        var existing = recommendedCharities.find(function (rc) {
+          return A.normalizeLocation(rc.location) === normLoc;
+        });
+
+        if (!matching.length) {
+          charitySelect.innerHTML = '<option value="">No verified charity in this location</option>';
+          charitySelect.disabled = true;
+          if (saveBtn) saveBtn.disabled = true;
+          if (hint) hint.textContent = "No verified charities registered in " + (selectedLoc || "this location") + " yet. Approve a charity in this city first.";
+          return;
+        }
+
+        charitySelect.disabled = false;
+        if (saveBtn) saveBtn.disabled = false;
+        charitySelect.innerHTML = '<option value="">Choose a verified charity…</option>' + matching.map(function (c) {
+          var isSelected = existing && String(existing.charity_id) === String(c.id);
+          return '<option value="' + c.id + '"' + (isSelected ? " selected" : "") + ">" + A.esc(c.name) + (c.city ? " · " + A.esc(c.city) : "") + "</option>";
+        }).join("");
+
+        if (hint) {
+          hint.textContent = existing
+            ? "Currently recommended for " + selectedLoc + ": " + existing.charity_name + ". Saving another replaces it."
+            : "Showing " + matching.length + " verified charit" + (matching.length === 1 ? "y" : "ies") + " in " + selectedLoc + ".";
+        }
+      }
+
+      function renderRecommendations() {
+        var locSelect = document.getElementById("rec-location");
+        var countEl = document.getElementById("rec-count");
+        var body = document.getElementById("rec-body");
+        var locations = availableLocations();
+        var prevLoc = locSelect ? locSelect.value : "";
+
+        if (locSelect) {
+          locSelect.innerHTML = locations.map(function (loc) {
+            return '<option value="' + A.esc(loc) + '">' + A.esc(loc) + "</option>";
+          }).join("");
+          if (prevLoc && locations.indexOf(prevLoc) !== -1) locSelect.value = prevLoc;
+        }
+        syncRecCharityOptions();
+
+        if (countEl) countEl.textContent = recommendedCharities.length + " area" + (recommendedCharities.length === 1 ? "" : "s");
+        if (!body) return;
+        if (!recommendedCharities.length) {
+          body.innerHTML = A.emptyRow(5, "No area recommendations configured yet. Choose a location and charity above.");
+          return;
+        }
+
+        body.innerHTML = recommendedCharities.map(function (row) {
+          return `<tr>
+            <td class="cell-title">${A.esc(row.location)}</td>
+            <td><strong>${A.esc(row.charity_name)}</strong></td>
+            <td>${A.esc(row.charity_city || "—")}</td>
+            <td>${A.esc(A.timeAgo(row.updated_at))}</td>
+            <td><button class="btn small danger" type="button" data-remove-rec="${A.esc(row.location)}">Remove</button></td>
           </tr>`;
         }).join("");
       }
@@ -569,6 +683,7 @@
         renderVerifications();
         renderOrders();
         renderPayments();
+        renderRecommendations();
         renderDonations();
         renderInquiries();
         renderHealth();
@@ -620,6 +735,22 @@
           reviewBtn.disabled = true;
           await openReview(reviewBtn.getAttribute("data-review"));
           reviewBtn.disabled = false;
+          return;
+        }
+
+        var removeRecBtn = event.target.closest("[data-remove-rec]");
+        if (removeRecBtn) {
+          var recLocation = removeRecBtn.getAttribute("data-remove-rec");
+          removeRecBtn.disabled = true;
+          var removeRes = await A.callRpc("wafra_remove_recommended_charity", { p_location: recLocation });
+          if (!removeRes.ok) {
+            A.reportError(removeRes.error, "Remove recommendation");
+            removeRecBtn.disabled = false;
+            return;
+          }
+          A.toast("Removed recommendation for " + recLocation + ".");
+          await load();
+          renderAll();
           return;
         }
 
@@ -698,6 +829,31 @@
           renderAll();
           A.toast("Dashboard refreshed from Supabase.");
         }
+      });
+
+      document.getElementById("rec-location").addEventListener("change", syncRecCharityOptions);
+      document.getElementById("rec-form").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        var location = document.getElementById("rec-location").value;
+        var charityId = document.getElementById("rec-charity").value;
+        if (!location || !charityId) {
+          A.toast("Choose both a location and a verified charity.", "error");
+          return;
+        }
+        var saveBtn = document.getElementById("rec-save-btn");
+        saveBtn.disabled = true;
+        var res = await A.callRpc("wafra_set_recommended_charity", {
+          p_location: location,
+          p_charity_id: Number(charityId)
+        });
+        saveBtn.disabled = false;
+        if (!res.ok) {
+          A.reportError(res.error, "Save recommendation");
+          return;
+        }
+        A.toast("Recommended charity saved for " + location + ".");
+        await load();
+        renderAll();
       });
 
       A.init(["admin"]).then(async function () {
