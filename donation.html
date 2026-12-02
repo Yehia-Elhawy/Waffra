@@ -454,6 +454,10 @@
         <!-- Live meals from verified Wafra partners are loaded from Supabase. -->
       </div>
 
+      <div class="see-more-wrap" id="see-more-wrap" hidden>
+        <button class="see-more-btn" id="see-more-meals-btn" type="button">See more meals</button>
+      </div>
+
       <p class="empty-note" id="meal-feed-empty" style="display:none">No meals available right now. Check back soon.</p>
       <p class="empty-note" id="empty-note">No meals match your search. Try another word.</p>
       <button class="clear-search" id="clear-search" type="button">Show all meals</button>
@@ -535,22 +539,58 @@
     
 
 
-    /* SEARCH ON THIS PAGE: filters the meals */
+    /* SEARCH ON THIS PAGE: filters the meals + "See more meals" pagination */
     const emptyNote = document.getElementById("empty-note");
     const clearSearch = document.getElementById("clear-search");
+    const seeMoreWrap = document.getElementById("see-more-wrap");
+    const seeMoreBtn = document.getElementById("see-more-meals-btn");
     const items = Array.from(document.querySelectorAll(".meal-card"));
+    const MEAL_PAGE_SIZE = 8;
+    let visibleMealLimit = MEAL_PAGE_SIZE;
+    let currentQuery = "";
+    let liveFeedLoaded = false;
 
-    function filterItems(query) {
-      const q = query.trim().toLowerCase();
-      let shown = 0;
+    function applyMealView() {
+      const q = currentQuery.trim().toLowerCase();
+      const matching = [];
       items.forEach(function (item) {
         const text = (item.dataset.search || "") + " " + item.textContent.toLowerCase();
         const match = q === "" || text.indexOf(q) !== -1;
-        item.style.display = match ? "" : "none";
-        if (match) shown++;
+        if (match) matching.push(item);
+        item.style.display = "none";
       });
-      emptyNote.style.display = shown === 0 ? "block" : "none";
+
+      const showAllMatches = q !== "";
+      const limit = showAllMatches ? matching.length : visibleMealLimit;
+      matching.forEach(function (item, index) {
+        item.style.display = index < limit ? "" : "none";
+      });
+
+      if (seeMoreWrap && seeMoreBtn) {
+        const remaining = matching.length - limit;
+        if (!showAllMatches && remaining > 0) {
+          seeMoreWrap.hidden = false;
+          seeMoreBtn.textContent = "See more meals (" + remaining + " more)";
+        } else {
+          seeMoreWrap.hidden = true;
+        }
+      }
+
+      emptyNote.style.display = liveFeedLoaded && matching.length === 0 ? "block" : "none";
       clearSearch.style.display = q !== "" ? "inline-block" : "none";
+    }
+
+    function filterItems(query) {
+      currentQuery = typeof query === "string" ? query : "";
+      visibleMealLimit = MEAL_PAGE_SIZE;
+      applyMealView();
+    }
+
+    if (seeMoreBtn) {
+      seeMoreBtn.addEventListener("click", function () {
+        visibleMealLimit += MEAL_PAGE_SIZE;
+        applyMealView();
+      });
     }
 
     function runSearch(query) {
@@ -564,7 +604,7 @@
 
     /* a search coming from another page: donation.html?search=salad */
     const urlSearch = new URLSearchParams(window.location.search).get("search");
-    if (urlSearch) filterItems(urlSearch);
+    if (urlSearch) currentQuery = urlSearch;
 
 
     
@@ -1193,7 +1233,8 @@
     });
 
     grid.appendChild(fragment);
-    filterItems(new URLSearchParams(window.location.search).get("search") || "");
+    liveFeedLoaded = true;
+    applyMealView();
   })();
 </script>
 <div id="site-footer"></div>

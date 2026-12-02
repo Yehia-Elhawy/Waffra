@@ -487,6 +487,8 @@ tbody tr:hover { background: #FAFAF3; }
 .menu-form-grid .field.full { grid-column: 1 / -1; }
 .menu-form-grid textarea { min-height: 84px; resize: vertical; }
 .menu-photo-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.menu-photo-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.menu-photo-controls input[type="file"] { width: auto; min-height: auto; padding: 7px 10px; }
 .menu-photo-preview {
   width: 72px;
   height: 72px;

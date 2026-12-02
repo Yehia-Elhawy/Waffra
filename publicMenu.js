@@ -36,6 +36,7 @@
       return (result.data || []).map(function (row) {
         return {
           id: row.id,
+          partnerId: row.partner_id,
           name: row.name || "Wafra meal",
           description: row.description || "",
           price: Number(row.price || 0),
@@ -53,8 +54,34 @@
     }
   }
 
+  async function fetchPartners() {
+    if (!window.sb) return [];
+    try {
+      var result = await window.sb.rpc("wafra_public_partners");
+      if (result.error) {
+        console.warn("Wafra public partners:", result.error.message || result.error);
+        return [];
+      }
+      return (result.data || []).map(function (row) {
+        return {
+          id: row.id,
+          businessName: row.business_name || "Wafra Partner",
+          businessType: row.business_type || "",
+          businessCategory: row.business_category || "",
+          city: row.city || "",
+          logoUrl: row.logo_url || "",
+          availableCount: Number(row.available_count || 0)
+        };
+      });
+    } catch (error) {
+      console.warn("Wafra public partners:", error);
+      return [];
+    }
+  }
+
   window.WafraPublicMenu = {
     fetchItems: fetchItems,
+    fetchPartners: fetchPartners,
     escapeHtml: escapeHtml,
     priceLabel: priceLabel
   };

@@ -98,7 +98,7 @@
     .list-section .eyebrow{ margin-bottom: 12px; }
     .list-section .sub{ max-width: 600px; margin: 14px auto 0; color: #435247; font-size: 15px; line-height: 1.7; }
 
-    .restaurant-grid{ width: min(1280px, 100%); margin: 48px auto 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+    .restaurant-grid{ width: min(1280px, 100%); margin: 48px auto 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
     .restaurant-card{ overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 10px 28px rgba(33,58,39,.08); text-align: left; transition: transform .25s ease, box-shadow .25s ease; }
     .restaurant-card:hover{ transform: translateY(-4px); box-shadow: 0 16px 34px rgba(33,58,39,.14); }
     .restaurant-logo{ height: clamp(170px, 15vw, 220px); display: grid; place-items: center; background: linear-gradient(180deg, #EEF1E7, #E7ECDF); }
@@ -525,39 +525,13 @@
     <section class="list-section sage" id="restaurants">
       <p class="eyebrow">Restaurants</p>
       <h2 class="section-title">Suggested Restaurants</h2>
-      <p class="sub">Discover popular restaurants and local food favorites worth exploring.</p>
+      <p class="sub">Discover verified Wafra partners and click any business to view its full menu.</p>
 
-      <div class="restaurant-grid">
-
-        <!-- 📷 each logo: images/restaurants/ -->
-        <a href="#" class="restaurant-card" data-search="pizza hut pizza">
-          <div class="restaurant-logo"><div class="logo-circle"><img src="assets/images/pizza.webp" alt="Pizza Hut" width="736" height="736" loading="lazy"></div></div>
-          <div class="restaurant-info"><div><h3>Pizza Hut</h3><span class="type">Pizza</span></div><span class="arrow-btn">→</span></div>
-        </a>
-
-        <a href="#" class="restaurant-card" data-search="kfc fried chicken">
-          <div class="restaurant-logo"><div class="logo-circle"><img src="assets/images/kfc.webp" alt="KFC" width="736" height="736" loading="lazy"></div></div>
-          <div class="restaurant-info"><div><h3>KFC</h3><span class="type">Fried Chicken</span></div><span class="arrow-btn">→</span></div>
-        </a>
-
-        <a href="#" class="restaurant-card" data-search="mcdonald's mcdonalds burgers fries">
-          <div class="restaurant-logo"><div class="logo-circle"><img src="assets/images/mac.webp" alt="McDonald's" width="736" height="736" loading="lazy"></div></div>
-          <div class="restaurant-info"><div><h3>McDonald's</h3><span class="type">Burgers &amp; Fries</span></div><span class="arrow-btn">→</span></div>
-        </a>
-
-        <a href="#" class="restaurant-card" data-search="dunkin donuts coffee">
-          <div class="restaurant-logo"><div class="logo-circle"><img src="assets/images/dd.webp" alt="Dunkin'" width="700" height="700" loading="lazy"></div></div>
-          <div class="restaurant-info"><div><h3>Dunkin'</h3><span class="type">Coffee &amp; Donuts</span></div><span class="arrow-btn">→</span></div>
-        </a>
-
-        <a href="#" class="restaurant-card" data-search="donateto donuts ismailia">
-          <div class="restaurant-logo"><div class="logo-circle"><img src="assets/images/ddd.webp" alt="Donateto" width="845" height="843" loading="lazy"></div></div>
-          <div class="restaurant-info"><div><h3>Donateto</h3><span class="type">Donuts · Ismailia</span></div><span class="arrow-btn">→</span></div>
-        </a>
-
+      <div class="restaurant-grid" id="restaurant-grid">
+        <!-- Live verified Wafra partner businesses are loaded from Supabase. -->
       </div>
 
-      <p class="disclaimer">Example restaurants shown for design purposes only. They are not confirmed Wafra partners.</p>
+      <p class="empty-note" id="restaurant-empty" style="display:none">No partner businesses available right now. Check back soon.</p>
     </section>
 
 
@@ -566,12 +540,19 @@
          Live meals from verified partners are loaded by the script.
     =================================== -->
     <section class="list-section" id="meals">
-      <p class="eyebrow">Meals</p>
-      <h2 class="section-title">Suggested Meals</h2>
-      <p class="sub">Explore a selection of delicious meals from different restaurants and food businesses.</p>
+      <p class="eyebrow" id="meals-eyebrow">Meals</p>
+      <h2 class="section-title" id="meals-title">Suggested Meals</h2>
+      <p class="sub" id="meals-sub">Explore a selection of delicious meals from different restaurants and food businesses.</p>
+      <div class="meals-toolbar" id="meals-toolbar" hidden>
+        <button class="show-all-btn" id="show-all-meals-btn" type="button">← Show all meals</button>
+      </div>
 
       <div class="meal-grid" id="meal-grid">
         <!-- Live meals from verified Wafra partners are loaded from Supabase. -->
+      </div>
+
+      <div class="see-more-wrap" id="see-more-wrap" hidden>
+        <button class="see-more-btn" id="see-more-meals-btn" type="button">See more meals</button>
       </div>
 
       <p class="empty-note" id="meal-feed-empty" style="display:none">No meals available right now. Check back soon.</p>
@@ -644,27 +625,118 @@
     
 
 
-    /* SEARCH ON THIS PAGE: filters restaurants + meals */
+    /* SEARCH ON THIS PAGE: filters restaurants + meals, handles business menu filter & "See more meals" */
     const heroInput = document.getElementById("hero-search-input");
     const emptyNote = document.getElementById("empty-note");
-    const items = Array.from(document.querySelectorAll(".restaurant-card, .meal-card"));
+    const seeMoreWrap = document.getElementById("see-more-wrap");
+    const seeMoreBtn = document.getElementById("see-more-meals-btn");
+    const mealsEyebrow = document.getElementById("meals-eyebrow");
+    const mealsTitle = document.getElementById("meals-title");
+    const mealsSub = document.getElementById("meals-sub");
+    const mealsToolbar = document.getElementById("meals-toolbar");
+    const showAllMealsBtn = document.getElementById("show-all-meals-btn");
+
+    const MEAL_PAGE_SIZE = 8;
+    let visibleMealLimit = MEAL_PAGE_SIZE;
+    let selectedPartner = null;
+    const restaurantCards = [];
+    const mealCards = [];
+    let liveFeedLoaded = false;
+
+    function applyExploreView() {
+      const q = (heroInput.value || "").trim().toLowerCase();
+      let shownRestaurants = 0;
+      restaurantCards.forEach(function (card) {
+        const text = (card.dataset.search || "") + " " + card.textContent.toLowerCase();
+        const match = q === "" || text.indexOf(q) !== -1;
+        card.style.display = match ? "" : "none";
+        card.classList.toggle("is-selected", !!(selectedPartner && String(card.dataset.partnerId) === String(selectedPartner.id)));
+        if (match) shownRestaurants++;
+      });
+
+      const matchingMeals = [];
+      mealCards.forEach(function (card) {
+        const partnerMatch = !selectedPartner || String(card.dataset.partnerId) === String(selectedPartner.id);
+        const text = (card.dataset.search || "") + " " + card.textContent.toLowerCase();
+        const queryMatch = q === "" || text.indexOf(q) !== -1;
+        const match = partnerMatch && queryMatch;
+        if (match) matchingMeals.push(card);
+        card.style.display = "none";
+      });
+
+      const showAllMatches = !!(selectedPartner || q !== "");
+      const limit = showAllMatches ? matchingMeals.length : visibleMealLimit;
+      matchingMeals.forEach(function (card, index) {
+        card.style.display = index < limit ? "" : "none";
+      });
+
+      if (seeMoreWrap && seeMoreBtn) {
+        const remaining = matchingMeals.length - limit;
+        if (!showAllMatches && remaining > 0) {
+          seeMoreWrap.hidden = false;
+          seeMoreBtn.textContent = "See more meals (" + remaining + " more)";
+        } else {
+          seeMoreWrap.hidden = true;
+        }
+      }
+
+      if (emptyNote) {
+        emptyNote.style.display = liveFeedLoaded && (shownRestaurants + matchingMeals.length === 0) ? "block" : "none";
+      }
+    }
 
     function filterItems(query) {
-      const q = query.trim().toLowerCase();
-      let shown = 0;
-      items.forEach(function (item) {
-        const text = (item.dataset.search || "") + " " + item.textContent.toLowerCase();
-        const match = q === "" || text.indexOf(q) !== -1;
-        item.style.display = match ? "" : "none";
-        if (match) shown++;
-      });
-      emptyNote.style.display = shown === 0 ? "block" : "none";
+      if (typeof query === "string") heroInput.value = query;
+      visibleMealLimit = MEAL_PAGE_SIZE;
+      applyExploreView();
+    }
+
+    function selectPartner(partner) {
+      selectedPartner = partner || null;
+      heroInput.value = "";
+      if (selectedPartner) {
+        if (mealsEyebrow) mealsEyebrow.textContent = "Business Menu";
+        if (mealsTitle) mealsTitle.textContent = "Menu — " + selectedPartner.businessName;
+        if (mealsSub) {
+          const loc = selectedPartner.city ? " · " + selectedPartner.city : "";
+          mealsSub.textContent = "Showing all " + selectedPartner.availableCount + " available meal" + (selectedPartner.availableCount === 1 ? "" : "s") + " from " + selectedPartner.businessName + loc + ".";
+        }
+        if (mealsToolbar) mealsToolbar.hidden = false;
+      } else {
+        if (mealsEyebrow) mealsEyebrow.textContent = "Meals";
+        if (mealsTitle) mealsTitle.textContent = "Suggested Meals";
+        if (mealsSub) mealsSub.textContent = "Explore a selection of delicious meals from different restaurants and food businesses.";
+        if (mealsToolbar) mealsToolbar.hidden = true;
+      }
+      visibleMealLimit = MEAL_PAGE_SIZE;
+      applyExploreView();
+      if (selectedPartner) {
+        document.getElementById("meals").scrollIntoView({ behavior: "smooth" });
+      }
     }
 
     function runSearch(query) {
+      selectedPartner = null;
+      if (mealsEyebrow) mealsEyebrow.textContent = "Meals";
+      if (mealsTitle) mealsTitle.textContent = "Suggested Meals";
+      if (mealsSub) mealsSub.textContent = "Explore a selection of delicious meals from different restaurants and food businesses.";
+      if (mealsToolbar) mealsToolbar.hidden = true;
       heroInput.value = query;
       filterItems(query);
       document.getElementById("restaurants").scrollIntoView({ behavior: "smooth" });
+    }
+
+    if (showAllMealsBtn) {
+      showAllMealsBtn.addEventListener("click", function () {
+        selectPartner(null);
+      });
+    }
+
+    if (seeMoreBtn) {
+      seeMoreBtn.addEventListener("click", function () {
+        visibleMealLimit += MEAL_PAGE_SIZE;
+        applyExploreView();
+      });
     }
 
     document.getElementById("hero-search").addEventListener("submit", function (event) {
@@ -674,13 +746,15 @@
 
     heroInput.addEventListener("input", function () {
       if (heroInput.value.trim() === "") filterItems("");
+      else filterItems(heroInput.value);
     });
 
     /* a search coming from another page: explore-meals.html?search=pizza */
-    const urlSearch = new URLSearchParams(window.location.search).get("search");
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlSearch = urlParams.get("search");
+    const urlPartnerId = urlParams.get("partner");
     if (urlSearch) {
       heroInput.value = urlSearch;
-      filterItems(urlSearch);
     }
 
 
@@ -944,25 +1018,72 @@
     }
 
 
-    /* LIVE PARTNER MENU: meals uploaded in business-admin.html.
-       Clicking Add to Cart adds the meal directly to the cart without an empty options drawer. */
+    /* LIVE PARTNER BUSINESSES & MENU: loaded from Supabase.
+       Clicking a business shows all of its meals; Suggested Meals interleaves across businesses with "See more meals". */
     (async function () {
       var feedEmpty = document.getElementById("meal-feed-empty");
+      var restEmpty = document.getElementById("restaurant-empty");
+      var restGrid = document.getElementById("restaurant-grid");
+      var grid = document.getElementById("meal-grid");
 
       if (!window.WafraPublicMenu) {
         if (feedEmpty) feedEmpty.style.display = "block";
+        if (restEmpty) restEmpty.style.display = "block";
         return;
       }
 
-      var liveItems = await window.WafraPublicMenu.fetchItems();
+      var results = await Promise.all([
+        window.WafraPublicMenu.fetchPartners(),
+        window.WafraPublicMenu.fetchItems()
+      ]);
+      var livePartners = results[0] || [];
+      var liveItems = results[1] || [];
+      var esc = window.WafraPublicMenu.escapeHtml;
+
+      function partnerInitials(name) {
+        return String(name || "W").trim().split(/\s+/).slice(0, 2).map(function (p) { return p.charAt(0).toUpperCase(); }).join("") || "W";
+      }
+
+      if (restGrid) {
+        if (!livePartners.length) {
+          if (restEmpty) restEmpty.style.display = "block";
+        } else {
+          if (restEmpty) restEmpty.style.display = "none";
+          var restFrag = document.createDocumentFragment();
+          livePartners.forEach(function (partner) {
+            var card = document.createElement("a");
+            card.href = "#meals";
+            card.className = "restaurant-card";
+            card.dataset.partnerId = String(partner.id);
+            card.dataset.search = (partner.businessName + " " + partner.businessType + " " + partner.businessCategory + " " + partner.city).toLowerCase();
+            var logoHtml = partner.logoUrl
+              ? '<img src="' + esc(partner.logoUrl) + '" alt="' + esc(partner.businessName) + '" loading="lazy">'
+              : '<span class="logo-initials" aria-hidden="true">' + esc(partnerInitials(partner.businessName)) + "</span>";
+            var subParts = [partner.businessType || partner.businessCategory || "Partner", partner.city, partner.availableCount + " meal" + (partner.availableCount === 1 ? "" : "s")].filter(Boolean);
+
+            card.innerHTML =
+              '<div class="restaurant-logo"><div class="logo-circle">' + logoHtml + '</div></div>' +
+              '<div class="restaurant-info"><div><h3>' + esc(partner.businessName) + '</h3><span class="type">' + esc(subParts.join(" · ")) + '</span></div><span class="arrow-btn">→</span></div>';
+
+            card.addEventListener("click", function (event) {
+              event.preventDefault();
+              selectPartner(partner);
+            });
+            restFrag.appendChild(card);
+            restaurantCards.push(card);
+          });
+          restGrid.appendChild(restFrag);
+        }
+      }
+
       if (!liveItems.length) {
         if (feedEmpty) feedEmpty.style.display = "block";
+        liveFeedLoaded = true;
+        applyExploreView();
         return;
       }
       if (feedEmpty) feedEmpty.style.display = "none";
 
-      var esc = window.WafraPublicMenu.escapeHtml;
-      var grid = document.getElementById("meal-grid");
       var fragment = document.createDocumentFragment();
       var heartPath = "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
 
@@ -971,6 +1092,7 @@
         var card = document.createElement("article");
         card.className = "meal-card live-meal";
         card.dataset.meal = key;
+        card.dataset.partnerId = String(item.partnerId || "");
         card.dataset.city = item.city || "";
         card.dataset.search = (item.name + " " + item.business + " " + item.city + " " + item.description).toLowerCase();
         var photo = item.imageUrl || "assets/images/food-donation-home.webp";
@@ -997,11 +1119,20 @@
           addAndShowCart(mealFromCard(card));
         });
         fragment.appendChild(card);
-        items.push(card);
+        mealCards.push(card);
       });
 
       grid.appendChild(fragment);
-      filterItems(heroInput.value || "");
+      liveFeedLoaded = true;
+
+      if (urlPartnerId) {
+        var initialPartner = livePartners.find(function (p) { return String(p.id) === String(urlPartnerId); });
+        if (initialPartner) {
+          selectPartner(initialPartner);
+          return;
+        }
+      }
+      applyExploreView();
     })();
 
     document.addEventListener("keydown", function (event) {

@@ -143,8 +143,11 @@
               <img class="menu-photo-preview" id="menu-photo-preview" alt="Selected meal" hidden loading="lazy">
               <span class="menu-photo-empty" id="menu-photo-empty">No photo</span>
               <div>
-                <input id="menu-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
-                <span class="menu-file-name" id="menu-photo-name">Leave empty to keep the current photo.</span>
+                <div class="menu-photo-controls">
+                  <input id="menu-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+                  <button class="btn small danger" id="menu-photo-cancel" type="button" hidden>Cancel photo</button>
+                </div>
+                <span class="menu-file-name" id="menu-photo-name">Optional — leave empty if no photo.</span>
               </div>
             </div>
           </div>
@@ -267,6 +270,8 @@
       var filter = "all";
       var editingMenuId = null;
       var editingImagePath = null;
+      var removeExistingPhoto = false;
+      var photoPreviewObjectUrl = null;
       var menuActivity = [];
       var MENU_BUCKET = "menu-images";
       var VISIBLE_ORDER_STATUSES = ["confirmed", "completed", "cancelled"];
@@ -839,15 +844,48 @@
         A.renderActivity(orderActivity.concat(donationActivity).concat(menuActivity));
       }
 
+      function revokePhotoPreviewUrl() {
+        if (photoPreviewObjectUrl) {
+          try { URL.revokeObjectURL(photoPreviewObjectUrl); } catch (e) {}
+          photoPreviewObjectUrl = null;
+        }
+      }
+
+      function clearSelectedMenuPhoto() {
+        var input = document.getElementById("menu-photo");
+        var preview = document.getElementById("menu-photo-preview");
+        var empty = document.getElementById("menu-photo-empty");
+        var cancelBtn = document.getElementById("menu-photo-cancel");
+        var nameLabel = document.getElementById("menu-photo-name");
+
+        if (input) input.value = "";
+        revokePhotoPreviewUrl();
+        preview.hidden = true;
+        preview.removeAttribute("src");
+        empty.hidden = false;
+        if (cancelBtn) cancelBtn.hidden = true;
+
+        if (editingMenuId && editingImagePath) {
+          removeExistingPhoto = true;
+          nameLabel.textContent = "Photo removed — click Save changes to apply.";
+        } else {
+          removeExistingPhoto = false;
+          nameLabel.textContent = "Optional — leave empty if no photo.";
+        }
+      }
+
       function resetMenuForm() {
         var form = document.getElementById("menu-form");
         form.reset();
+        revokePhotoPreviewUrl();
+        removeExistingPhoto = false;
         document.getElementById("menu-stock").value = "10";
         document.getElementById("menu-available").checked = true;
         document.getElementById("menu-photo-preview").hidden = true;
         document.getElementById("menu-photo-preview").removeAttribute("src");
         document.getElementById("menu-photo-empty").hidden = false;
-        document.getElementById("menu-photo-name").textContent = "Leave empty to keep the current photo.";
+        document.getElementById("menu-photo-cancel").hidden = true;
+        document.getElementById("menu-photo-name").textContent = "Optional — leave empty if no photo.";
         document.getElementById("menu-submit").textContent = "Upload menu item";
         document.getElementById("menu-form-mode").textContent = "New item";
         document.getElementById("menu-cancel").hidden = true;
@@ -858,6 +896,8 @@
       function startMenuEdit(row) {
         editingMenuId = row.id;
         editingImagePath = storagePathFromUrl(row.image_url);
+        removeExistingPhoto = false;
+        revokePhotoPreviewUrl();
         document.getElementById("menu-name").value = row.name || "";
         document.getElementById("menu-price").value = row.price != null ? Number(row.price).toFixed(2) : "";
         document.getElementById("menu-stock").value = row.stock_quantity != null ? row.stock_quantity : 0;
@@ -866,14 +906,17 @@
         document.getElementById("menu-photo").value = "";
         document.getElementById("menu-photo-name").textContent = row.image_url ? "Current photo kept unless you choose a new one." : "No current photo.";
         var preview = document.getElementById("menu-photo-preview");
+        var cancelBtn = document.getElementById("menu-photo-cancel");
         if (row.image_url) {
           preview.src = row.image_url;
           preview.hidden = false;
           document.getElementById("menu-photo-empty").hidden = true;
+          cancelBtn.hidden = false;
         } else {
           preview.hidden = true;
           preview.removeAttribute("src");
           document.getElementById("menu-photo-empty").hidden = false;
+          cancelBtn.hidden = true;
         }
         document.getElementById("menu-submit").textContent = "Save changes";
         document.getElementById("menu-form-mode").textContent = "Editing item #" + row.id;
@@ -909,7 +952,7 @@
           price: price,
           stock_quantity: stock,
           is_available: document.getElementById("menu-available").checked,
-          image_url: file ? imageUrl : (existing ? existing.image_url || null : null)
+          image_url: file ? imageUrl : (removeExistingPhoto ? null : (existing ? existing.image_url || null : null))
         };
 
         var result;
@@ -926,7 +969,7 @@
           return;
         }
 
-        if (file && editingImagePath && imageUrl && storagePathFromUrl(imageUrl) !== editingImagePath) {
+        if (editingImagePath && ((file && imageUrl && storagePathFromUrl(imageUrl) !== editingImagePath) || (removeExistingPhoto && !file))) {
           await A.removeImage(MENU_BUCKET, editingImagePath);
         }
 
@@ -1046,6 +1089,7 @@
         if (deleteMenuBtn) { await deleteMenuItem(deleteMenuBtn.getAttribute("data-delete-menu")); return; }
 
         if (event.target.closest("#menu-cancel")) { resetMenuForm(); return; }
+        if (event.target.closest("#menu-photo-cancel")) { clearSelectedMenuPhoto(); return; }
 
         var filterBtn = event.target.closest("[data-filter]");
         if (filterBtn) {
@@ -1182,19 +1226,34 @@
         var file = this.files[0];
         var preview = document.getElementById("menu-photo-preview");
         var empty = document.getElementById("menu-photo-empty");
+        var cancelBtn = document.getElementById("menu-photo-cancel");
+        revokePhotoPreviewUrl();
         if (!file) {
-          preview.hidden = true;
-          preview.removeAttribute("src");
-          empty.hidden = false;
-          document.getElementById("menu-photo-name").textContent = editingMenuId
-            ? "Current photo kept unless you choose a new one."
-            : "Leave empty to keep the current photo.";
+          var existing = editingMenuId ? menu.find(function (row) { return String(row.id) === String(editingMenuId); }) : null;
+          if (existing && existing.image_url && !removeExistingPhoto) {
+            preview.src = existing.image_url;
+            preview.hidden = false;
+            empty.hidden = true;
+            cancelBtn.hidden = false;
+            document.getElementById("menu-photo-name").textContent = "Current photo kept unless you choose a new one.";
+          } else {
+            preview.hidden = true;
+            preview.removeAttribute("src");
+            empty.hidden = false;
+            cancelBtn.hidden = true;
+            document.getElementById("menu-photo-name").textContent = removeExistingPhoto
+              ? "Photo removed — click Save changes to apply."
+              : "Optional — leave empty if no photo.";
+          }
           return;
         }
+        removeExistingPhoto = false;
         document.getElementById("menu-photo-name").textContent = file.name + " · " + Math.max(1, Math.round(file.size / 1024)) + " KB";
-        preview.src = URL.createObjectURL(file);
+        photoPreviewObjectUrl = URL.createObjectURL(file);
+        preview.src = photoPreviewObjectUrl;
         preview.hidden = false;
         empty.hidden = true;
+        cancelBtn.hidden = false;
       });
 
       A.init(["partner"]).then(async function () {

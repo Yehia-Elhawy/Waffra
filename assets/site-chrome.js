@@ -66,6 +66,7 @@
   function activeNavKey(page) {
     var f = page.file;
     if (f === "index.html") return "home";
+    if (f === "about.html") return "about";
     if (f === "explore-meals.html") return "explore";
     if (f === "donation.html") return "donate";
     if (f === "business.html" || f === "business_signup.html" || f === "business-support.html" || f === "business-pending.html") return "business";
@@ -82,6 +83,7 @@
 
   var NAV = [
     { key: "home", label: "Home", href: "index.html" },
+    { key: "about", label: "About", href: "about.html" },
     { key: "explore", label: "Explore Meals", href: "explore-meals.html" },
     { key: "donate", label: "Donate", href: "donation.html" },
     { key: "business", label: "For Businesses", href: "business.html" },
