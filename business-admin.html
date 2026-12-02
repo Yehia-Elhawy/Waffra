@@ -175,8 +175,49 @@
         </section>
 
         <aside class="panel">
-          <div class="panel-head"><div><h2 class="panel-title">Partner profile</h2><p class="panel-sub">Details loaded from your Supabase partner record.</p></div></div>
-          <div class="panel-body" id="partner-profile"></div>
+          <div class="panel-head">
+            <div><h2 class="panel-title">Partner profile</h2><p class="panel-sub">Details loaded from your Supabase partner record.</p></div>
+            <button class="btn small" type="button" id="edit-partner-btn" hidden>Edit profile</button>
+          </div>
+          <div class="panel-body">
+            <div class="health-list" id="partner-profile"></div>
+            <form class="partner-edit-form" id="partner-edit-form" hidden>
+              <div class="field">
+                <label for="partner-logo">Business logo / icon (JPG, PNG or WEBP, max 5 MB)</label>
+                <div class="menu-photo-row">
+                  <img class="menu-photo-preview" id="partner-logo-preview" alt="Business logo" hidden loading="lazy">
+                  <span class="menu-photo-empty" id="partner-logo-empty">No logo</span>
+                  <div>
+                    <div class="menu-photo-controls">
+                      <input id="partner-logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp">
+                      <button class="btn small danger" id="partner-logo-cancel" type="button" hidden>Cancel photo</button>
+                    </div>
+                    <span class="menu-file-name" id="partner-logo-name">Optional — shown on Explore Meals.</span>
+                  </div>
+                </div>
+              </div>
+              <div class="field">
+                <label for="partner-phone">Business phone</label>
+                <input id="partner-phone" name="business_phone" type="tel" maxlength="40" placeholder="e.g. 01012345678">
+              </div>
+              <div class="field">
+                <label for="partner-email">Business email</label>
+                <input id="partner-email" name="business_email" type="email" maxlength="120" placeholder="orders@business.com">
+              </div>
+              <div class="field">
+                <label for="partner-address">Address</label>
+                <input id="partner-address" name="address" type="text" maxlength="250" placeholder="Street, building, area">
+              </div>
+              <div class="field">
+                <label for="partner-description">Description</label>
+                <textarea id="partner-description" name="description" maxlength="400" placeholder="Short overview of your business and meals…"></textarea>
+              </div>
+              <div class="form-actions">
+                <button class="btn solid" id="partner-save-btn" type="submit">Save profile</button>
+                <button class="btn" id="partner-cancel-btn" type="button">Cancel</button>
+              </div>
+            </form>
+          </div>
           <div class="panel-head"><div><h2 class="panel-title">Kitchen flow</h2><p class="panel-sub">Share of orders still awaiting handover.</p></div></div>
           <div class="panel-body" id="kitchen-flow"></div>
           <div class="panel-head"><div><h2 class="panel-title">Recent activity</h2><p class="panel-sub">Newest orders first.</p></div></div>
@@ -272,6 +313,10 @@
       var editingImagePath = null;
       var removeExistingPhoto = false;
       var photoPreviewObjectUrl = null;
+      var editingPartner = false;
+      var removePartnerLogo = false;
+      var partnerLogoObjectUrl = null;
+      var editingPartnerLogoPath = null;
       var menuActivity = [];
       var MENU_BUCKET = "menu-images";
       var VISIBLE_ORDER_STATUSES = ["confirmed", "completed", "cancelled"];
@@ -809,17 +854,38 @@
 
       function renderProfile() {
         var box = document.getElementById("partner-profile");
+        var form = document.getElementById("partner-edit-form");
+        var editBtn = document.getElementById("edit-partner-btn");
         var tag = document.getElementById("biz-tag");
         if (!partner) {
           if (tag) tag.textContent = "Partner account";
+          if (editBtn) editBtn.hidden = true;
+          if (form) form.hidden = true;
+          box.hidden = false;
           box.innerHTML = '<p class="muted">No partner profile is linked to this account. Complete <a href="business_signup.html" style="text-decoration:underline">partner signup</a> to use this desk.</p>';
         } else {
           if (tag) tag.textContent = partner.is_verified ? "Verified partner" : "Pending verification";
+          if (editBtn) editBtn.hidden = editingPartner;
+          if (form) form.hidden = !editingPartner;
+          box.hidden = editingPartner;
+
+          var logoEl = partner.logo_url
+            ? '<img class="partner-logo-thumb" src="' + A.esc(partner.logo_url) + '" alt="' + A.esc(partner.business_name || "Business logo") + '" loading="lazy">'
+            : '<span class="partner-logo-fallback" aria-hidden="true">' + A.esc(A.initials(partner.business_name || "W")) + "</span>";
           box.innerHTML = `
-            <div class="health-row"><span><strong>${A.esc(partner.business_name || "Your business")}</strong></span>${A.badge(partner.is_verified ? "approved" : "pending")}</div>
+            <div class="partner-brand-row">
+              <div class="partner-brand-main">
+                ${logoEl}
+                <div><strong>${A.esc(partner.business_name || "Your business")}</strong></div>
+              </div>
+              ${A.badge(partner.is_verified ? "approved" : "pending")}
+            </div>
             <div class="health-row"><span>Type</span><span>${A.esc(partner.business_type || "—")}</span></div>
             <div class="health-row"><span>City</span><span>${A.esc(partner.city || "—")}</span></div>
+            <div class="health-row"><span>Phone</span><span>${A.esc(partner.business_phone || "—")}</span></div>
+            <div class="health-row"><span>Email</span><span>${A.esc(partner.business_email || "—")}</span></div>
             <div class="health-row"><span>Address</span><span>${A.esc(partner.address || "—")}</span></div>
+            <div class="health-row"><span>Description</span><span>${A.esc(partner.description || "—")}</span></div>
             <div class="health-row"><span>License</span><span>${A.esc(partner.license_number || "—")}</span></div>
             <div class="health-row"><span>Signed in as</span><span>${A.esc((A.state.profile && A.state.profile.email) || "—")}</span></div>`;
         }
@@ -831,6 +897,140 @@
         var pct = Math.round((done / total) * 100);
         flow.innerHTML = '<div class="progress" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + pct + '%"></span></div>' +
           '<p class="panel-sub" style="margin-top:10px">' + pct + "% of confirmed orders completed (" + done + " of " + activeOrDone.length + ").</p>";
+      }
+
+      function setPartnerLogoPreview(url, hintText, showCancel) {
+        var preview = document.getElementById("partner-logo-preview");
+        var empty = document.getElementById("partner-logo-empty");
+        var cancelBtn = document.getElementById("partner-logo-cancel");
+        var nameLabel = document.getElementById("partner-logo-name");
+        if (url) {
+          preview.src = url;
+          preview.hidden = false;
+          empty.hidden = true;
+        } else {
+          preview.hidden = true;
+          preview.removeAttribute("src");
+          empty.hidden = false;
+        }
+        if (cancelBtn) cancelBtn.hidden = !showCancel;
+        if (nameLabel) nameLabel.textContent = hintText || "Optional — shown on Explore Meals.";
+      }
+
+      function revokePartnerLogoUrl() {
+        if (partnerLogoObjectUrl) {
+          try { URL.revokeObjectURL(partnerLogoObjectUrl); } catch (e) {}
+          partnerLogoObjectUrl = null;
+        }
+      }
+
+      function openPartnerEdit() {
+        if (!partner) return;
+        editingPartner = true;
+        removePartnerLogo = false;
+        editingPartnerLogoPath = storagePathFromUrl(partner.logo_url);
+        revokePartnerLogoUrl();
+        document.getElementById("partner-logo").value = "";
+        document.getElementById("partner-phone").value = partner.business_phone || "";
+        document.getElementById("partner-email").value = partner.business_email || "";
+        document.getElementById("partner-address").value = partner.address || "";
+        document.getElementById("partner-description").value = partner.description || "";
+        setPartnerLogoPreview(
+          partner.logo_url || "",
+          partner.logo_url ? "Current logo kept unless you choose a new one." : "No current logo — optional, shown on Explore Meals.",
+          !!partner.logo_url
+        );
+        renderProfile();
+        document.getElementById("partner-phone").focus();
+      }
+
+      function cancelPartnerEdit() {
+        editingPartner = false;
+        removePartnerLogo = false;
+        revokePartnerLogoUrl();
+        document.getElementById("partner-logo").value = "";
+        renderProfile();
+      }
+
+      function clearPartnerLogo() {
+        document.getElementById("partner-logo").value = "";
+        revokePartnerLogoUrl();
+        if (partner && partner.logo_url) {
+          removePartnerLogo = true;
+          setPartnerLogoPreview("", "Logo removed — click Save profile to apply.", false);
+        } else {
+          removePartnerLogo = false;
+          setPartnerLogoPreview("", "Optional — shown on Explore Meals.", false);
+        }
+      }
+
+      async function handlePartnerSubmit(event) {
+        event.preventDefault();
+        if (!partner) return;
+
+        var phone = document.getElementById("partner-phone").value.trim();
+        var email = document.getElementById("partner-email").value.trim();
+        var address = document.getElementById("partner-address").value.trim();
+        var description = document.getElementById("partner-description").value.trim();
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          A.toast("Enter a valid business email address.", "error");
+          return;
+        }
+
+        var file = document.getElementById("partner-logo").files[0];
+        var uploadedUrl = null;
+        var saveBtn = document.getElementById("partner-save-btn");
+        saveBtn.disabled = true;
+
+        if (file) {
+          if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+            saveBtn.disabled = false;
+            A.toast("Choose a JPG, PNG or WEBP logo.", "error");
+            return;
+          }
+          if (file.size > 5 * 1024 * 1024) {
+            saveBtn.disabled = false;
+            A.toast("Logo must be 5 MB or smaller.", "error");
+            return;
+          }
+          var uploaded = await A.uploadImage(MENU_BUCKET, String(partner.id), file);
+          if (!uploaded.ok) {
+            saveBtn.disabled = false;
+            A.reportError(uploaded.error, "Logo upload");
+            return;
+          }
+          uploadedUrl = uploaded.url;
+        }
+
+        var nextLogoUrl = file ? uploadedUrl : (removePartnerLogo ? null : (partner.logo_url || null));
+        var patch = {
+          business_phone: phone || null,
+          business_email: email || null,
+          address: address || null,
+          description: description || null,
+          logo_url: nextLogoUrl
+        };
+
+        var result = await A.updateRow("partners", patch, { id: partner.id, user_id: partner.user_id });
+        saveBtn.disabled = false;
+        if (!result.ok) {
+          A.reportError(result.error, "Profile update");
+          if (file && uploadedUrl) await A.removeImage(MENU_BUCKET, storagePathFromUrl(uploadedUrl));
+          return;
+        }
+
+        if (editingPartnerLogoPath && ((file && uploadedUrl && storagePathFromUrl(uploadedUrl) !== editingPartnerLogoPath) || (removePartnerLogo && !file))) {
+          await A.removeImage(MENU_BUCKET, editingPartnerLogoPath);
+        }
+
+        partner = Object.assign({}, partner, (result.rows && result.rows[0]) || patch);
+        editingPartner = false;
+        removePartnerLogo = false;
+        revokePartnerLogoUrl();
+        menuActivity.unshift({ text: "Updated business profile details.", at: new Date().toISOString() });
+        A.toast("Business profile updated.");
+        renderProfile();
+        renderActivity();
       }
 
       function renderActivity() {
@@ -1090,6 +1290,9 @@
 
         if (event.target.closest("#menu-cancel")) { resetMenuForm(); return; }
         if (event.target.closest("#menu-photo-cancel")) { clearSelectedMenuPhoto(); return; }
+        if (event.target.closest("#edit-partner-btn")) { openPartnerEdit(); return; }
+        if (event.target.closest("#partner-cancel-btn")) { cancelPartnerEdit(); return; }
+        if (event.target.closest("#partner-logo-cancel")) { clearPartnerLogo(); return; }
 
         var filterBtn = event.target.closest("[data-filter]");
         if (filterBtn) {
@@ -1157,6 +1360,22 @@
       });
 
       document.getElementById("menu-form").addEventListener("submit", handleMenuSubmit);
+      document.getElementById("partner-edit-form").addEventListener("submit", handlePartnerSubmit);
+      document.getElementById("partner-logo").addEventListener("change", function () {
+        var file = this.files[0];
+        revokePartnerLogoUrl();
+        if (!file) {
+          if (partner && partner.logo_url && !removePartnerLogo) {
+            setPartnerLogoPreview(partner.logo_url, "Current logo kept unless you choose a new one.", true);
+          } else {
+            setPartnerLogoPreview("", removePartnerLogo ? "Logo removed — click Save profile to apply." : "Optional — shown on Explore Meals.", false);
+          }
+          return;
+        }
+        removePartnerLogo = false;
+        partnerLogoObjectUrl = URL.createObjectURL(file);
+        setPartnerLogoPreview(partnerLogoObjectUrl, file.name + " · " + Math.max(1, Math.round(file.size / 1024)) + " KB", true);
+      });
       document.getElementById("picker-search").addEventListener("input", renderPickerList);
       document.addEventListener("change", function (event) {
         if (event.target && event.target.id === "deduct-stock-toggle") {

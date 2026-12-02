@@ -446,9 +446,44 @@ tbody tr:hover { background: #FAFAF3; }
 
 .health-list { display: grid; gap: 12px; }
 .health-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; }
-.health-row span:last-child { font-weight: 700; }
+.health-row span:last-child { font-weight: 700; text-align: right; overflow-wrap: anywhere; }
 .health-ok { color: #2F5B39; }
 .health-idle { color: #6B5417; }
+
+.partner-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid var(--border);
+}
+.partner-brand-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.partner-logo-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  background: var(--cream);
+  flex-shrink: 0;
+}
+.partner-logo-fallback {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--sage);
+  color: var(--green);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.partner-edit-form { display: grid; gap: 2px; }
+.partner-edit-form textarea { min-height: 76px; resize: vertical; }
 
 .progress { height: 7px; border-radius: 999px; background: var(--sage); overflow: hidden; }
 .progress > span { display: block; height: 100%; background: var(--green-light); border-radius: inherit; }
