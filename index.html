@@ -332,17 +332,17 @@
     }
 
     .heart-outline{
-      fill: none;
+      fill: transparent;
       stroke: currentColor;
       stroke-width: 2;
       stroke-linejoin: round;
-      transition: stroke 0.3s ease;
+      transition: stroke 0.3s ease, fill 0.3s ease;
     }
 
     .heart-water{
       fill: var(--red);
       transform: translateY(27px);
-      transition: transform 0.9s cubic-bezier(.35, .9, .4, 1);
+      transition: transform 0.75s cubic-bezier(.35, .9, .4, 1);
     }
 
     .heart-wave{
@@ -364,16 +364,25 @@
 
     .btn-light:active .heart-water,
     .heart-toggle:active .heart-water,
-    .heart-toggle.selected .heart-water{
-      transform: translateY(-3px);
+    .heart-toggle.selected .heart-water,
+    .heart-toggle.selected:hover .heart-water,
+    .heart-toggle.selected:focus-visible .heart-water{
+      transform: translateY(-6px);
     }
 
     .btn-light:hover .heart-outline,
     .btn-light:focus-visible .heart-outline,
     .heart-toggle:hover .heart-outline,
-    .heart-toggle:focus-visible .heart-outline,
-    .heart-toggle.selected .heart-outline{
+    .heart-toggle:focus-visible .heart-outline{
       stroke: var(--red);
+    }
+
+    .heart-toggle.selected .heart-outline,
+    .heart-toggle.selected:hover .heart-outline,
+    .heart-toggle.selected:focus-visible .heart-outline{
+      stroke: var(--red);
+      fill: var(--red);
+      transition: stroke 0.3s ease, fill 0.3s ease 0.35s;
     }
 
     .btn-light:hover .heart-svg,
@@ -415,8 +424,8 @@
     }
 
     .step-icon{
-      width: 64px;
-      height: 64px;
+      width: 56px;
+      height: 56px;
       margin: 0 auto 22px;
 
       display: grid;
@@ -427,11 +436,11 @@
     }
 
     .step-icon svg{
-      width: 26px;
-      height: 26px;
+      width: 22px;
+      height: 22px;
       fill: none;
       stroke: currentColor;
-      stroke-width: 1.6;
+      stroke-width: 1.75;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
@@ -732,8 +741,8 @@
     }
 
     .business-icon{
-      width: 64px;
-      height: 64px;
+      width: 56px;
+      height: 56px;
       margin: 0 auto 20px;
 
       display: grid;
@@ -744,17 +753,17 @@
     }
 
     .business-icon svg{
-      width: 26px;
-      height: 26px;
+      width: 22px;
+      height: 22px;
       fill: none;
       stroke: currentColor;
-      stroke-width: 1.6;
+      stroke-width: 1.75;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
 
     .business-icon.heart-toggle{
-      font-size: 26px;
+      font-size: 22px;
     }
 
     .business-item h3{

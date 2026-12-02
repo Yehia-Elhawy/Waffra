@@ -112,7 +112,7 @@
 
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
+            justify-content: flex-end;
         }
 
         .hero::after{
@@ -154,12 +154,14 @@
         ================================= */
 
         .panel{
-            padding: 44px 42px 56px;
+            padding: 44px clamp(24px, 4vw, 56px) 56px;
+            display: flex;
+            justify-content: center;
         }
 
         .form{
             width: 100%;
-            max-width: 331px;
+            max-width: 420px;
         }
 
         .form h1{
@@ -544,8 +546,8 @@
         @media (max-width: 600px){
 
             .main .hero{
-                height: calc(100vh - 64px);
-                top: 64px;
+                top: auto;
+                height: 320px;
             }
         }
 
@@ -570,13 +572,6 @@
         <!-- LEFT SIDE: HERO -->
 
         <div class="hero">
-
-            <a class="logo" data-link="home">
-                <img
-                    src="assets/images/wafra-footer-logo-transparent.webp"
-                    alt="Wafra Logo"
-                 width="1024" height="202" loading="lazy">
-            </a>
 
             <div>
                 <h2>

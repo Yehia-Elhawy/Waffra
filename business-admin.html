@@ -13,7 +13,8 @@
   <style>
     .dash-content.is-gated > :not(#approval-gate) { display: none !important; }
     #approval-gate[hidden] { display: none !important; }
-    .gate-icon { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: #FBE1A5; color: #6B5417; font-size: 26px; margin-bottom: 18px; }
+    .gate-icon { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: #FBE1A5; color: #6B5417; margin-bottom: 18px; }
+    .gate-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
     .gate-icon.blocked { background: #FDEDF0; color: #A6283D; }
     .gate-detail { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 18px 0 6px; }
     .gate-detail span { font-size: 13px; color: #617064; }
@@ -371,7 +372,9 @@
 
       function gateMarkup(row, rejected) {
         var submitted = A.dateLabel(A.state.profile && A.state.profile.created_at);
-        var html = '<div class="gate-icon" aria-hidden="true">' + (rejected ? "!" : "◷") + "</div>";
+        var html = '<div class="gate-icon" aria-hidden="true">' + (rejected
+          ? '<svg viewBox="0 0 24 24"><path d="m10.29 3.86-8.2 14.2A2 2 0 0 0 3.82 21h16.36a2 2 0 0 0 1.73-2.94l-8.2-14.2a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>'
+          : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>') + "</div>";
         html += "<p>" + (rejected
           ? "The Wafra team could not approve this application yet. Review their note below and contact support if you need help."
           : "Wafra reviews every business before it can publish meals or receive orders. Your dashboard will unlock once our team approves your application.") + "</p>";

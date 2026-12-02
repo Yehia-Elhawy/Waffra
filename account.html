@@ -1119,11 +1119,12 @@
 
     .done-card{ padding: 40px 24px; text-align: center; }
     .done-card[hidden]{ display: none; }
-    .done-icon{ width: 56px; height: 56px; margin: 0 auto 16px; display: grid; place-items: center; border-radius: 50%; background: var(--sage); font-size: 22px; font-weight: 700; }
+    .done-icon{ width: 56px; height: 56px; margin: 0 auto 16px; display: grid; place-items: center; border-radius: 50%; background: var(--sage); color: var(--green); }
+    .done-icon svg, .dialog-icon svg{ width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
     .done-card h2{ font-family: var(--font-display); font-size: 28px; font-weight: 400; }
     .done-card p{ margin: 8px 0 22px; color: #526055; font-size: 14px; }
 
-    .dialog-icon{ width: 52px; height: 52px; margin: 0 auto 14px; display: grid; place-items: center; border-radius: 50%; background: var(--sage); font-size: 20px; }
+    .dialog-icon{ width: 56px; height: 56px; margin: 0 auto 14px; display: grid; place-items: center; border-radius: 50%; background: var(--sage); color: var(--green); }
     .dialog-icon:empty{ display: none; }
     .dialog-icon.danger{ background: #FBE3E5; color: #B3202F; }
 
@@ -1351,7 +1352,7 @@
             <form class="acc-card" id="profile-form" novalidate>
               <div class="card-top"><div><h2>Personal Information</h2><p>Update the details associated with your Wafra account.</p></div></div>
 
-              <p class="form-alert" id="profile-alert" role="alert" hidden>⚠ Something went wrong. Your changes couldn’t be saved. Please try again.</p>
+              <p class="form-alert" id="profile-alert" role="alert" hidden>Something went wrong. Your changes couldn’t be saved. Please try again.</p>
 
               <div class="form-grid2">
                 <div class="fld" id="f-first">
@@ -1611,21 +1612,21 @@
               <div id="prefs"></div>
               <h3 class="sub-h">Notification Channels</h3>
               <div id="channels"></div>
-              <p class="soft-note" style="margin-top:14px">ⓘ Essential account and security alerts may still be sent when necessary, even if you turn these off.</p>
+              <p class="soft-note" style="margin-top:14px">Essential account and security alerts may still be sent when necessary, even if you turn these off.</p>
             </div>
 
             <div class="acc-card">
               <div class="card-top icon-top">
-                <span class="circle-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></span>
+                <span class="circle-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></span>
                 <div><h2>Privacy &amp; Legal</h2><p>Learn more about how Wafra protects your information and the terms that apply when using our platform.</p></div>
               </div>
-              <a class="link-row" href="privacy.html"><span class="circle-icon sm">🛡</span><span class="grow"><b>Privacy Policy</b><small>Learn how Wafra collects, uses, stores, and protects your personal information.</small></span><span aria-hidden="true">›</span></a>
-              <a class="link-row" href="terms.html"><span class="circle-icon sm">📄</span><span class="grow"><b>Terms &amp; Conditions</b><small>Review the terms and conditions that govern your use of Wafra.</small></span><span aria-hidden="true">›</span></a>
+              <a class="link-row" href="privacy.html"><span class="circle-icon sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg></span><span class="grow"><b>Privacy Policy</b><small>Learn how Wafra collects, uses, stores, and protects your personal information.</small></span><span aria-hidden="true">›</span></a>
+              <a class="link-row" href="terms.html"><span class="circle-icon sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg></span><span class="grow"><b>Terms &amp; Conditions</b><small>Review the terms and conditions that govern your use of Wafra.</small></span><span aria-hidden="true">›</span></a>
             </div>
 
             <div class="acc-card danger-card">
               <div class="card-top icon-top">
-                <span class="circle-icon danger">⚠</span>
+                <span class="circle-icon danger"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.29 3.86-8.2 14.2A2 2 0 0 0 3.82 21h16.36a2 2 0 0 0 1.73-2.94l-8.2-14.2a2 2 0 0 0-3.42 0Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg></span>
                 <div><h2>Delete Account</h2><p>If you no longer wish to use Wafra, you can request to delete your account. Please review the consequences before continuing.</p></div>
               </div>
               <div class="inset danger-inset">
@@ -1643,7 +1644,7 @@
             </div></div>
 
             <form class="acc-card" id="password-form" novalidate>
-              <p class="form-alert" id="pw-alert" role="alert" hidden>⚠ Something went wrong. Your password couldn’t be updated. Please try again.</p>
+              <p class="form-alert" id="pw-alert" role="alert" hidden>Something went wrong. Your password couldn’t be updated. Please try again.</p>
               <div class="pw-stack">
                 <div class="fld" id="fp-current"><label for="pw-current">Current Password <span class="req">*</span></label><div class="input"><input id="pw-current" type="password" autocomplete="current-password" placeholder="Enter your current password"><button type="button" class="eye" data-eye="pw-current">Show</button></div><p class="err"></p></div>
                 <div class="fld" id="fp-new"><label for="pw-new">New Password <span class="req">*</span></label><div class="input"><input id="pw-new" type="password" autocomplete="new-password" placeholder="Enter your new password"><button type="button" class="eye" data-eye="pw-new">Show</button></div>
@@ -1663,7 +1664,7 @@
             </form>
 
             <div class="acc-card done-card" id="pw-done" hidden>
-              <span class="done-icon">✓</span>
+              <span class="done-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 10-10"></path></svg></span>
               <h2>Password Updated Successfully!</h2>
               <p>Your account password has been changed successfully.</p>
               <a href="#settings" class="btn solid big">Back to Settings</a>
@@ -1697,7 +1698,7 @@
             </form>
 
             <div class="acc-card done-card" id="delete-done" hidden>
-              <span class="done-icon">✓</span>
+              <span class="done-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 10-10"></path></svg></span>
               <h2>Your Deletion Request Has Been Processed</h2>
               <p>You have been signed out. Thank you for being part of Wafra.</p>
               <a href="index.html" class="btn solid big">Back to Home</a>
@@ -2216,6 +2217,10 @@
 
       /* ================= CONFIRM DIALOG ================= */
 
+      const DLG_ICON_EDIT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>';
+      const DLG_ICON_TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M10 11v6M14 11v6"></path></svg>';
+      const DLG_ICON_WARN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10.29 3.86-8.2 14.2A2 2 0 0 0 3.82 21h16.36a2 2 0 0 0 1.73-2.94l-8.2-14.2a2 2 0 0 0-3.42 0Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>';
+
       function ask(o) {
         return new Promise(function (resolve) {
           const box = $("dialog"), keep = $("dialog-cancel"), ok = $("dialog-ok"), icon = $("dialog-icon");
@@ -2303,7 +2308,7 @@
 
         if (unsavedForm() && location.hash !== currentHash) {
           const leave = await ask({
-            icon: "✎", title: "Discard your changes?",
+            icon: DLG_ICON_EDIT, title: "Discard your changes?",
             text: "You have unsaved changes. If you leave now, they won’t be saved.",
             keep: "Keep Editing", ok: "Discard Changes"
           });
@@ -2405,10 +2410,10 @@
 
         const orders = Wafra.getOrders();
         const saved = orders.find(function (x) { return x.id === o.id; });
-        if (!saved || Wafra.orderStage(saved) >= 2) { Wafra.toast("⚠ This order is already on its way and can’t be cancelled."); RENDER.order(o.id); return; }
+        if (!saved || Wafra.orderStage(saved) >= 2) { Wafra.toast("This order is already on its way and can’t be cancelled."); RENDER.order(o.id); return; }
         saved.cancelled = true;
         saved.cancelledAt = Date.now();
-        if (!Wafra.saveOrders(orders)) { Wafra.toast("⚠ Something went wrong. Please try again."); return; }
+        if (!Wafra.saveOrders(orders)) { Wafra.toast("Something went wrong. Please try again."); return; }
 
         Wafra.addNotification({ kind: "orders", icon: "x", title: "Order Cancelled",
           text: "Your order #" + saved.id + " has been cancelled." + (saved.method === "card" ? " Your refund is on its way." : ""), link: "order:" + saved.id });
@@ -2484,7 +2489,7 @@
 
       function fieldError(key, message) {
         $("f-" + key).classList.toggle("invalid", !!message);
-        $("e-" + key).textContent = message ? "⚠ " + message : "";
+        $("e-" + key).textContent = message ? "" + message : "";
       }
 
       RENDER["profile-edit"] = function () {
@@ -2620,10 +2625,10 @@
       $("resend").addEventListener("click", sendCode);
 
       $("verify-btn").addEventListener("click", function () {
-        if (codeValue().length < 6) { $("e-code").textContent = "⚠ Enter all 6 digits."; return; }
+        if (codeValue().length < 6) { $("e-code").textContent = "Enter all 6 digits."; return; }
         if (codeValue() !== edit.code) {
           $("code-boxes").classList.add("bad");
-          $("e-code").textContent = "⚠ That code isn’t right. Check your email and try again.";
+          $("e-code").textContent = "That code isn’t right. Check your email and try again.";
           return;
         }
         edit.verifiedEmail = F.email.value.trim().toLowerCase();
@@ -2640,8 +2645,8 @@
         $("photo-err").textContent = "";
         if (!file) return;
 
-        if (!/^image\/(jpeg|png)$/.test(file.type)) { $("photo-err").textContent = "⚠ Please choose a JPG or PNG image."; return; }
-        if (file.size > 5 * 1024 * 1024) { $("photo-err").textContent = "⚠ This photo is larger than 5 MB. Please choose a smaller one."; return; }
+        if (!/^image\/(jpeg|png)$/.test(file.type)) { $("photo-err").textContent = "Please choose a JPG or PNG image."; return; }
+        if (file.size > 5 * 1024 * 1024) { $("photo-err").textContent = "This photo is larger than 5 MB. Please choose a smaller one."; return; }
 
         const ring = $("photo-ring"), bar = $("ring-bar"), text = $("ring-text"), label = $("upload-label");
         ring.hidden = false;
@@ -2664,7 +2669,7 @@
             ring.hidden = true;
             label.style.pointerEvents = "";
             label.style.opacity = "";
-            if (error) { $("photo-err").textContent = "⚠ " + error; return; }
+            if (error) { $("photo-err").textContent = "" + error; return; }
             edit.photo = dataUrl;
             setEditAvatar();
             updateDirty();
@@ -2723,7 +2728,7 @@
 
         if (emailNeedsCheck()) {
           if (edit.codeFor !== F.email.value.trim().toLowerCase()) sendCode();
-          $("e-code").textContent = "⚠ Please verify your new email before saving.";
+          $("e-code").textContent = "Please verify your new email before saving.";
           boxes[0].focus();
           return;
         }
@@ -2932,7 +2937,7 @@
             Wafra.rowHTML("Delivery Fee", "According to the applicable delivery rules", true) +
             (o.combined ? Wafra.rowHTML("Meal Donation (#" + Wafra.donationId(o) + ")", money(o.donationTotal)) : '') +
             '<div class="sum-row total"><span>' + totalLabel + '</span><span>' + money(o.personalTotal + (o.combined ? o.donationTotal : 0)) + ' + applicable charges</span></div>' +
-            (o.donation.length ? '<p class="linked">♡ This order also included a meal donation. <a href="#donation/' + encodeURIComponent(o.id) + '">View donation #' + Wafra.donationId(o) + '</a></p>' : '') +
+            (o.donation.length ? '<p class="linked"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>This order also included a meal donation. <a href="#donation/' + encodeURIComponent(o.id) + '">View donation #' + Wafra.donationId(o) + '</a></p>' : '') +
           '</div>' +
 
           '<div class="detail-actions">' +
@@ -3170,7 +3175,7 @@
 
         if (t.dataset.default) {
           list.forEach(function (a) { a.isDefault = a.id === t.dataset.default; });
-          if (!Wafra.saveAddresses(list)) { Wafra.toast("⚠ Something went wrong. Please try again."); return; }
+          if (!Wafra.saveAddresses(list)) { Wafra.toast("Something went wrong. Please try again."); return; }
           const a = list.find(function (x) { return x.isDefault; });
           Wafra.addNotification({ kind: "account", icon: "pin", title: "Default Address Updated", text: "“" + a.label + "” is now your default delivery address.", link: "#addresses" });
           paintUser();
@@ -3180,11 +3185,11 @@
 
         if (t.dataset.delete) {
           const target = list.find(function (a) { return a.id === t.dataset.delete; });
-          const yes = await ask({ danger: true, icon: "🗑", title: "Delete this address?", text: "“" + target.label + "” will be removed from your saved addresses.", keep: "Keep Address", ok: "Delete" });
+          const yes = await ask({ danger: true, icon: DLG_ICON_TRASH, title: "Delete this address?", text: "“" + target.label + "” will be removed from your saved addresses.", keep: "Keep Address", ok: "Delete" });
           if (!yes) return;
           const rest = list.filter(function (a) { return a !== target; });
           if (target.isDefault && rest.length) rest[0].isDefault = true;
-          if (!Wafra.saveAddresses(rest)) { Wafra.toast("⚠ Something went wrong. Please try again."); return; }
+          if (!Wafra.saveAddresses(rest)) { Wafra.toast("Something went wrong. Please try again."); return; }
           RENDER.addresses();
           Wafra.toast("Address deleted");
         }
@@ -3210,7 +3215,7 @@
       function addrError(key, message) {
         const f = $("fa-" + key);
         f.classList.toggle("invalid", !!message);
-        f.querySelector(".err").textContent = message ? "⚠ " + message : "";
+        f.querySelector(".err").textContent = message ? "" + message : "";
       }
 
       function addrDirtyCheck() { addr.dirty = JSON.stringify(addrValues()) !== addr.snapshot; }
@@ -3299,7 +3304,7 @@
           btn.disabled = false;
           btn.textContent = label;
 
-          if (!Wafra.saveAddresses(list)) { Wafra.toast("⚠ Something went wrong. Your address couldn’t be saved."); return; }
+          if (!Wafra.saveAddresses(list)) { Wafra.toast("Something went wrong. Your address couldn’t be saved."); return; }
 
           Wafra.addNotification({ kind: "account", icon: "pin", title: addr.editing ? "Address Updated" : "New Address Added",
             text: "Your saved delivery address “" + v.label + "” has been successfully " + (addr.editing ? "updated." : "added."), link: "#addresses" });
@@ -3382,7 +3387,7 @@
         const n = all.find(function (x) { return x.id === id; });
         if (!n) return null;
         const result = change(all, n);
-        if (!Wafra.saveNotifications(result || all)) { Wafra.toast("⚠ Something went wrong. We couldn’t update this notification."); return null; }
+        if (!Wafra.saveNotifications(result || all)) { Wafra.toast("Something went wrong. We couldn’t update this notification."); return null; }
         paintUser();
         return n;
       }
@@ -3405,7 +3410,7 @@
         const remove = e.target.closest("[data-remove]");
         if (remove) {
           closeMenus();
-          const yes = await ask({ danger: true, icon: "🗑", title: "Delete Notification?", text: "Are you sure you want to delete this notification?", keep: "Cancel", ok: "Delete" });
+          const yes = await ask({ danger: true, icon: DLG_ICON_TRASH, title: "Delete Notification?", text: "Are you sure you want to delete this notification?", keep: "Cancel", ok: "Delete" });
           if (!yes) return;
           updateNotification(remove.dataset.remove, function (all, n) { return all.filter(function (x) { return x !== n; }); });
           drawNotifications();
@@ -3441,7 +3446,7 @@
       $("mark-all").addEventListener("click", function () {
         const all = Wafra.getNotifications();
         if (!all.some(function (n) { return !n.read; })) return;
-        if (!Wafra.saveNotifications(all.map(function (n) { n.read = true; return n; }))) { Wafra.toast("⚠ Something went wrong. Please try again."); return; }
+        if (!Wafra.saveNotifications(all.map(function (n) { n.read = true; return n; }))) { Wafra.toast("Something went wrong. Please try again."); return; }
         paintUser();
         drawNotifications();
         Wafra.toast("✓ All notifications marked as read");
@@ -3496,7 +3501,7 @@
             pill.textContent = "✓ All changes saved";
           } else {
             box.checked = !box.checked;
-            pill.textContent = "⚠ Couldn’t save. Please try again.";
+            pill.textContent = "Couldn’t save. Please try again.";
           }
         }, 400);
       });
@@ -3519,7 +3524,7 @@
       function pwError(key, message) {
         const f = $("fp-" + key);
         f.classList.toggle("invalid", !!message);
-        f.querySelector(".err").textContent = message ? "⚠ " + message : "";
+        f.querySelector(".err").textContent = message ? "" + message : "";
       }
 
       function pwRules() {
@@ -3591,7 +3596,7 @@
 
       $("delete-start").addEventListener("click", async function () {
         const yes = await ask({
-          danger: true, icon: "⚠", title: "Are You Sure You Want to Delete Your Account?",
+          danger: true, icon: DLG_ICON_WARN, title: "Are You Sure You Want to Delete Your Account?",
           text: "Deleting your account will permanently remove your profile and saved information. This action may not be reversible.",
           keep: "Cancel", ok: "Continue to Delete Account"
         });
@@ -3616,7 +3621,7 @@
         const alert = $("delete-alert");
         form.dataset.blocked = active.length ? "1" : "0";
         alert.hidden = !active.length;
-        if (active.length) alert.innerHTML = "⚠ You have " + active.length + " active order" + (active.length === 1 ? "" : "s") +
+        if (active.length) alert.innerHTML = "You have " + active.length + " active order" + (active.length === 1 ? "" : "s") +
           ". Please wait until " + (active.length === 1 ? "it is" : "they are") + " delivered or cancel " + (active.length === 1 ? "it" : "them") + " in <a href=\"#orders\" style=\"text-decoration:underline\">My Orders</a> first.";
         deleteReady();
       };
@@ -3626,7 +3631,7 @@
         if ($("delete-confirm").disabled) return;
         if ($("del-password").value.length < 6) {
           $("fd-password").classList.add("invalid");
-          $("fd-password").querySelector(".err").textContent = "⚠ The password you entered is incorrect.";
+          $("fd-password").querySelector(".err").textContent = "The password you entered is incorrect.";
           $("del-password").focus();
           return;
         }
@@ -3644,7 +3649,7 @@
             btn.textContent = "Confirm Deletion";
             btn.disabled = false;
             $("delete-alert").hidden = false;
-            $("delete-alert").textContent = "⚠ We couldn’t process your request. Your account is still active. Please try again.";
+            $("delete-alert").textContent = "We couldn’t process your request. Your account is still active. Please try again.";
             return;
           }
           btn.textContent = "Confirm Deletion";

@@ -528,8 +528,8 @@
     }
 
     .step-icon{
-      width: 64px;
-      height: 64px;
+      width: 56px;
+      height: 56px;
       margin: 0 auto 23px;
 
       display: grid;
@@ -537,7 +537,16 @@
 
       border-radius: 50%;
       background: var(--sage);
-      font-size: 26px;
+    }
+    .step-icon svg,
+    .business-icon svg{
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     .step-card h3{
@@ -669,8 +678,8 @@
     }
 
     .business-icon{
-      width: 60px;
-      height: 60px;
+      width: 56px;
+      height: 56px;
       margin: 0 auto 20px;
 
       display: grid;
@@ -678,7 +687,6 @@
 
       border-radius: 50%;
       background: var(--cream);
-      font-size: 25px;
     }
 
     .business-card h3{

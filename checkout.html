@@ -284,14 +284,20 @@
     .checkout-split{
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 38px;
-      align-items: start;
+      gap: 0;
+      align-items: stretch;
     }
 
-    .checkout-section{ min-width: 0; }
+    .checkout-section{
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding-right: 36px;
+    }
     .checkout-split .checkout-section + .checkout-section{
       margin-top: 0;
-      padding-left: 38px;
+      padding-right: 0;
+      padding-left: 36px;
       border-left: 1px solid var(--sage);
     }
 
@@ -306,8 +312,8 @@
     }
 
     .section-pay{
-      margin-top: 28px;
-      padding-top: 22px;
+      margin-top: auto;
+      padding-top: 24px;
       border-top: 1px solid var(--sage);
       display: flex;
       flex-direction: column;
@@ -366,20 +372,29 @@
 
     .section-head{
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 18px;
+      min-height: 92px;
       margin-bottom: 24px;
     }
 
     .section-icon{
-      width: 60px;
-      height: 60px;
-      flex: 0 0 60px;
+      width: 56px;
+      height: 56px;
+      flex: 0 0 56px;
       display: grid;
       place-items: center;
       border-radius: 50%;
       background: var(--sage);
-      font-size: 24px;
+    }
+    .section-icon svg{
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     .section-head h2{
@@ -646,7 +661,7 @@
        9. CHECKOUT: DONATION DESTINATION
     ===================================================================== */
 
-    .destination{ margin-top: 50px; }
+    .destination{ margin-top: 28px; padding-bottom: 28px; }
 
     .destination h3{
       font-family: var(--font-display);
@@ -950,12 +965,14 @@
         grid-template-columns: 1fr;
         gap: 44px;
       }
+      .checkout-section{ padding-right: 0; }
       .checkout-split .checkout-section + .checkout-section{
         padding-left: 0;
         border-left: none;
         padding-top: 40px;
         border-top: 1px solid var(--sage);
       }
+      .section-head{ min-height: 0; }
     }
 
     @media (max-width: 768px){
@@ -992,7 +1009,7 @@
 
       .summary-box{ width: 100%; }
 
-      .info-card{ padding: 22px 18px; border-radius: 17px; }
+      .info-card{ margin-top: 28px; padding: 24px; border-radius: 17px; }
       .form-grid,
       .option-grid{ grid-template-columns: 1fr; gap: 18px; }
 
@@ -1113,7 +1130,7 @@
               <div class="field">
                 <label>Saved Delivery Address</label>
                 <div class="address-box">
-                  <span aria-hidden="true">⌂</span>
+                  <span aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 4l9 6"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span>
                   <div>
                     <b id="address-label">Home</b>
                     <span id="address-text">12 Example Street, Building 12, Floor 3, Apartment 8, Nasr City, Cairo</span>
@@ -1410,7 +1427,7 @@
           '<img src="' + esc(item.img || PLACEHOLDER) + '" alt="' + esc(item.name) + '" onerror="this.onerror=null;this.src=PLACEHOLDER" loading="lazy">' +
 
           '<div>' +
-            (isDonation ? '<span class="item-badge">♡ DONATION</span>' : '') +
+            (isDonation ? '<span class="item-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>DONATION</span>' : '') +
             '<h3 class="item-name">' + esc(item.name) + '</h3>' +
             '<p class="item-meta">' + esc(item.from || "") + '</p>' +
             (item.details ? '<p class="item-meta">' + esc(item.details) + '</p>' : '') +
@@ -1812,7 +1829,7 @@
           field.hidden = true;
           select.classList.remove("error");
           closeList();
-          status.textContent = "🔒 Locked — add at least one meal to Donate Meals to choose where your donation goes.";
+          status.textContent = "Locked — add at least one meal to Donate Meals to choose where your donation goes.";
           return;
         }
 

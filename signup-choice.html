@@ -55,7 +55,7 @@
             position: sticky;
             top: 76px;
             background-image:
-                url("assets/images/signup.webp"),
+                url("assets/images/business1.webp"),
                 linear-gradient(160deg, #c9b9a6 0%, #8c8f7a 45%, #3d5a45 100%);
             background-size: cover;
             background-position: center;
@@ -63,7 +63,7 @@
             padding: 24px 46px;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
+            justify-content: flex-end;
         }
 
         .hero::after{
@@ -100,7 +100,11 @@
         }
 
         .panel{
-            padding: 56px 42px 64px;
+            min-height: calc(100vh - 76px);
+            padding: 48px 42px 64px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
 
         .intro{
@@ -291,8 +295,8 @@
         @media (max-width: 600px){
 
             .hero{
-                height: calc(100vh - 64px);
-                top: 64px;
+                height: 280px;
+                top: auto;
             }
         }
 
@@ -308,9 +312,6 @@
 
     <section class="main">
         <div class="hero">
-            <a class="logo" href="index.html" aria-label="Wafra home">
-                <img src="assets/images/wafra-footer-logo-transparent.webp" alt="Wafra Logo" width="1024" height="202" loading="lazy">
-            </a>
             <div>
                 <h2>Good food deserves<br>a second life.</h2>
                 <p>Bringing individuals, food businesses, and charitable organizations together to reduce food waste and support communities.</p>

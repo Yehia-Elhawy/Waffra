@@ -76,8 +76,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 /* Icons */
 .ico {
-    width: 24px; height: 24px;
-    fill: none; stroke: currentColor; stroke-width: 1.5;
+    width: 22px; height: 22px;
+    fill: none; stroke: currentColor; stroke-width: 1.75;
     stroke-linecap: round; stroke-linejoin: round;
 }
 
@@ -89,7 +89,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .col .subtitle { margin-bottom: 8px; }
 
 .icon-circle {
-    width: 58px; height: 58px;
+    width: 56px; height: 56px;
     border-radius: 50%;
     margin: 0 auto 24px;
     display: grid; place-items: center;
@@ -663,7 +663,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .form-note a { text-decoration: underline; }
 .support-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; max-width: 1050px; margin: 0 auto; }
 .support-card { max-width: none; margin: 0; }
-.support-card .support-icon { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 18px; border-radius: 12px; background: var(--sage); color: var(--primary-dark); font-size: 21px; }
+.support-card .support-icon { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 18px; border-radius: 50%; background: var(--sage); color: var(--primary-dark); }
+.support-card .support-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .support-card a.inline-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--primary-dark); font-weight: 700; text-decoration: underline; }
 .support-faq { max-width: 820px; margin: 42px auto 0; }
 .support-faq h2 { margin-bottom: 16px; font: 400 27px/1.2 var(--font-display); color: var(--primary-dark); }
