@@ -248,85 +248,269 @@
 
 
     /* =====================================================================
-       5. CHECKOUT: PAGE TITLE
+       5. CHECKOUT: STEPPER + PAGE TITLE + JUMP BAR
     ===================================================================== */
 
     .checkout-page{
-      padding: clamp(48px, 5vw, 72px) 0 clamp(68px, 7vw, 105px);
+      padding: clamp(32px, 4vw, 52px) 0 clamp(68px, 7vw, 100px);
     }
 
-    /* Width of the whole checkout content (same idea as the navbar width) */
     .checkout-container{
-      width: min(1440px, calc(100% - 64px));
+      width: min(1240px, calc(100% - 48px));
       margin: 0 auto;
+    }
+
+    .checkout-stepper{
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      font-size: 12.5px;
+      color: #6B776D;
+    }
+
+    .stepper-step{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+
+    .stepper-step.active{
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .stepper-num{
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid #C6CEC0;
+      background: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .stepper-step.active .stepper-num{
+      border-color: var(--green);
+      background: var(--green);
+      color: var(--cream);
+    }
+
+    .stepper-line{
+      width: 34px;
+      height: 1px;
+      background: #CFD6C9;
     }
 
     .checkout-head{
       text-align: center;
-      margin-bottom: clamp(40px, 5vw, 64px);
+      margin-bottom: clamp(28px, 3.5vw, 40px);
     }
 
-    .checkout-head .eyebrow{ margin-bottom: 15px; }
-
-    .checkout-head p:not(.eyebrow){
-      max-width: 420px;
-      margin: 18px auto 0;
+    .checkout-head p:not(.eyebrow):not(.demo-payment-note){
+      max-width: 490px;
+      margin: 12px auto 0;
       color: #526055;
-      font-size: 15px;
-      line-height: 1.8;
+      font-size: 14.5px;
+      line-height: 1.75;
+    }
+
+    .checkout-head .demo-payment-note{
+      max-width: 680px;
+      margin: 18px auto 0;
+    }
+
+    /* Quick jump strip across top */
+    .checkout-jump-bar{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .jump-card{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 20px;
+      border-radius: 16px;
+      border: 1px solid var(--sage);
+      background: #fff;
+      box-shadow: 0 8px 22px rgba(33, 58, 39, .04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .jump-card:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(33, 58, 39, .08);
+    }
+
+    .jump-card.is-dark{
+      background: var(--green);
+      border-color: var(--green);
+      color: var(--cream);
+    }
+
+    .jump-left{
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .jump-icon{
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--sage);
+      color: var(--green);
+    }
+
+    .jump-card.is-dark .jump-icon{
+      background: rgba(246, 245, 235, 0.14);
+      color: var(--cream);
+    }
+
+    .jump-icon svg{
+      width: 19px;
+      height: 19px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .jump-title{
+      display: block;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .jump-meta{
+      display: block;
+      margin-top: 2px;
+      font-size: 12.5px;
+      color: #526055;
+    }
+
+    .jump-card.is-dark .jump-meta{
+      color: rgba(246, 245, 235, 0.8);
+    }
+
+    .jump-pill-btn{
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: #D9E0CD;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
     }
 
 
     /* =====================================================================
-       6. CHECKOUT: SECTION HEADERS
+       6. CHECKOUT: 2-COLUMN LAYOUT + SECTION CARDS
     ===================================================================== */
 
-    .checkout-split{
+    .checkout-layout{
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 0;
-      align-items: stretch;
+      grid-template-columns: minmax(0, 1.62fr) minmax(310px, 0.9fr);
+      gap: 26px;
+      align-items: start;
     }
 
-    .checkout-section{
+    .checkout-main-col{
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
       min-width: 0;
+    }
+
+    .checkout-card{
+      background: #fff;
+      border: 1px solid var(--sage);
+      border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(33, 58, 39, .05);
+      overflow: hidden;
+    }
+
+    .card-head{
       display: flex;
-      flex-direction: column;
-      padding-right: 36px;
-    }
-    .checkout-split .checkout-section + .checkout-section{
-      margin-top: 0;
-      padding-right: 0;
-      padding-left: 36px;
-      border-left: 1px solid var(--sage);
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 24px 28px 20px;
     }
 
-    .checkout-split .summary-box{
-      width: 100%;
-      margin: 22px 0 0;
-    }
-
-    .checkout-split .form-grid{
-      grid-template-columns: 1fr;
-      gap: 18px;
-    }
-
-    .section-pay{
-      margin-top: auto;
-      padding-top: 24px;
-      border-top: 1px solid var(--sage);
+    .card-head-left{
       display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 10px;
+      align-items: flex-start;
+      gap: 16px;
+      min-width: 0;
     }
 
-    .section-pay .main-button{
-      width: 100%;
-      min-height: 54px;
+    .section-icon{
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--sage);
+      color: var(--green);
+    }
+    .section-icon svg{
+      width: 21px;
+      height: 21px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
-    .main-button:disabled{
+    .card-head h2{
+      font-family: var(--font-display);
+      font-size: clamp(26px, 2.5vw, 32px);
+      font-weight: 400;
+      line-height: 1.2;
+    }
+
+    .card-head p{
+      margin-top: 4px;
+      color: #526055;
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    .section-count-pill{
+      flex: 0 0 auto;
+      margin-top: 4px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--sage-card);
+      color: var(--green);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .main-button:disabled,
+    .secondary-button:disabled{
       opacity: .45;
       cursor: not-allowed;
       transform: none;
@@ -368,86 +552,37 @@
       vertical-align: middle;
     }
 
-    .checkout-section + .checkout-section{ margin-top: 64px; }
-
-    .section-head{
-      display: flex;
-      align-items: flex-start;
-      gap: 18px;
-      min-height: 92px;
-      margin-bottom: 24px;
-    }
-
-    .section-icon{
-      width: 56px;
-      height: 56px;
-      flex: 0 0 56px;
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-      background: var(--sage);
-    }
-    .section-icon svg{
-      width: 22px;
-      height: 22px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.75;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .section-head h2{
-      font-family: var(--font-display);
-      font-size: clamp(28px, 3vw, 38px);
-      font-weight: 400;
-      line-height: 1.2;
-    }
-
-    .section-head p{
-      max-width: 460px;
-      margin-top: 6px;
-      color: #526055;
-      font-size: 14px;
-      line-height: 1.7;
-    }
-
-    /* Heart icon (re-uses the home page water heart) */
+    /* Heart icon */
     .heart-svg{ width: 1em; height: 1em; overflow: visible; }
     .heart-outline{ fill: none; stroke: var(--green); stroke-width: 1.8; stroke-linejoin: round; }
     .heart-fill{ fill: var(--red); }
 
 
     /* =====================================================================
-       7. CHECKOUT: CART ITEMS + SUMMARIES
+       7. CHECKOUT: CART ITEMS + CARD SUBTOTAL BAR
     ===================================================================== */
+
+    .cart-items-wrap{
+      border-top: 1px solid rgba(33, 58, 39, .09);
+    }
 
     .cart-item{
       display: grid;
-      grid-template-columns: 82px 1fr auto auto;
+      grid-template-columns: 78px minmax(0, 1fr) auto auto auto;
       align-items: center;
-      gap: 20px;
-      padding: 14px 22px 14px 14px;
-      margin-bottom: 14px;
-      border: 1px solid var(--sage);
-      border-radius: 15px;
-      background: var(--cream-dark);
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      gap: 18px;
+      padding: 18px 28px;
+      border-bottom: 1px solid rgba(33, 58, 39, .08);
+      background: #fff;
     }
 
-    .cart-item:hover{
-      transform: translateY(-3px);
-      box-shadow: 0 12px 28px rgba(33, 58, 39, .10);
-    }
-
-    /* Donation items sit on the sage card colour */
-    .cart-item.is-donation{
-      background: var(--sage-card);
+    .cart-item:last-child{
+      border-bottom: none;
     }
 
     .cart-item img{
-      width: 82px;
-      height: 82px;
+      width: 78px;
+      height: 58px;
       object-fit: cover;
       border-radius: 10px;
       background: var(--sage);
@@ -456,257 +591,363 @@
     .item-badge{
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      margin-bottom: 6px;
-      padding: 3px 10px;
+      gap: 4px;
+      margin-bottom: 5px;
+      padding: 3px 9px;
       border-radius: 30px;
-      background: var(--cream);
+      background: var(--sage-card);
       color: var(--green);
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
-      letter-spacing: 1.2px;
+      letter-spacing: 1px;
     }
 
     .item-name{
-      font-size: 17px;
+      font-size: 15.5px;
       font-weight: 700;
+      line-height: 1.3;
     }
 
     .item-meta{
-      margin-top: 3px;
+      margin-top: 2px;
       color: #526055;
-      font-size: 13px;
+      font-size: 12.5px;
+      line-height: 1.45;
     }
 
     .item-meta strong{ color: var(--green); font-weight: 600; }
 
-    /* Quantity stepper */
+    /* Pill Quantity stepper */
     .qty{
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
+      padding: 4px 10px;
+      border: 1px solid var(--sage);
+      border-radius: 999px;
+      background: #fff;
     }
 
     .qty button{
-      width: 34px;
-      height: 34px;
+      width: 24px;
+      height: 24px;
       display: grid;
       place-items: center;
-      border: 1px solid var(--green);
+      border: none;
       border-radius: 50%;
       background: transparent;
       color: var(--green);
-      font-size: 18px;
+      font-size: 16px;
       line-height: 1;
-      transition: background 0.25s ease;
+      transition: background 0.2s ease;
     }
 
     .qty button:hover{ background: var(--sage); }
-    .qty-value{ min-width: 18px; text-align: center; font-size: 16px; font-weight: 700; }
+    .qty-value{ min-width: 18px; text-align: center; font-size: 14px; font-weight: 700; }
 
-    .item-total{ text-align: right; min-width: 108px; }
-    .item-total small{ display: block; color: #526055; font-size: 11px; }
-    .item-total strong{ display: block; margin: 2px 0; font-size: 20px; font-weight: 700; }
+    .item-total{ text-align: right; min-width: 90px; }
+    .item-total small{ display: block; color: #67746A; font-size: 10.5px; }
+    .item-total strong{ display: block; margin: 1px 0; font-size: 16.5px; font-weight: 700; }
 
-    .remove-button{
-      margin-top: 6px;
+    .remove-icon-btn{
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
       border: none;
-      background: none;
-      color: #526055;
-      font-size: 12px;
-      font-weight: 600;
-      transition: color 0.25s ease;
+      border-radius: 8px;
+      background: transparent;
+      color: #67746A;
+      transition: color 0.2s ease, background 0.2s ease;
     }
-
-    .remove-button:hover{ color: var(--red); }
+    .remove-icon-btn:hover{
+      color: var(--red);
+      background: rgba(229, 37, 61, 0.08);
+    }
 
     .empty-note{
-      padding: 26px;
+      margin: 18px 28px;
+      padding: 24px;
       text-align: center;
       border: 1px dashed var(--green-light);
-      border-radius: 15px;
+      border-radius: 14px;
       color: #526055;
       font-size: 14px;
     }
 
-    /* Subtotal summary box */
-    .summary-box{
-      width: min(380px, 100%);
-      margin: 22px 0 0 auto;
-      padding: 22px 26px;
-      border: 1px solid var(--sage);
-      border-radius: 15px;
-      background: var(--sage-card);
-    }
-
-    .summary-row{
+    /* Card subtotal sage bar */
+    .card-subtotal-bar{
       display: flex;
+      align-items: center;
       justify-content: space-between;
       gap: 20px;
-      margin-bottom: 12px;
-      color: #435247;
-      font-size: 14px;
+      padding: 16px 28px;
+      background: #E2E5D6;
     }
 
-    .summary-row.total{
-      margin: 18px 0 0;
-      padding-top: 16px;
-      border-top: 1px solid rgba(33, 58, 39, .18);
-      align-items: center;
+    .subtotal-metrics{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+      font-size: 13px;
+      color: #435247;
+    }
+
+    .subtotal-metrics strong{
       color: var(--green);
       font-weight: 700;
+      margin-left: 4px;
     }
 
-    .summary-row.total strong{ font-size: 22px; }
+    .subtotal-right{
+      text-align: right;
+    }
+
+    .subtotal-right small{
+      display: block;
+      font-size: 11px;
+      color: #526055;
+      margin-bottom: 2px;
+    }
+
+    .subtotal-right strong{
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--green);
+    }
 
 
     /* =====================================================================
-       8. CHECKOUT: DELIVERY INFORMATION
+       8. CHECKOUT: DELIVERY INFORMATION + CARD PAY FOOTER + DONATION NUDGE
     ===================================================================== */
 
-    .info-card{
-      margin-top: 28px;
-      padding: 30px;
-      border: 1px solid var(--sage);
-      border-radius: 22px;
-      background: var(--cream-dark);
-      box-shadow: 0 18px 45px rgba(33, 58, 39, .08);
+    .delivery-block{
+      padding: 24px 28px 22px;
     }
 
-    .info-card h3{
+    .delivery-head{
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 24px;
-      font-size: 19px;
+      gap: 9px;
+      margin-bottom: 18px;
+      font-size: 15.5px;
       font-weight: 700;
     }
 
-    .info-card h3 span{
-      width: 40px;
-      height: 40px;
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-      background: var(--sage);
-      font-size: 17px;
+    .delivery-head svg{
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     .form-grid{
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 26px;
+      gap: 20px;
+      align-items: start;
     }
 
     .field label{
-      display: block;
-      margin-bottom: 9px;
-      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 11.5px;
       font-weight: 700;
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
+      color: #435247;
     }
 
     .field label em{
-      margin-left: 6px;
       padding: 2px 8px;
       border-radius: 20px;
       background: var(--sage);
       font-size: 10px;
       font-style: normal;
-      letter-spacing: .5px;
-      text-transform: none;
+      font-weight: 600;
+      color: var(--green);
     }
 
     .address-box,
     .field textarea{
       width: 100%;
-      min-height: 82px;
-      padding: 15px 18px;
+      min-height: 92px;
+      padding: 14px 16px;
       border: 1px solid var(--sage);
       border-radius: 12px;
-      background: var(--cream);
+      background: #fff;
       color: var(--green);
       font-family: var(--font-body);
-      font-size: 14px;
-      line-height: 1.6;
+      font-size: 13.5px;
+      line-height: 1.55;
       outline: none;
     }
 
-    .address-box{ display: flex; align-items: center; gap: 14px; }
-    .address-box b{ display: block; font-size: 15px; }
-    .address-box span{ color: #526055; font-size: 13px; }
+    .address-box{
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      border: 1.5px solid var(--green);
+    }
+    .address-box > span{
+      margin-top: 2px;
+      color: var(--green);
+      flex: 0 0 auto;
+    }
+    .address-box b{ display: block; font-size: 14px; margin-bottom: 2px; }
+    .address-box span{ color: #526055; font-size: 12.5px; }
 
     .field textarea{ resize: vertical; }
     .field textarea:focus{ border-color: var(--green); }
 
     .change-address{
       display: inline-block;
-      margin-top: 12px;
+      margin-top: 10px;
       color: var(--green);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       text-decoration: underline;
     }
 
     .info-note{
-      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 14px;
+      color: #526055;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .info-note svg{
+      width: 14px;
+      height: 14px;
+      flex: 0 0 auto;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+    }
+
+    .card-footer-pay{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 28px;
+      border-top: 1px solid rgba(33, 58, 39, .08);
+      background: #fff;
+    }
+
+    .card-footer-pay .actions-hint{
+      margin: 0;
       color: #526055;
       font-size: 13px;
-      line-height: 1.7;
     }
+
+    .secondary-button.compact{
+      min-height: 44px;
+      padding: 0 22px;
+      font-size: 13.5px;
+      background: #fff;
+      border-width: 1.5px;
+    }
+
+    .donation-nudge-bar{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 28px;
+      background: #D7DEC8;
+    }
+
+    .nudge-text strong{
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .nudge-text span{
+      display: block;
+      margin-top: 1px;
+      font-size: 12px;
+      color: #435247;
+    }
+
+    .nudge-btn{
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--green);
+      color: var(--cream);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 0.2s ease;
+    }
+    .nudge-btn:hover{ background: var(--green-dark); }
 
 
     /* =====================================================================
        9. CHECKOUT: DONATION DESTINATION
     ===================================================================== */
 
-    .destination{ margin-top: 28px; padding-bottom: 28px; }
+    .destination{
+      padding: 24px 28px;
+    }
 
     .destination h3{
       font-family: var(--font-display);
-      font-size: clamp(26px, 2.8vw, 34px);
+      font-size: clamp(23px, 2.2vw, 28px);
       font-weight: 400;
-      line-height: 1.2;
+      line-height: 1.25;
     }
 
     .destination > p{
-      margin-top: 8px;
+      margin-top: 6px;
       color: #526055;
-      font-size: 14px;
+      font-size: 13.5px;
+      line-height: 1.65;
     }
 
     .option-grid{
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      margin-top: 24px;
+      gap: 16px;
+      margin-top: 18px;
     }
 
     .option-card{
       display: flex;
-      gap: 14px;
-      padding: 24px;
+      gap: 12px;
+      padding: 18px 20px;
       text-align: left;
       border: 1px solid var(--sage);
-      border-radius: 15px;
-      background: var(--cream-dark);
+      border-radius: 14px;
+      background: #fff;
       color: var(--green);
-      transition: all 0.25s ease;
+      transition: all 0.2s ease;
     }
 
-    .option-card:hover{ transform: translateY(-3px); border-color: var(--green); }
+    .option-card:hover{ transform: translateY(-2px); border-color: var(--green); }
 
     .option-card.selected{
-      border: 2px solid var(--green);
+      border: 1.5px solid var(--green);
       background: #fff;
-      box-shadow: 0 12px 28px rgba(33, 58, 39, .12);
+      box-shadow: 0 8px 20px rgba(33, 58, 39, .08);
     }
 
     .radio-dot{
-      width: 20px;
-      height: 20px;
-      flex: 0 0 20px;
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
       margin-top: 2px;
       border: 1.5px solid var(--green-light);
       border-radius: 50%;
@@ -716,23 +957,23 @@
     .option-card.selected .radio-dot{
       border-color: var(--green);
       background: var(--green);
-      box-shadow: inset 0 0 0 4px #fff;
+      box-shadow: inset 0 0 0 3.5px #fff;
     }
 
-    .option-card b{ display: block; margin-bottom: 6px; font-size: 16px; }
-    .option-card span{ color: #526055; font-size: 13px; line-height: 1.7; }
+    .option-card b{ display: block; margin-bottom: 4px; font-size: 14.5px; }
+    .option-card span{ color: #526055; font-size: 12.5px; line-height: 1.55; }
 
     /* --- Charity dropdown (shown only after "I'll Choose a Charity") --- */
 
-    .charity-field{ margin-top: 26px; }
+    .charity-field{ margin-top: 18px; }
     .charity-field[hidden]{ display: none; }
 
     .charity-label{
       display: block;
-      margin-bottom: 10px;
-      font-size: 12px;
+      margin-bottom: 8px;
+      font-size: 11.5px;
       font-weight: 700;
-      letter-spacing: 1.4px;
+      letter-spacing: 1.2px;
       text-transform: uppercase;
     }
 
@@ -740,7 +981,7 @@
 
     .charity-select{
       border: 1px solid var(--sage);
-      border-radius: 15px;
+      border-radius: 14px;
       background: #fff;
       overflow: hidden;
       transition: border-color 0.25s ease, box-shadow 0.25s ease;
@@ -748,7 +989,7 @@
 
     .charity-select.open{
       border: 1.5px solid var(--green);
-      box-shadow: 0 12px 28px rgba(33, 58, 39, .12);
+      box-shadow: 0 10px 24px rgba(33, 58, 39, .1);
     }
 
     .charity-select.error{ border-color: var(--red); }
@@ -758,8 +999,8 @@
       width: 100%;
       display: flex;
       align-items: center;
-      gap: 16px;
-      padding: 14px 20px;
+      gap: 14px;
+      padding: 13px 18px;
       border: none;
       background: transparent;
       color: var(--green);
@@ -770,27 +1011,27 @@
     .charity-trigger svg{ flex: 0 0 auto; transition: transform 0.25s ease; }
     .charity-select.open .charity-trigger svg{ transform: rotate(180deg); }
 
-    .charity-current{ display: flex; align-items: center; gap: 16px; font-size: 15px; font-weight: 600; }
+    .charity-current{ display: flex; align-items: center; gap: 14px; font-size: 14.5px; font-weight: 600; }
     .charity-current.placeholder{ color: #526055; font-weight: 400; }
 
     .charity-list{
       list-style: none;
       border-top: 1px solid var(--sage);
-      max-height: 340px;          /* about 5 charities visible, the rest scrolls */
+      max-height: 300px;
       overflow-y: auto;
     }
     .charity-list[hidden]{ display: none; }
     .charity-list li + li{ border-top: 1px solid var(--sage); }
 
-    .charity-option{ transition: background 0.25s ease; }
+    .charity-option{ transition: background 0.2s ease; }
     .charity-option:hover{ background: var(--cream-dark); }
     .charity-option.selected{ background: var(--sage-card); }
 
     .charity-logo{
       position: relative;
-      width: 44px;
-      height: 44px;
-      flex: 0 0 44px;
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
       display: grid;
       place-items: center;
       border-radius: 10px;
@@ -799,7 +1040,6 @@
       overflow: hidden;
     }
 
-    /* Real logo sits on top; if the file is missing it is removed and the icon shows */
     .charity-logo img{
       position: absolute;
       inset: 0;
@@ -814,8 +1054,8 @@
     .charity-arabic{ display: block; margin-top: 2px; color: #526055; font-size: 12px; }
 
     .charity-check{
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       margin-left: auto;
       display: none;
       place-items: center;
@@ -829,93 +1069,184 @@
     .option-status{
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin-top: 18px;
-      padding: 14px 20px;
-      border-radius: 12px;
-      background: var(--sage-card);
+      gap: 9px;
+      margin-top: 14px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      background: #EAECE2;
       color: #435247;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .option-status svg{
+      width: 15px;
+      height: 15px;
+      flex: 0 0 auto;
+      fill: none;
+      stroke: var(--green);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
 
     /* =====================================================================
-       10. CHECKOUT: ORDER OVERVIEW
+       10. CHECKOUT: RIGHT STICKY ORDER OVERVIEW SIDEBAR
     ===================================================================== */
 
-    .overview-section{
-      padding: clamp(68px, 7vw, 105px) 24px;
-      background: var(--cream-dark);
-      text-align: center;
+    .overview-sidebar{
+      position: sticky;
+      top: 108px;
+      min-width: 0;
     }
 
     .overview-card{
-      width: min(740px, 100%);
-      margin: 0 auto;
-      padding: clamp(28px, 4vw, 48px);
+      padding: 26px 26px 24px;
       text-align: left;
-      border-radius: 22px;
-      background: var(--cream);
-      box-shadow: 0 18px 45px rgba(33, 58, 39, .12);
+      border: 1px solid var(--sage);
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 12px 32px rgba(33, 58, 39, .06);
     }
 
     .overview-card h2{
-      margin-bottom: 26px;
+      margin-bottom: 18px;
       font-family: var(--font-display);
-      font-size: clamp(30px, 3.4vw, 40px);
+      font-size: clamp(26px, 2.4vw, 31px);
       font-weight: 400;
+      line-height: 1.2;
+    }
+
+    .ov-group{
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(33, 58, 39, .08);
+    }
+
+    .ov-group-title{
+      margin-bottom: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #7D8866;
+    }
+
+    .ov-line{
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+      font-size: 12.5px;
+      color: #435247;
+      line-height: 1.45;
+    }
+
+    .ov-line:last-child{ margin-bottom: 0; }
+    .ov-line span:last-child{ font-weight: 600; white-space: nowrap; color: var(--green); }
+
+    .ov-empty{
+      font-size: 12px;
+      color: #7B867D;
     }
 
     .overview-row{
       display: flex;
       justify-content: space-between;
-      gap: 24px;
-      margin-bottom: 16px;
-      font-size: 15px;
+      gap: 16px;
+      margin-bottom: 11px;
+      font-size: 13.5px;
+      color: #435247;
     }
 
-    .overview-row span:last-child{ text-align: right; font-weight: 600; }
+    .overview-row span:last-child{ text-align: right; font-weight: 700; color: var(--green); }
 
     .overview-row .muted{
-      max-width: 210px;
-      color: #526055;
-      font-size: 13px;
+      max-width: 175px;
+      color: #67746A;
+      font-size: 11.5px;
       font-weight: 400;
-      line-height: 1.6;
+      line-height: 1.45;
     }
 
     .overview-total{
-      margin-top: 22px;
-      padding-top: 22px;
-      border-top: 1px solid var(--sage);
-      align-items: center;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(33, 58, 39, .1);
+      align-items: flex-end;
+      margin-bottom: 0;
     }
 
-    .overview-total span:first-child{ font-weight: 700; }
-    .overview-total span:last-child{ font-size: 20px; font-weight: 700; }
+    .overview-total > span:first-child{
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--green);
+      padding-bottom: 4px;
+    }
+
+    .ov-total-wrap{ text-align: right; }
+    .ov-total-wrap strong{
+      display: block;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--green);
+    }
+    .ov-total-wrap small{
+      display: block;
+      margin-top: 2px;
+      color: #67746A;
+      font-size: 11px;
+      font-weight: 400;
+    }
 
     .overview-disclaimer{
-      margin-top: 18px;
-      color: #526055;
-      font-size: 12px;
-      line-height: 1.7;
+      margin-top: 16px;
+      color: #67746A;
+      font-size: 11.5px;
+      line-height: 1.6;
     }
 
-    .checkout-actions{ margin-top: 34px; }
+    .checkout-actions{ margin-top: 18px; }
+    .checkout-actions .main-button{
+      width: 100%;
+      min-height: 48px;
+      font-size: 14px;
+      border-radius: 12px;
+    }
 
-    .checkout-actions .main-button{ min-width: 280px; min-height: 58px; font-size: 15px; }
+    .actions-hint{
+      margin-top: 10px;
+      text-align: center;
+      color: #67746A;
+      font-size: 12px;
+      line-height: 1.5;
+    }
 
-    .actions-hint{ margin-top: 14px; color: #526055; font-size: 13px; }
+    .add-more{
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(33, 58, 39, .08);
+      text-align: center;
+    }
 
-    .add-more{ margin-top: 30px; }
+    .add-more .secondary-button{
+      width: 100%;
+      min-height: 44px;
+      border-radius: 12px;
+      border-color: var(--sage);
+      background: #fff;
+      font-size: 13.5px;
+    }
 
     .add-more-link{
       display: inline-block;
       margin-top: 10px;
-      color: var(--green);
-      font-size: 13px;
-      font-weight: 700;
+      color: #526055;
+      font-size: 12px;
+      font-weight: 600;
       text-decoration: underline;
     }
 
@@ -945,95 +1276,61 @@
        12. RESPONSIVE
     ===================================================================== */
 
-    @media (max-width: 1100px){
-      
-      .checkout-container{ width: calc(100% - 40px); }
-      
-      
-      
-      
-
-      
-      
-      
-    }
-
-    
-
-    @media (max-width: 980px){
-      .checkout-split{
-        grid-template-columns: 1fr;
-        gap: 44px;
-      }
-      .checkout-section{ padding-right: 0; }
-      .checkout-split .checkout-section + .checkout-section{
-        padding-left: 0;
-        border-left: none;
-        padding-top: 40px;
-        border-top: 1px solid var(--sage);
-      }
-      .section-head{ min-height: 0; }
+    @media (max-width: 1040px){
+      .checkout-container{ width: calc(100% - 36px); }
+      .checkout-layout{ grid-template-columns: 1fr; }
+      .overview-sidebar{ position: static; }
     }
 
     @media (max-width: 768px){
-      
-
-      /* Cart item: image + info on top, controls below */
+      .checkout-jump-bar{ grid-template-columns: 1fr; }
+      .form-grid,
+      .option-grid{ grid-template-columns: 1fr; gap: 16px; }
       .cart-item{
-        grid-template-columns: 82px 1fr;
-        gap: 14px 16px;
-        padding: 14px;
+        grid-template-columns: 74px minmax(0, 1fr) auto;
+        gap: 12px 14px;
+        padding: 16px 20px;
       }
-
-      .qty{ grid-column: 1; justify-content: flex-start; }
-      .item-total{ grid-column: 2; min-width: 0; }
-
-      
+      .qty{
+        grid-column: 1 / 3;
+        justify-self: start;
+      }
+      .item-total{
+        grid-column: 3;
+        grid-row: 2;
+        text-align: right;
+      }
+      .remove-icon-btn{
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+      }
     }
 
     @media (max-width: 600px){
-      
-      .checkout-container{ width: calc(100% - 32px); }
-      
-      
-      
-      
-      
-      
-      
-
-      .checkout-page{ padding: 44px 0 62px; }
-
-      .section-head{ align-items: flex-start; gap: 14px; }
-      .section-icon{ width: 50px; height: 50px; flex-basis: 50px; font-size: 20px; }
-
-      .summary-box{ width: 100%; }
-
-      .info-card{ margin-top: 28px; padding: 24px; border-radius: 17px; }
-      .form-grid,
-      .option-grid{ grid-template-columns: 1fr; gap: 18px; }
-
-      .overview-section{ padding: 52px 16px; }
-      .overview-row{ font-size: 14px; }
-      .checkout-actions .main-button{ width: 100%; min-width: 0; }
-
-      
-      
-      
-      
-      
-      
-      
+      .checkout-container{ width: calc(100% - 28px); }
+      .checkout-page{ padding: 28px 0 60px; }
+      .checkout-stepper{ gap: 8px; font-size: 11.5px; }
+      .stepper-line{ width: 18px; }
+      .card-head,
+      .delivery-block,
+      .destination,
+      .card-footer-pay,
+      .donation-nudge-bar,
+      .card-subtotal-bar{
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+      .card-footer-pay,
+      .donation-nudge-bar,
+      .card-subtotal-bar{
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .card-footer-pay .secondary-button,
+      .nudge-btn{ width: 100%; justify-content: center; }
+      .subtotal-right{ text-align: left; }
     }
-
-    @media (max-width: 380px){
-      
-      .checkout-container{ width: calc(100% - 24px); }
-      
-      .cart-item img{ width: 70px; height: 70px; }
-      .cart-item{ grid-template-columns: 70px 1fr; }
-    }
-
 
     /* =====================================================================
        13. REDUCED MOTION
@@ -1071,207 +1368,271 @@
     <section class="checkout-page">
       <div class="checkout-container">
 
-        <!-- Page title -->
+        <!-- Stepper + Page title -->
         <div class="checkout-head">
-          <p class="eyebrow">CHECKOUT</p>
+          <div class="checkout-stepper" aria-label="Checkout progress">
+            <span class="stepper-step active"><span class="stepper-num">1</span>Review order</span>
+            <span class="stepper-line" aria-hidden="true"></span>
+            <span class="stepper-step"><span class="stepper-num">2</span>Payment</span>
+            <span class="stepper-line" aria-hidden="true"></span>
+            <span class="stepper-step"><span class="stepper-num">3</span>Confirmation</span>
+          </div>
           <h1 class="section-title">Your Checkout</h1>
           <p>Review your selected meals, complete your order, and choose how you’d like to make a difference.</p>
+          <p class="demo-payment-note" role="note"><strong>Demo payment, no real money.</strong> This is a graduation project; no payment gateway is connected.</p>
         </div>
 
-        <p class="demo-payment-note" role="note"><strong>Demo payment, no real money.</strong> This is a graduation project; no payment gateway is connected.</p>
-
-
-        <div class="checkout-split">
-
-        <!-- ===========================================================
-             A. ORDER FOR MYSELF
-             Items are rendered by JS (section 5) from the "cart" data.
-        =========================================================== -->
-        <section class="checkout-section" id="personal-section">
-
-          <div class="section-head">
-            <div class="section-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-                <path d="M3 6h18"></path>
-                <path d="M16 10a4 4 0 0 1-8 0"></path>
-              </svg>
+        <!-- Quick Jump Bar -->
+        <div class="checkout-jump-bar">
+          <a href="#personal-section" class="jump-card">
+            <div class="jump-left">
+              <div class="jump-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+              </div>
+              <div>
+                <span class="jump-title">Order for Myself</span>
+                <span class="jump-meta" id="jump-personal-meta">0 items · EGP 0</span>
+              </div>
             </div>
-            <div>
-              <h2>Order for Myself</h2>
-              <p>Review the meals you’ve selected to enjoy.</p>
+          </a>
+
+          <a href="#donation-section" class="jump-card is-dark">
+            <div class="jump-left">
+              <div class="jump-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              </div>
+              <div>
+                <span class="jump-title">Donate Meals</span>
+                <span class="jump-meta" id="jump-donation-meta">0 items · EGP 0</span>
+              </div>
             </div>
-          </div>
+            <span class="jump-pill-btn">Jump to donation <span aria-hidden="true">↓</span></span>
+          </a>
+        </div>
 
-          <div id="personal-list"></div>
+        <div class="checkout-layout">
 
-          <div class="summary-box">
-            <div class="summary-row"><span>Personal-order items</span><span id="personal-items">0</span></div>
-            <div class="summary-row"><span>Total quantity</span><span id="personal-qty">0</span></div>
-            <div class="summary-row total"><span>Personal Order Subtotal</span><strong id="personal-subtotal">EGP 0</strong></div>
-          </div>
+          <!-- ===========================================================
+               LEFT COLUMN: ORDER FOR MYSELF + DONATE MEALS CARDS
+          =========================================================== -->
+          <div class="checkout-main-col">
 
-          <!-- Delivery information -->
-          <div class="info-card">
-            <h3>
-              <span>
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M1 3h15v13H1z"></path>
-                  <path d="M16 8h4l3 3v5h-7z"></path>
-                  <circle cx="5.5" cy="18.5" r="2"></circle>
-                  <circle cx="18.5" cy="18.5" r="2"></circle>
-                </svg>
-              </span>
-              Delivery Information
-            </h3>
+            <!-- CARD A: ORDER FOR MYSELF -->
+            <section class="checkout-card" id="personal-section">
 
-            <div class="form-grid">
-
-              <div class="field">
-                <label>Saved Delivery Address</label>
-                <div class="address-box">
-                  <span aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 4l9 6"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span>
+              <div class="card-head">
+                <div class="card-head-left">
+                  <div class="section-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                      <path d="M3 6h18"></path>
+                      <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                  </div>
                   <div>
-                    <b id="address-label">Home</b>
-                    <span id="address-text">12 Example Street, Building 12, Floor 3, Apartment 8, Nasr City, Cairo</span>
+                    <h2>Order for Myself</h2>
+                    <p>Review the meals you’ve selected to enjoy.</p>
                   </div>
                 </div>
-                <a href="account.html#addresses" class="change-address">Change Address</a>
+                <span class="section-count-pill" id="personal-badge">0 items</span>
               </div>
 
-              <div class="field">
-                <label for="delivery-notes">Delivery Instructions <em>Optional</em></label>
-                <textarea id="delivery-notes" placeholder="Add a note for the delivery, e.g. building or floor details"></textarea>
-              </div>
+              <div class="cart-items-wrap" id="personal-list"></div>
 
-            </div>
-
-            <p class="info-note">Delivery fees will be calculated according to the applicable delivery rules.</p>
-          </div>
-
-          <div class="section-pay">
-            <button type="button" class="main-button" id="pay-personal-btn">Proceed to Payment →</button>
-            <p class="actions-hint" id="pay-personal-hint" style="margin-top:0;text-align:center">Pay for your personal order.</p>
-          </div>
-
-        </section>
-
-
-        <!-- ===========================================================
-             B. DONATE MEALS
-        =========================================================== -->
-        <section class="checkout-section" id="donation-section">
-
-          <div class="section-head">
-            <div class="section-icon">
-              <!-- Same heart shape as the home page -->
-              <svg class="heart-svg" viewBox="0 0 24 24" aria-hidden="true" style="font-size:26px">
-                <path class="heart-outline" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-              </svg>
-            </div>
-            <div>
-              <h2>Donate Meals</h2>
-              <p>Review the meals you’ve chosen to donate and decide how you’d like Wafra to help deliver your contribution to those in need.</p>
-            </div>
-          </div>
-
-          <div id="donation-list"></div>
-
-          <div class="summary-box">
-            <div class="summary-row"><span>Donated meal items</span><span id="donation-items">0</span></div>
-            <div class="summary-row"><span>Total meals being donated</span><span id="donation-qty">0</span></div>
-            <div class="summary-row total"><span>Donation Subtotal</span><strong id="donation-subtotal">EGP 0</strong></div>
-          </div>
-
-          <!-- Where should the donation go? -->
-          <div class="destination" id="donation-destination">
-            <h3>Where Would You Like Your Donation to Go?</h3>
-            <p>Choose a verified charity you’d like to support, or use Wafra’s recommended charity for the business’s area.</p>
-
-            <div class="option-grid" role="radiogroup" aria-label="Donation destination">
-
-              <button type="button" class="option-card" role="radio" aria-checked="false" data-option="own">
-                <span class="radio-dot"></span>
-                <div>
-                  <b>I’ll Choose a Charity <em class="option-lock-tag" hidden>Locked</em></b>
-                  <span>Select the charitable organization you’d like your donated meals to support.</span>
+              <div class="card-subtotal-bar">
+                <div class="subtotal-metrics">
+                  <span>Personal-order items <strong id="personal-items">0</strong></span>
+                  <span>Total quantity <strong id="personal-qty">0</strong></span>
                 </div>
-              </button>
-
-              <button type="button" class="option-card selected" id="wafra-rec-card" role="radio" aria-checked="true" data-option="wafra">
-                <span class="radio-dot"></span>
-                <div>
-                  <b id="wafra-rec-title">Recommended by Wafra <em class="option-lock-tag" hidden>Locked</em></b>
-                  <span id="wafra-rec-sub">Send your donated meals to Wafra’s recommended charity for the area.</span>
+                <div class="subtotal-right">
+                  <small>Personal Order Subtotal</small>
+                  <strong id="personal-subtotal">EGP 0</strong>
                 </div>
-              </button>
+              </div>
 
-            </div>
+              <div class="delivery-block">
+                <div class="delivery-head">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M1 3h15v13H1z"></path>
+                    <path d="M16 8h4l3 3v5h-7z"></path>
+                    <circle cx="5.5" cy="18.5" r="2"></circle>
+                    <circle cx="18.5" cy="18.5" r="2"></circle>
+                  </svg>
+                  Delivery Information
+                </div>
 
-            <!-- Charity dropdown (populated live from verified Supabase charities) -->
-            <div class="charity-field" id="charity-field" hidden>
-              <span class="charity-label" id="charity-label">Choose a Charity <span>*</span></span>
+                <div class="form-grid">
+                  <div class="field">
+                    <label>Saved Delivery Address</label>
+                    <div class="address-box">
+                      <span aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 4l9 6"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span>
+                      <div>
+                        <b id="address-label">Home</b>
+                        <span id="address-text">12 Example Street, Building 12, Floor 3, Apartment 8, Nasr City, Cairo</span>
+                      </div>
+                    </div>
+                    <a href="account.html#addresses" class="change-address">Change Address</a>
+                  </div>
 
-              <div class="charity-select" id="charity-select">
-                <button type="button" class="charity-trigger" id="charity-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="charity-label charity-current">
-                  <span class="charity-current placeholder" id="charity-current">Select a charity</span>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
-                </button>
-                <ul class="charity-list" id="charity-list" role="listbox" aria-labelledby="charity-label" hidden></ul>
+                  <div class="field">
+                    <label for="delivery-notes">Delivery Instructions <em>Optional</em></label>
+                    <textarea id="delivery-notes" placeholder="Add a note for the delivery, e.g. building or floor details"></textarea>
+                  </div>
+                </div>
+
+                <p class="info-note">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+                  Delivery fees will be calculated according to the applicable delivery rules.
+                </p>
+              </div>
+
+              <div class="card-footer-pay">
+                <p class="actions-hint" id="pay-personal-hint">Pay for your personal order.</p>
+                <button type="button" class="secondary-button compact" id="pay-personal-btn">Proceed to Payment <span aria-hidden="true">→</span></button>
+              </div>
+
+              <div class="donation-nudge-bar" id="donation-nudge-bar" hidden>
+                <div class="nudge-text">
+                  <strong>You also have meals to donate</strong>
+                  <span id="donation-nudge-meta">0 donation items · EGP 0 are waiting below</span>
+                </div>
+                <a href="#donation-section" class="nudge-btn">Review donation <span aria-hidden="true">↓</span></a>
+              </div>
+
+            </section>
+
+
+            <!-- CARD B: DONATE MEALS -->
+            <section class="checkout-card" id="donation-section">
+
+              <div class="card-head">
+                <div class="card-head-left">
+                  <div class="section-icon" aria-hidden="true">
+                    <svg class="heart-svg" viewBox="0 0 24 24">
+                      <path class="heart-outline" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <h2>Donate Meals</h2>
+                    <p>Review the meals you’ve chosen to donate and decide how you’d like Wafra to help deliver your contribution to those in need.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cart-items-wrap" id="donation-list"></div>
+
+              <div class="card-subtotal-bar">
+                <div class="subtotal-metrics">
+                  <span>Donated meal items <strong id="donation-items">0</strong></span>
+                  <span>Total meals being donated <strong id="donation-qty">0</strong></span>
+                </div>
+                <div class="subtotal-right">
+                  <small>Donation Subtotal</small>
+                  <strong id="donation-subtotal">EGP 0</strong>
+                </div>
+              </div>
+
+              <div class="destination" id="donation-destination">
+                <h3>Where Would You Like Your Donation to Go?</h3>
+                <p>Choose a verified charity you’d like to support, or use Wafra’s recommended charity for the business’s area.</p>
+
+                <div class="option-grid" role="radiogroup" aria-label="Donation destination">
+
+                  <button type="button" class="option-card" role="radio" aria-checked="false" data-option="own">
+                    <span class="radio-dot"></span>
+                    <div>
+                      <b>I’ll Choose a Charity <em class="option-lock-tag" hidden>Locked</em></b>
+                      <span>Select the charitable organization you’d like your donated meals to support.</span>
+                    </div>
+                  </button>
+
+                  <button type="button" class="option-card selected" id="wafra-rec-card" role="radio" aria-checked="true" data-option="wafra">
+                    <span class="radio-dot"></span>
+                    <div>
+                      <b id="wafra-rec-title">Recommended by Wafra <em class="option-lock-tag" hidden>Locked</em></b>
+                      <span id="wafra-rec-sub">Send your donated meals to Wafra’s recommended charity for the area.</span>
+                    </div>
+                  </button>
+
+                </div>
+
+                <!-- Charity dropdown (populated live from verified Supabase charities) -->
+                <div class="charity-field" id="charity-field" hidden>
+                  <span class="charity-label" id="charity-label">Choose a Charity <span>*</span></span>
+
+                  <div class="charity-select" id="charity-select">
+                    <button type="button" class="charity-trigger" id="charity-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="charity-label charity-current">
+                      <span class="charity-current placeholder" id="charity-current">Select a charity</span>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                    </button>
+                    <ul class="charity-list" id="charity-list" role="listbox" aria-labelledby="charity-label" hidden></ul>
+                  </div>
+                </div>
+
+                <div class="option-status" id="option-status">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  <span id="option-status-text">Checking Wafra’s recommended charity for your donation area…</span>
+                </div>
+              </div>
+
+              <div class="card-footer-pay">
+                <p class="actions-hint" id="pay-donation-hint">Pay for your donated meals.</p>
+                <button type="button" class="secondary-button compact" id="pay-donation-btn">Proceed to Payment <span aria-hidden="true">→</span></button>
+              </div>
+
+            </section>
+
+          </div><!-- /.checkout-main-col -->
+
+
+          <!-- ===========================================================
+               RIGHT STICKY SIDEBAR: ORDER OVERVIEW
+          =========================================================== -->
+          <aside class="overview-sidebar">
+            <div class="overview-card">
+              <h2>Order Overview</h2>
+
+              <div class="ov-group">
+                <p class="ov-group-title">ORDER FOR MYSELF</p>
+                <div id="ov-personal-lines"></div>
+              </div>
+
+              <div class="ov-group">
+                <p class="ov-group-title">DONATED MEALS</p>
+                <div id="ov-donation-lines"></div>
+              </div>
+
+              <div class="overview-row"><span>Personal Order Subtotal</span><span id="ov-personal">EGP 0</span></div>
+              <div class="overview-row"><span>Donation Subtotal</span><span id="ov-donation">EGP 0</span></div>
+              <div class="overview-row"><span>Delivery Fee</span><span class="muted">Calculated according to the applicable delivery rules.</span></div>
+
+              <div class="overview-row overview-total">
+                <span>Combined Total</span>
+                <div class="ov-total-wrap">
+                  <strong id="ov-total">EGP 0</strong>
+                  <small id="ov-total-sub">+ applicable charges</small>
+                </div>
+              </div>
+
+              <p class="overview-disclaimer">
+                Donated meals are food items purchased for donation. They are not a monetary donation to Wafra.
+              </p>
+
+              <div class="checkout-actions">
+                <a href="payment.html" class="main-button" id="pay-button">Proceed to Payment <span aria-hidden="true">→</span></a>
+                <p class="actions-hint">Review your selections before completing your payment.</p>
+              </div>
+
+              <div class="add-more">
+                <a href="explore-meals.html" class="secondary-button">+ Add More Items</a>
+                <a href="donation.html" class="add-more-link">Or add more donation meals</a>
               </div>
             </div>
+          </aside>
 
-            <div class="option-status" id="option-status">
-              Checking Wafra’s recommended charity for your donation area…
-            </div>
-          </div>
-
-          <div class="section-pay">
-            <button type="button" class="main-button" id="pay-donation-btn">Proceed to Payment →</button>
-            <p class="actions-hint" id="pay-donation-hint" style="margin-top:0;text-align:center">Pay for your donated meals.</p>
-          </div>
-
-        </section>
-
-        </div><!-- /.checkout-split -->
+        </div><!-- /.checkout-layout -->
 
       </div>
-    </section>
-
-
-    <!-- =================================================================
-         3. ORDER OVERVIEW + PAYMENT BUTTON
-    ================================================================= -->
-    <section class="overview-section">
-
-      <div class="overview-card">
-        <h2>Order Overview</h2>
-
-        <div class="overview-row"><span>Personal Order Subtotal</span><span id="ov-personal">EGP 0</span></div>
-        <div class="overview-row"><span>Donation Subtotal</span><span id="ov-donation">EGP 0</span></div>
-        <div class="overview-row"><span>Delivery Fee</span><span class="muted">Calculated according to the applicable delivery rules.</span></div>
-
-        <div class="overview-row overview-total">
-          <span>Combined Total</span>
-          <span id="ov-total">EGP 0 + applicable charges</span>
-        </div>
-
-        <p class="overview-disclaimer">
-          Donated meals are food items purchased for donation. They are not a monetary donation to Wafra.
-        </p>
-      </div>
-
-      <div class="checkout-actions">
-        <a href="payment.html" class="main-button" id="pay-button">Proceed to Payment →</a>
-        <p class="actions-hint">Review your selections before completing your payment.</p>
-      </div>
-
-      <div class="add-more">
-        <a href="explore-meals.html" class="secondary-button">+ Add More Items</a>
-        <p class="actions-hint">Want something else? Explore more delicious meals.</p>
-        <a href="donation.html" class="add-more-link">Or add more donation meals</a>
-      </div>
-
     </section>
 
   </main>
@@ -1427,7 +1788,7 @@
           '<img src="' + esc(item.img || PLACEHOLDER) + '" alt="' + esc(item.name) + '" onerror="this.onerror=null;this.src=PLACEHOLDER" loading="lazy">' +
 
           '<div>' +
-            (isDonation ? '<span class="item-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>DONATION</span>' : '') +
+            (isDonation ? '<span class="item-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>DONATION</span>' : '') +
             '<h3 class="item-name">' + esc(item.name) + '</h3>' +
             '<p class="item-meta">' + esc(item.from || "") + '</p>' +
             (item.details ? '<p class="item-meta">' + esc(item.details) + '</p>' : '') +
@@ -1444,10 +1805,21 @@
             '<small>Item subtotal</small>' +
             '<strong>' + money(item.price * item.qty) + '</strong>' +
             '<small>' + money(item.price) + ' × ' + item.qty + '</small>' +
-            '<button type="button" class="remove-button" data-type="' + type + '" data-index="' + index + '" data-action="remove">Remove</button>' +
           '</div>' +
+
+          '<button type="button" class="remove-icon-btn" data-type="' + type + '" data-index="' + index + '" data-action="remove" aria-label="Remove item">' +
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>' +
+          '</button>' +
         '</article>'
       );
+    }
+
+    // Builds compact line items for the Order Overview sidebar
+    function renderOverviewLines(list, emptyLabel) {
+      if (!list.length) return '<p class="ov-empty">' + emptyLabel + '</p>';
+      return list.map(function (item) {
+        return '<div class="ov-line"><span>' + esc(item.name) + ' × ' + item.qty + '</span><span>' + money(item.price * item.qty) + '</span></div>';
+      }).join("");
     }
 
     // Draws one list (personal or donation) and returns its subtotal
@@ -1483,9 +1855,31 @@
       const personal = renderList("personal", "personal-list", "personal-items", "personal-qty", "personal-subtotal", "You haven’t selected any meals for yourself.");
       const donation = renderList("donation", "donation-list", "donation-items", "donation-qty", "donation-subtotal", "You haven’t selected any meals to donate.");
 
+      const pCount = cart.personal.length;
+      const dCount = cart.donation.length;
+
+      const badge = document.getElementById("personal-badge");
+      if (badge) badge.textContent = pCount + (pCount === 1 ? " item" : " items");
+
+      const jumpPersonal = document.getElementById("jump-personal-meta");
+      if (jumpPersonal) jumpPersonal.textContent = pCount + (pCount === 1 ? " item" : " items") + " · " + money(personal);
+
+      const jumpDonation = document.getElementById("jump-donation-meta");
+      if (jumpDonation) jumpDonation.textContent = dCount + (dCount === 1 ? " item" : " items") + " · " + money(donation);
+
+      const nudgeBar  = document.getElementById("donation-nudge-bar");
+      const nudgeMeta = document.getElementById("donation-nudge-meta");
+      if (nudgeBar) nudgeBar.hidden = (dCount === 0);
+      if (nudgeMeta) nudgeMeta.textContent = dCount + (dCount === 1 ? " donation item · " : " donation items · ") + money(donation) + " are waiting below";
+
+      const ovPersonalLines = document.getElementById("ov-personal-lines");
+      const ovDonationLines = document.getElementById("ov-donation-lines");
+      if (ovPersonalLines) ovPersonalLines.innerHTML = renderOverviewLines(cart.personal, "No personal meals selected.");
+      if (ovDonationLines) ovDonationLines.innerHTML = renderOverviewLines(cart.donation, "No donation meals selected.");
+
       document.getElementById("ov-personal").textContent = money(personal);
       document.getElementById("ov-donation").textContent = money(donation);
-      document.getElementById("ov-total").textContent    = money(personal + donation) + " + applicable charges";
+      document.getElementById("ov-total").textContent    = money(personal + donation);
 
       // Save the cart so the meals pages + payment pages see the same items
       saveCart();
@@ -1558,7 +1952,9 @@
       const recSub   = document.getElementById("wafra-rec-sub");
       const destBox  = document.getElementById("donation-destination");
       const lockTags = document.querySelectorAll(".option-lock-tag");
-      const status   = document.getElementById("option-status");
+      const statusEl   = document.getElementById("option-status");
+      const statusText = document.getElementById("option-status-text") || statusEl;
+      const setStatus  = function (msg) { statusText.textContent = msg; };
       const field    = document.getElementById("charity-field");
       const select   = document.getElementById("charity-select");
       const trigger  = document.getElementById("charity-trigger");
@@ -1696,16 +2092,16 @@
 
         if (mode === "wafra") {
           if (recommended) {
-            status.textContent = "✓ Wafra recommends " + recommended.name + " (" + (recommended.city || "your area") + "). You can change this before continuing.";
+            setStatus("Wafra recommends " + recommended.name + " (" + (recommended.city || "your area") + "). You can change this before continuing.");
           } else if (!charityDataLoaded) {
-            status.textContent = "Checking Wafra’s recommended charity for your donation area…";
+            setStatus("Checking Wafra’s recommended charity for your donation area…");
           } else {
-            status.textContent = "Please choose a verified charity from the list above.";
+            setStatus("Please choose a verified charity from the list above.");
           }
         } else if (chosen) {
-          status.textContent = "✓ Your donated meals will support " + chosen.name + ". You can change this before continuing.";
+          setStatus("Your donated meals will support " + chosen.name + ". You can change this before continuing.");
         } else {
-          status.textContent = "Please choose the charity you’d like to support.";
+          setStatus("Please choose the charity you’d like to support.");
         }
 
         try {
@@ -1829,7 +2225,7 @@
           field.hidden = true;
           select.classList.remove("error");
           closeList();
-          status.textContent = "Locked — add at least one meal to Donate Meals to choose where your donation goes.";
+          setStatus("Locked — add at least one meal to Donate Meals to choose where your donation goes.");
           return;
         }
 
@@ -1875,7 +2271,7 @@
             field.hidden = false;
             select.classList.add("error");
             openList();
-            status.textContent = "Please choose a charity before proceeding to payment.";
+            setStatus("Please choose a charity before proceeding to payment.");
             field.scrollIntoView({ behavior: "smooth", block: "center" });
             return false;
           }
@@ -1884,7 +2280,7 @@
         if (!chosen) {
           select.classList.add("error");
           openList();
-          status.textContent = "Please choose a charity before proceeding to payment.";
+          setStatus("Please choose a charity before proceeding to payment.");
           field.scrollIntoView({ behavior: "smooth", block: "center" });
           return false;
         }
@@ -1911,7 +2307,7 @@
       payButton.addEventListener("click", function (event) {
         if (!cart.personal.length && !cart.donation.length) {
           event.preventDefault();
-          status.textContent = "Your cart is empty. Add some meals before proceeding to payment.";
+          setStatus("Your cart is empty. Add some meals before proceeding to payment.");
           return;
         }
         if (!ensureDonationChoiceReady()) {
