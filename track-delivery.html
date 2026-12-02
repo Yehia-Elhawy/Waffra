@@ -781,17 +781,26 @@
     }
     .thanks-btn{
       min-height: 46px;
-      padding: 0 26px;
-      border: none;
+      padding: 0 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--green);
       border-radius: 10px;
       background: var(--green);
       color: var(--cream);
       font-size: 14px;
       font-weight: 700;
+      text-decoration: none;
       cursor: pointer;
       transition: background .2s ease;
     }
     .thanks-btn:hover{ background: var(--green-dark); }
+    .thanks-btn.secondary{
+      background: transparent;
+      color: var(--green);
+    }
+    .thanks-btn.secondary:hover{ background: var(--sage); }
 
     @media (max-width: 860px){
       .details-grid{ grid-template-columns: 1fr; }
@@ -1063,6 +1072,21 @@
     </section>
 
   </main>
+
+  <dialog class="thanks-dialog" id="donation-thanks-dialog" aria-labelledby="thanks-title">
+    <div class="thanks-body">
+      <div class="thanks-icon" id="thanks-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      </div>
+      <p class="thanks-eyebrow" id="thanks-eyebrow">ORDER CONFIRMED</p>
+      <h2 id="thanks-title">You are a hero for helping others!</h2>
+      <p id="thanks-copy">Thank you for choosing Wafra.</p>
+      <div class="thanks-actions">
+        <a href="account.html#orders" class="thanks-btn secondary" id="thanks-orders-link">My Orders</a>
+        <button type="button" class="thanks-btn" id="thanks-close-btn">Continue</button>
+      </div>
+    </div>
+  </dialog>
 
 
   <!-- ===================================================================
@@ -1556,7 +1580,7 @@
         $("address-card").hidden = true;
       }
 
-      // ---------- Donation note + uplifting thank-you popup ----------
+      // ---------- Donation note ----------
       if (hasDonation) {
         const meals = Wafra.quantity(order.donation);
         const c = order.choice;
@@ -1565,33 +1589,94 @@
         $("don-text").textContent = (c && c.charity && c.charity.name)
           ? "Delivering to " + c.charity.name + ". Thank you for making a difference."
           : "Wafra will deliver your meals to a recommended charity. Thank you for making a difference.";
-
-        const thanksKey = "wafra_don_thanks_" + String(order.id || "latest");
-        let alreadyShown = false;
-        try { alreadyShown = sessionStorage.getItem(thanksKey) === "1"; } catch (e) {}
-        const thanksDialog = document.getElementById("donation-thanks-dialog");
-        if (thanksDialog && !alreadyShown) {
-          const charityLabel = c && c.charity && c.charity.name ? c.charity.name : "a Wafra partner charity";
-          const mealWord = meals === 1 ? "meal" : "meals";
-          document.getElementById("thanks-copy").textContent =
-            "Your donation of " + meals + " " + mealWord + " to " + charityLabel +
-            " will brighten someone’s day. Every meal shared brings real hope to our community.";
-          try { sessionStorage.setItem(thanksKey, "1"); } catch (e) {}
-          if (typeof thanksDialog.showModal === "function") thanksDialog.showModal();
-          else thanksDialog.setAttribute("open", "");
-        }
       } else {
         $("donation-card").hidden = true;
       }
 
+      // ---------- Confirmation pop-up (Order Confirmation & Donation Thank-You) ----------
+      const thanksDialog = document.getElementById("donation-thanks-dialog");
       const thanksClose = document.getElementById("thanks-close-btn");
-      if (thanksClose) {
-        thanksClose.addEventListener("click", function () {
-          const dlg = document.getElementById("donation-thanks-dialog");
-          if (!dlg) return;
-          if (typeof dlg.close === "function") dlg.close();
-          else dlg.removeAttribute("open");
+
+      function closeThanksDialog() {
+        if (!thanksDialog) return;
+        if (typeof thanksDialog.close === "function" && thanksDialog.open) thanksDialog.close();
+        else thanksDialog.removeAttribute("open");
+      }
+
+      if (thanksClose) thanksClose.addEventListener("click", closeThanksDialog);
+      if (thanksDialog) {
+        thanksDialog.addEventListener("click", function (e) {
+          if (e.target === thanksDialog) closeThanksDialog();
         });
+      }
+
+      if (thanksDialog && !order.cancelled && (hasPersonal || hasDonation)) {
+        const confirmKey = "wafra_confirm_popup_" + String(order.id || "latest");
+        let alreadyShown = false;
+        try { alreadyShown = sessionStorage.getItem(confirmKey) === "1"; } catch (e) {}
+
+        if (!alreadyShown) {
+          const thanksIcon = document.getElementById("thanks-icon");
+          const thanksEyebrow = document.getElementById("thanks-eyebrow");
+          const thanksTitle = document.getElementById("thanks-title");
+          const thanksCopy = document.getElementById("thanks-copy");
+          const ordersLink = document.getElementById("thanks-orders-link");
+
+          const heartSvg = '<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+          const checkSvg = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="m9 12 2 2 4-4"></path></svg>';
+
+          const personalMeals = Wafra.quantity(order.personal);
+          const personalWord = personalMeals === 1 ? "meal" : "meals";
+          const donationMeals = Wafra.quantity(order.donation);
+          const donationWord = donationMeals === 1 ? "meal" : "meals";
+          const c = order.choice;
+          const charityLabel = c && c.charity && c.charity.name ? c.charity.name : "a Wafra partner charity";
+          const payText = isCash ? "Cash on Delivery" : (order.paid ? "Paid online" : "Confirmed");
+
+          if (hasPersonal && hasDonation) {
+            if (thanksIcon) thanksIcon.innerHTML = heartSvg;
+            if (thanksEyebrow) thanksEyebrow.textContent = "ORDER & DONATION CONFIRMED";
+            if (thanksTitle) thanksTitle.textContent = "You are a hero — order & donation confirmed!";
+            if (thanksCopy) {
+              thanksCopy.textContent =
+                "Order #" + order.id + " (" + personalMeals + " " + personalWord + ", " + payText +
+                ") is confirmed, and your donation of " + donationMeals + " " + donationWord +
+                " to " + charityLabel + " will brighten someone’s day!";
+            }
+            if (ordersLink) { ordersLink.href = "account.html#orders"; ordersLink.textContent = "My Orders"; }
+            if (thanksClose) thanksClose.textContent = "Track Delivery";
+          } else if (hasDonation) {
+            if (thanksIcon) thanksIcon.innerHTML = heartSvg;
+            if (thanksEyebrow) thanksEyebrow.textContent = "DONATION CONFIRMED";
+            if (thanksTitle) thanksTitle.textContent = "You are a hero for helping others!";
+            if (thanksCopy) {
+              thanksCopy.textContent =
+                "Your donation of " + donationMeals + " " + donationWord + " to " + charityLabel +
+                " will brighten someone’s day. Every meal shared brings real hope to our community.";
+            }
+            if (ordersLink) { ordersLink.href = "account.html#donations"; ordersLink.textContent = "My Donations"; }
+            if (thanksClose) thanksClose.textContent = "Continue";
+          } else {
+            if (thanksIcon) thanksIcon.innerHTML = checkSvg;
+            if (thanksEyebrow) thanksEyebrow.textContent = "ORDER CONFIRMED";
+            if (thanksTitle) thanksTitle.textContent = "Thank you for your order!";
+            if (thanksCopy) {
+              thanksCopy.textContent =
+                "Order #" + order.id + " (" + personalMeals + " " + personalWord + ", " + payText +
+                ") is confirmed and being prepared. Sit back and follow its progress live!";
+            }
+            if (ordersLink) { ordersLink.href = "account.html#orders"; ordersLink.textContent = "My Orders"; }
+            if (thanksClose) thanksClose.textContent = "Track Delivery";
+          }
+
+          try { sessionStorage.setItem(confirmKey, "1"); } catch (e) {}
+          try {
+            if (typeof thanksDialog.showModal === "function") thanksDialog.showModal();
+            else thanksDialog.setAttribute("open", "");
+          } catch (err) {
+            thanksDialog.setAttribute("open", "");
+          }
+        }
       }
 
       // ---------- Sync real logged-in user name from Supabase ----------
@@ -1713,20 +1798,6 @@
     })();
 
   </script>
-
-<dialog class="thanks-dialog" id="donation-thanks-dialog" aria-labelledby="thanks-title">
-  <div class="thanks-body">
-    <div class="thanks-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-    </div>
-    <p class="thanks-eyebrow">DONATION CONFIRMED</p>
-    <h2 id="thanks-title">You are a hero for helping others!</h2>
-    <p id="thanks-copy">Thank you for sharing good food with people who need it most.</p>
-    <div class="thanks-actions">
-      <button type="button" class="thanks-btn" id="thanks-close-btn">Continue</button>
-    </div>
-  </div>
-</dialog>
 
 <div id="site-footer"></div>
 </body>
