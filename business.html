@@ -10,7 +10,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kaf+Gulzar&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="publicMenu.css">
 
   <style>
     /* =====================================================================
@@ -241,18 +240,18 @@
 
     /* =====================================================================
        4. BUSINESS HERO
-       Photo on the right, dark green fade on the left for the text.
+       Right-side photo fading smoothly into a light cream background.
     ===================================================================== */
 
     .biz-hero{
       position: relative;
       width: 100%;
-      min-height: 560px;
+      min-height: clamp(460px, 40vw, 580px);
       display: flex;
       align-items: center;
       overflow: hidden;
       isolation: isolate;
-      background: var(--green);
+      background: var(--cream);
     }
 
     .biz-hero-image{
@@ -262,7 +261,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center;
+      object-position: right center;
     }
 
     .biz-hero::after{
@@ -272,32 +271,33 @@
       z-index: -1;
       background: linear-gradient(
         90deg,
-        rgba(20, 35, 24, 0.86) 0%,
-        rgba(20, 35, 24, 0.58) 48%,
-        rgba(20, 35, 24, 0.12) 100%
+        rgba(246, 245, 235, 0.96) 0%,
+        rgba(246, 245, 235, 0.88) 38%,
+        rgba(246, 245, 235, 0.35) 58%,
+        rgba(246, 245, 235, 0.04) 78%
       );
     }
 
     .biz-hero-content{
       width: min(1200px, calc(100% - 48px));
       margin: auto;
-      padding: 80px 0;
+      padding: 76px 0;
     }
 
     .biz-hero-inner{
-      max-width: 620px;
-      color: var(--cream);
+      max-width: 560px;
+      color: var(--green);
     }
 
     .hero-badge{
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 10px 17px;
-      margin-bottom: 27px;
-      border: 1px solid rgba(246, 245, 235, 0.6);
+      padding: 9px 17px;
+      margin-bottom: 24px;
+      border: 1px solid var(--green);
       border-radius: 30px;
-      color: var(--cream);
+      color: var(--green);
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 2px;
@@ -305,17 +305,17 @@
 
     .biz-hero h1{
       font-family: var(--font-display);
-      font-size: clamp(42px, 5.6vw, 72px);
+      font-size: clamp(42px, 5.4vw, 68px);
       font-weight: 400;
       line-height: 1.13;
-      color: var(--cream);
+      color: var(--green);
     }
 
     .biz-hero p.hero-description{
-      max-width: 520px;
-      margin-top: 22px;
-      color: rgba(246, 245, 235, 0.93);
-      font-size: clamp(15px, 1.7vw, 18px);
+      max-width: 490px;
+      margin-top: 20px;
+      color: #435247;
+      font-size: clamp(15px, 1.6vw, 17px);
       line-height: 1.8;
     }
 
@@ -323,7 +323,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 14px;
-      margin-top: 35px;
+      margin-top: 32px;
     }
 
 
@@ -332,14 +332,15 @@
     ===================================================================== */
 
     .paths-section{
-      padding: clamp(60px, 6vw, 90px) 24px;
-      background: var(--cream-dark);
+      padding: clamp(68px, 6.5vw, 96px) 24px;
+      background: var(--sage-card);
     }
 
     .paths-grid{
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 30px;
+      margin-top: clamp(38px, 4.5vw, 54px);
     }
 
     .path-card{
@@ -348,7 +349,7 @@
       overflow: hidden;
       border: 1px solid var(--sage);
       border-radius: 20px;
-      background: var(--cream);
+      background: #fff;
       box-shadow: 0 18px 45px rgba(33, 58, 39, .08);
     }
 
@@ -362,7 +363,7 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
+      align-items: stretch;
       padding: 34px 34px 36px;
     }
 
@@ -385,7 +386,7 @@
     .check-list{
       list-style: none;
       display: grid;
-      gap: 12px;
+      gap: 14px;
       margin-bottom: 28px;
     }
 
@@ -414,7 +415,10 @@
     }
 
     .path-body .main-button,
-    .path-body .secondary-button{ margin-top: auto; }
+    .path-body .secondary-button{
+      margin-top: auto;
+      width: 100%;
+    }
 
 
     /* =====================================================================
@@ -429,16 +433,17 @@
     .four-grid{
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 24px;
+      gap: 22px;
       margin-top: clamp(40px, 5vw, 60px);
     }
 
     .info-card{
-      padding: 30px 22px;
-      text-align: center;
+      padding: 28px 24px;
+      text-align: left;
       border: 1px solid var(--sage);
       border-radius: 15px;
-      background: var(--sage-card);
+      background: #fff;
+      box-shadow: 0 10px 28px rgba(33, 58, 39, .05);
       transition: transform 0.25s ease;
     }
 
@@ -447,15 +452,16 @@
     .info-icon{
       width: 56px;
       height: 56px;
-      margin: 0 auto 18px;
+      margin: 0 0 18px;
       display: grid;
       place-items: center;
       border-radius: 50%;
-      background: var(--cream);
+      background: var(--sage);
       color: var(--green);
     }
     .info-icon svg,
-    .step-icon svg{
+    .step-icon svg,
+    .connect-icon svg{
       width: 22px;
       height: 22px;
       fill: none;
@@ -467,28 +473,29 @@
 
     .info-card h3{
       margin-bottom: 10px;
-      font-size: clamp(17px, 1.4vw, 20px);
+      font-size: clamp(17px, 1.4vw, 19px);
       font-weight: 700;
       line-height: 1.4;
     }
 
     .info-card p{
       color: #526055;
-      font-size: 14.5px;
+      font-size: 14px;
       line-height: 1.75;
     }
 
     .note-bar{
       display: flex;
       align-items: center;
-      gap: 16px;
-      margin-top: 30px;
+      gap: 18px;
+      margin-top: 28px;
       padding: 20px 26px;
       border: 1px solid var(--sage);
       border-radius: 15px;
-      background: var(--cream-dark);
+      background: #fff;
+      box-shadow: 0 10px 28px rgba(33, 58, 39, .05);
       color: #435247;
-      font-size: 15px;
+      font-size: 14.5px;
       line-height: 1.7;
     }
 
@@ -496,22 +503,28 @@
 
 
     /* =====================================================================
-       7. WHY JOIN
+       7. WHY JOIN + INLINE CTA
     ===================================================================== */
 
     .why-section{
-      padding: clamp(68px, 6vw, 95px) 24px;
-      background: var(--sage-card);
+      padding: clamp(72px, 6.5vw, 100px) 24px;
+      background: var(--cream-dark);
     }
 
     .why-grid{
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 24px;
+      gap: 0;
       margin-top: clamp(40px, 5vw, 56px);
     }
 
-    .why-item{ text-align: center; padding: 10px 12px; }
+    .why-item{
+      text-align: center;
+      padding: 12px 24px;
+    }
+    .why-item + .why-item{
+      border-left: 1px solid rgba(33, 58, 39, .14);
+    }
 
     .why-item .step-icon,
     .step-icon{
@@ -521,32 +534,33 @@
       display: grid;
       place-items: center;
       border-radius: 50%;
-      background: var(--cream);
+      background: var(--sage);
       color: var(--green);
     }
 
-    .why-item h3{ margin-bottom: 10px; font-size: 18px; font-weight: 700; }
+    .why-item h3{ margin-bottom: 10px; font-size: 17px; font-weight: 700; }
 
     .why-item p{
       color: #435247;
-      font-size: 14.5px;
+      font-size: 14px;
       line-height: 1.75;
     }
 
-
-    /* =====================================================================
-       8. CTA
-    ===================================================================== */
-
-    .cta-section{
-      padding: clamp(76px, 7vw, 105px) 24px;
+    .cta-inline{
+      margin-top: clamp(54px, 6vw, 80px);
       text-align: center;
-      background: var(--cream);
     }
 
-    .cta-section p:not(.eyebrow){
+    .cta-inline h3{
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3.2vw, 40px);
+      font-weight: 400;
+      line-height: 1.2;
+    }
+
+    .cta-inline p{
       max-width: 500px;
-      margin: 18px auto 30px;
+      margin: 14px auto 28px;
       color: #526055;
       font-size: 15px;
       line-height: 1.8;
@@ -554,7 +568,7 @@
 
 
     /* =====================================================================
-       9. GETTING STARTED (3 steps joined by a line)
+       8. GETTING STARTED (3 steps joined by a line)
     ===================================================================== */
 
     .steps-section{
@@ -598,24 +612,40 @@
       font-size: 24px;
     }
 
-    .step-item h3{ margin-bottom: 10px; font-size: 20px; font-weight: 700; }
+    .step-item h3{ margin-bottom: 10px; font-size: 19px; font-weight: 700; }
 
     .step-item p{
       max-width: 290px;
       margin: auto;
       color: #435247;
-      font-size: 15px;
+      font-size: 14.5px;
       line-height: 1.8;
+    }
+
+    .steps-footnote{
+      margin: 38px auto 0;
+      text-align: center;
+      color: #526055;
+      font-size: 13.5px;
     }
 
 
     /* =====================================================================
-       10. CORPORATE PARTNERSHIPS
+       9. CORPORATE PARTNERSHIPS
     ===================================================================== */
 
     .corp-section{
       padding: clamp(76px, 7vw, 110px) 24px;
       background: var(--cream);
+    }
+
+    .corp-intro-extra{
+      max-width: 620px;
+      margin: 18px auto 0;
+      text-align: center;
+      color: #526055;
+      font-size: 15px;
+      line-height: 1.8;
     }
 
     .corp-subtitle{
@@ -632,57 +662,55 @@
       gap: 24px;
     }
 
-    .three-grid .info-card{ text-align: left; background: var(--cream-dark); }
+    .three-grid .info-card{ text-align: left; background: #fff; }
 
     .three-grid .info-icon{ margin: 0 0 18px; background: var(--sage); }
 
 
     /* =====================================================================
-       11. TOGETHER (images + checklist)
+       10. TOGETHER (centered heading + 3-image collage + checklist)
     ===================================================================== */
 
     .together-section{
-      padding: clamp(68px, 6vw, 95px) 24px;
+      padding: clamp(72px, 6.5vw, 100px) 24px;
       background: var(--cream-dark);
     }
 
     .together-grid{
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: clamp(30px, 5vw, 70px);
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: clamp(32px, 5vw, 72px);
       align-items: center;
+      margin-top: clamp(40px, 5vw, 56px);
     }
 
-    .together-images{
+    .together-collage{
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 16px;
+      gap: 14px;
     }
 
-    .together-images img{
+    .together-collage img{
       width: 100%;
-      height: 100%;
-      min-height: 280px;
+      height: 170px;
       object-fit: cover;
-      border-radius: 16px;
+      border-radius: 14px;
+      box-shadow: 0 12px 28px rgba(33, 58, 39, .10);
     }
 
-    .together-images img:nth-child(2){ margin-top: 40px; }
+    .together-collage img.collage-wide{
+      grid-column: 1 / -1;
+      height: 230px;
+    }
 
-    .together-text .eyebrow{ margin-bottom: 15px; }
-
-    .together-text h2{ margin-bottom: 18px; }
-
-    .together-text > p{
-      margin-bottom: 24px;
-      color: #526055;
-      font-size: 15px;
-      line-height: 1.8;
+    .together-checks .check-list{
+      gap: 18px;
+      margin-bottom: 0;
     }
 
 
     /* =====================================================================
-       12. SHARED PURPOSE
+       11. SHARED PURPOSE
     ===================================================================== */
 
     .purpose-section{
@@ -694,7 +722,7 @@
 
 
     /* =====================================================================
-       13. CONNECT (2 cards)
+       12. CONNECT (2 cards with icon circles)
     ===================================================================== */
 
     .connect-section{
@@ -715,12 +743,13 @@
       overflow: hidden;
       border: 1px solid var(--sage);
       border-radius: 20px;
-      background: var(--cream);
+      background: #fff;
+      box-shadow: 0 14px 36px rgba(33, 58, 39, .07);
     }
 
     .connect-card img{
       width: 100%;
-      height: 220px;
+      height: 230px;
       object-fit: cover;
     }
 
@@ -728,16 +757,29 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
-      padding: 28px 30px 32px;
+      align-items: center;
+      text-align: center;
+      padding: 30px 30px 34px;
     }
 
-    .connect-body h3{ margin-bottom: 10px; font-size: 22px; font-weight: 700; }
+    .connect-icon{
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 16px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--sage);
+      color: var(--green);
+    }
+
+    .connect-body h3{ margin-bottom: 10px; font-size: 21px; font-weight: 700; }
 
     .connect-body p{
-      margin-bottom: 22px;
+      margin-bottom: 24px;
+      max-width: 360px;
       color: #526055;
-      font-size: 15px;
+      font-size: 14.5px;
       line-height: 1.8;
     }
 
@@ -821,7 +863,8 @@
       
 
       .four-grid,
-      .why-grid{ grid-template-columns: repeat(2, 1fr); }
+      .why-grid{ grid-template-columns: repeat(2, 1fr); gap: 20px; }
+      .why-item + .why-item{ border-left: none; }
 
       
       
@@ -848,10 +891,10 @@
 
       
 
-      .biz-hero{ min-height: 540px; }
+      .biz-hero{ min-height: 460px; }
 
       .biz-hero::after{
-        background: linear-gradient(90deg, rgba(20, 35, 24, 0.82), rgba(20, 35, 24, 0.5));
+        background: linear-gradient(90deg, rgba(246, 245, 235, 0.94), rgba(246, 245, 235, 0.65));
       }
 
       /* Steps stack vertically, the connecting line is hidden */
@@ -904,9 +947,9 @@
 
       .note-bar{ flex-direction: column; text-align: center; }
 
-      .together-images{ grid-template-columns: 1fr; }
-      .together-images img{ min-height: 220px; }
-      .together-images img:nth-child(2){ margin-top: 0; }
+      .together-collage{ grid-template-columns: 1fr; }
+      .together-collage img,
+      .together-collage img.collage-wide{ height: 210px; grid-column: auto; }
 
       .connect-body{ padding: 24px 22px 28px; }
 
@@ -982,8 +1025,8 @@
           </p>
 
           <div class="hero-buttons">
-            <a href="business_signup.html" class="main-button">Join Wafra <span>→</span></a>
-            <a href="#partnerships" class="secondary-button">Partner With Us</a>
+            <a href="business_signup.html" class="main-button green">Join Wafra <span aria-hidden="true">→</span></a>
+            <a href="#partnerships" class="secondary-button dark">Explore Partnerships <span aria-hidden="true">↓</span></a>
           </div>
 
         </div>
@@ -993,29 +1036,17 @@
 
 
     <!-- =================================================================
-         LIVE PARTNER MENU (loaded from Supabase)
-    ================================================================= -->
-    <section class="live-menu-section" id="live-menu">
-      <div class="container">
-
-        <div class="section-head">
-          <p class="eyebrow">FROM OUR PARTNERS</p>
-          <h2 class="section-title">Fresh From Wafra Kitchens</h2>
-          <p>Meals uploaded by our partners, shown live from Supabase.</p>
-        </div>
-
-        <div class="live-menu-grid" id="live-menu-grid"></div>
-        <p class="live-menu-empty" id="live-menu-empty" hidden>No meals have been uploaded yet. Check back soon.</p>
-
-      </div>
-    </section>
-
-
-    <!-- =================================================================
          3. TWO PATHS
     ================================================================= -->
     <section class="paths-section" id="paths">
       <div class="container">
+
+        <div class="section-head">
+          <p class="eyebrow">CHOOSE YOUR PATH</p>
+          <h2 class="section-title">Find Your Place With Wafra</h2>
+          <p>Whether you want to list your food or build a meaningful partnership, there's a place for you here.</p>
+        </div>
+
         <div class="paths-grid">
 
           <!-- Path 1: showcase -->
@@ -1030,13 +1061,13 @@
                 <li>Reach new customers near you</li>
                 <li>Support food donation initiatives</li>
               </ul>
-              <a href="business_signup.html" class="main-button green">Get Started →</a>
+              <a href="business_signup.html" class="main-button green">Get Started <span aria-hidden="true">→</span></a>
             </div>
           </article>
 
           <!-- Path 2: partnership -->
           <article class="path-card">
-            <img src="assets/images/about2.webp" alt="Team packing food donations" width="1024" height="682" loading="lazy">
+            <img src="assets/images/login.webp" alt="Team preparing food donations" width="1024" height="682" loading="lazy">
             <div class="path-body">
               <h3>Create Impact Through Partnership</h3>
               <p>Work with Wafra on programs that bring good food to the people who need it.</p>
@@ -1046,7 +1077,7 @@
                 <li>Track the impact you create</li>
                 <li>Build a lasting partnership with Wafra</li>
               </ul>
-              <a href="#partnerships" class="secondary-button dark">Explore Partnerships</a>
+              <a href="#partnerships" class="main-button green">Explore Partnerships <span aria-hidden="true">→</span></a>
             </div>
           </article>
 
@@ -1144,20 +1175,11 @@
 
         </div>
 
-      </div>
-    </section>
-
-
-    <!-- =================================================================
-         6. CTA
-    ================================================================= -->
-    <section class="cta-section">
-      <div class="container">
-
-        <h2 class="section-title">Ready to Showcase Your Food?</h2>
-        <p>Create your business account in a few minutes and start listing today.</p>
-
-        <a href="business_signup.html" class="main-button green">Join Wafra →</a>
+        <div class="cta-inline">
+          <h3>Ready to Showcase Your Food?</h3>
+          <p>Create your business account in a few minutes and start listing today.</p>
+          <a href="business_signup.html" class="main-button green">Join Wafra <span aria-hidden="true">→</span></a>
+        </div>
 
       </div>
     </section>
@@ -1196,6 +1218,8 @@
 
         </div>
 
+        <p class="steps-footnote">It takes just a few minutes to get started — and we'll guide you every step of the way.</p>
+
       </div>
     </section>
 
@@ -1211,6 +1235,8 @@
           <h2 class="section-title">Turn Your Social Responsibility Into Real Impact.</h2>
           <p>Partner with Wafra to bring meaningful, measurable change to the communities around you.</p>
         </div>
+
+        <p class="corp-intro-extra">Every partnership is tailored to align with your organization's values while delivering transparent, sustainable community impact.</p>
 
         <h3 class="corp-subtitle">Corporate Partnership Opportunities</h3>
 
@@ -1245,26 +1271,29 @@
     ================================================================= -->
     <section class="together-section" id="together">
       <div class="container">
+
+        <div class="section-head">
+          <p class="eyebrow">PARTNER WITH US</p>
+          <h2 class="section-title">Together, We Can Make It Happen.</h2>
+          <p>Every partnership helps good food reach the people who need it most, turning corporate generosity into lasting impact.</p>
+        </div>
+
         <div class="together-grid">
 
-          <div class="together-images">
-            <img src="assets/images/about2.webp" alt="Chefs preparing food" width="1024" height="682" loading="lazy">
+          <div class="together-collage">
+            <img class="collage-wide" src="assets/images/login.webp" alt="Chefs preparing food in kitchen" width="1024" height="682" loading="lazy">
+            <img src="assets/images/business2.webp" alt="Prepared donation boxes" width="853" height="527" loading="lazy">
             <img src="assets/images/business3.webp" alt="Packed meals ready for donation" width="566" height="415" loading="lazy">
           </div>
 
-          <div class="together-text">
-            <p class="eyebrow">PARTNER WITH US</p>
-            <h2 class="section-title">Together, We Can Make It Happen.</h2>
-            <p>Every partnership helps good food reach the people who need it most.</p>
-
+          <div class="together-checks">
             <ul class="check-list">
-              <li>Support trusted local charities</li>
-              <li>Give your team a purpose they can see</li>
-              <li>Share your impact with your customers</li>
-              <li>Join a growing community of food businesses</li>
+              <li>Support verified local charities and food programs in your community</li>
+              <li>Build measurable social responsibility initiatives for your organization</li>
+              <li>Create meaningful engagement opportunities for employees and teams</li>
+              <li>Reduce food waste while expanding access to quality meals</li>
+              <li>Track real-world community impact through transparent partnership reporting</li>
             </ul>
-
-            <a href="contact.html" class="main-button green">Contact Us →</a>
           </div>
 
         </div>
@@ -1329,20 +1358,26 @@
         <div class="connect-grid">
 
           <article class="connect-card">
-            <img src="assets/images/video-danish.webp" alt="Delicious meals" width="800" height="450" loading="lazy">
+            <img src="assets/images/food-donation-home.webp" alt="Delicious meals" width="800" height="450" loading="lazy">
             <div class="connect-body">
+              <div class="connect-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+              </div>
               <h3>Ready to Discover Great Food?</h3>
               <p>Browse fresh meals from local food businesses.</p>
-              <a href="explore-meals.html" class="main-button green">Explore Meals →</a>
+              <a href="explore-meals.html" class="main-button green">Explore Meals <span aria-hidden="true">→</span></a>
             </div>
           </article>
 
           <article class="connect-card">
-            <img src="assets/images/business5.webp" alt="Food donation boxes" width="853" height="527" loading="lazy">
+            <img src="assets/images/business2.webp" alt="Food donation boxes" width="853" height="527" loading="lazy">
             <div class="connect-body">
+              <div class="connect-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </div>
               <h3>Want to Do Something Good?</h3>
               <p>Donate a meal and help good food reach people who need it.</p>
-              <a href="donation.html" class="main-button green">Donate a Meal →</a>
+              <a href="donation.html" class="main-button green">Donate a Meal <span aria-hidden="true">→</span></a>
             </div>
           </article>
 
@@ -1370,42 +1405,6 @@
   =================================================================== -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="supabaseClient.js"></script>
-  <script src="publicMenu.js"></script>
-  <script>
-
-    
-
-
-    
-
-
-    
-
-
-    /* LIVE PARTNER MENU — meals uploaded from business-admin.html */
-    (async function () {
-      if (!window.WafraPublicMenu) return;
-      var items = await window.WafraPublicMenu.fetchItems();
-      var grid = document.getElementById("live-menu-grid");
-      var empty = document.getElementById("live-menu-empty");
-      if (!items.length) { empty.hidden = false; return; }
-
-      var esc = window.WafraPublicMenu.escapeHtml;
-      grid.innerHTML = items.map(function (item) {
-        var photo = item.imageUrl || "assets/images/food-donation-home.webp";
-        var from = item.city ? item.business + " · " + item.city : item.business;
-        var description = item.description
-          ? '<p class="live-desc">' + esc(item.description) + "</p>"
-          : "";
-        return '<article class="live-menu-card">' +
-          '<div class="live-menu-photo"><img src="' + esc(photo) + '" alt="' + esc(item.name) + '" loading="lazy"></div>' +
-          '<div class="live-menu-body"><h3>' + esc(item.name) + "</h3>" +
-          '<span class="live-from">' + esc(from) + "</span>" + description +
-          '<p class="live-menu-price">' + esc(item.priceLabel) + "</p></div></article>";
-      }).join("");
-    })();
-
-  </script>
 
 <div id="site-footer"></div>
 </body>
