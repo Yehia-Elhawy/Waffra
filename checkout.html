@@ -602,6 +602,27 @@
       letter-spacing: 1px;
     }
 
+    .item-badge.is-unavailable{
+      background: #FDECEB;
+      color: #B42318;
+      margin-left: 4px;
+    }
+
+    .cart-item.is-unavailable{
+      background: #FFF9F8;
+    }
+
+    .cart-item.is-unavailable img{
+      opacity: .6;
+    }
+
+    .item-unavail-note{
+      margin-top: 4px;
+      color: #B42318;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
     .item-name{
       font-size: 15.5px;
       font-weight: 700;
@@ -1620,7 +1641,7 @@
 
               <div class="checkout-actions">
                 <a href="payment.html" class="main-button" id="pay-button">Proceed to Payment <span aria-hidden="true">→</span></a>
-                <p class="actions-hint">Review your selections before completing your payment.</p>
+                <p class="actions-hint" id="pay-overview-hint">Review your selections before completing your payment.</p>
               </div>
 
               <div class="add-more">
@@ -1651,6 +1672,7 @@
   <!-- Checkout requires a signed-in account. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="supabaseClient.js"></script>
+  <script src="supabaseOrderFlow.js"></script>
   <script>
     (function () {
       var next = window.location.pathname + window.location.search;
@@ -1782,17 +1804,20 @@
     function itemHTML(type, item, index) {
 
       const isDonation = type === "donation";
+      const isUnavailable = Boolean(item.unavailable);
 
       return (
-        '<article class="cart-item' + (isDonation ? ' is-donation' : '') + '">' +
+        '<article class="cart-item' + (isDonation ? ' is-donation' : '') + (isUnavailable ? ' is-unavailable' : '') + '">' +
           '<img src="' + esc(item.img || PLACEHOLDER) + '" alt="' + esc(item.name) + '" onerror="this.onerror=null;this.src=PLACEHOLDER" loading="lazy">' +
 
           '<div>' +
             (isDonation ? '<span class="item-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>DONATION</span>' : '') +
+            (isUnavailable ? '<span class="item-badge is-unavailable">UNAVAILABLE</span>' : '') +
             '<h3 class="item-name">' + esc(item.name) + '</h3>' +
             '<p class="item-meta">' + esc(item.from || "") + '</p>' +
             (item.details ? '<p class="item-meta">' + esc(item.details) + '</p>' : '') +
             '<p class="item-meta">' + (item.unit === "box" ? "Price per box" : "Unit price") + ': <strong>' + money(item.price) + '</strong></p>' +
+            (isUnavailable ? '<p class="item-unavail-note">This item is currently unavailable from this business. Please remove it to continue.</p>' : '') +
           '</div>' +
 
           '<div class="qty">' +
@@ -1961,10 +1986,15 @@
       const current  = document.getElementById("charity-current");
       const list     = document.getElementById("charity-list");
       const payButton = document.getElementById("pay-button");
+      const payOverviewHint = document.getElementById("pay-overview-hint");
       const payPersonalBtn  = document.getElementById("pay-personal-btn");
       const payPersonalHint = document.getElementById("pay-personal-hint");
       const payDonationBtn  = document.getElementById("pay-donation-btn");
       const payDonationHint = document.getElementById("pay-donation-hint");
+
+      function hasUnavailable(items) {
+        return Array.isArray(items) && items.some(function (it) { return Boolean(it && it.unavailable); });
+      }
 
       let mode = "wafra";      // "wafra" (Recommended by Wafra) or "own"
       let chosen = null;       // selected charity object for "own"
@@ -2195,19 +2225,35 @@
       syncCheckoutControls = function () {
         const hasPersonal = cart.personal.length > 0;
         const hasDonation = cart.donation.length > 0;
+        const personalBad = hasUnavailable(cart.personal);
+        const donationBad = hasUnavailable(cart.donation);
 
-        if (payPersonalBtn) payPersonalBtn.disabled = !hasPersonal;
+        if (payPersonalBtn) payPersonalBtn.disabled = !hasPersonal || personalBad;
         if (payPersonalHint) {
-          payPersonalHint.textContent = hasPersonal
-            ? "Proceed to pay for your personal order."
-            : "Add meals to Order for Myself to proceed to payment.";
+          payPersonalHint.textContent = !hasPersonal
+            ? "Add meals to Order for Myself to proceed to payment."
+            : personalBad
+              ? "Remove unavailable items from Order for Myself before proceeding."
+              : "Proceed to pay for your personal order.";
         }
 
-        if (payDonationBtn) payDonationBtn.disabled = !hasDonation;
+        if (payDonationBtn) payDonationBtn.disabled = !hasDonation || donationBad;
         if (payDonationHint) {
-          payDonationHint.textContent = hasDonation
-            ? "Proceed to pay for your donated meals."
-            : "Add donation meals to proceed to payment.";
+          payDonationHint.textContent = !hasDonation
+            ? "Add donation meals to proceed to payment."
+            : donationBad
+              ? "Remove unavailable items from Donate Meals before proceeding."
+              : "Proceed to pay for your donated meals.";
+        }
+
+        if (payOverviewHint) {
+          if (personalBad || donationBad) {
+            payOverviewHint.textContent = "Remove unavailable items before proceeding to payment.";
+            payOverviewHint.style.color = "#B42318";
+          } else {
+            payOverviewHint.textContent = "Review your selections before completing your payment.";
+            payOverviewHint.style.color = "";
+          }
         }
 
         if (destBox) destBox.classList.toggle("is-locked", !hasDonation);
@@ -2289,25 +2335,35 @@
 
       if (payPersonalBtn) {
         payPersonalBtn.addEventListener("click", function () {
-          if (!cart.personal.length) return;
+          if (!cart.personal.length || hasUnavailable(cart.personal)) return;
           goSingleSectionPayment(cart.personal, false);
         });
       }
 
       if (payDonationBtn) {
         payDonationBtn.addEventListener("click", function () {
-          if (!cart.donation.length) return;
+          if (!cart.donation.length || hasUnavailable(cart.donation)) return;
           if (!ensureDonationChoiceReady()) return;
           goSingleSectionPayment(cart.donation, true);
         });
       }
 
-      // Can't continue to payment with an empty cart,
+      // Can't continue to payment with an empty cart, unavailable items,
       // or if a charity hasn't been chosen when required
       payButton.addEventListener("click", function (event) {
         if (!cart.personal.length && !cart.donation.length) {
           event.preventDefault();
           setStatus("Your cart is empty. Add some meals before proceeding to payment.");
+          return;
+        }
+        if (hasUnavailable(cart.personal) || hasUnavailable(cart.donation)) {
+          event.preventDefault();
+          if (payOverviewHint) {
+            payOverviewHint.textContent = "Please remove unavailable items before proceeding to payment.";
+            payOverviewHint.style.color = "#B42318";
+          }
+          const badCard = document.querySelector(".cart-item.is-unavailable");
+          if (badCard) badCard.scrollIntoView({ behavior: "smooth", block: "center" });
           return;
         }
         if (!ensureDonationChoiceReady()) {
@@ -2324,6 +2380,20 @@
 
       buildCharityDropdown();
       syncCheckoutControls();
+
+      // Hydrate cart items with live Supabase menu IDs, partner IDs, and prices
+      (async function syncLiveCartWithSupabase() {
+        if (!window.WafraOrderFlow || (!cart.personal.length && !cart.donation.length)) return;
+        try {
+          const [pHyd, dHyd] = await Promise.all([
+            window.WafraOrderFlow.hydrateItems(cart.personal),
+            window.WafraOrderFlow.hydrateItems(cart.donation)
+          ]);
+          cart.personal.splice(0, cart.personal.length, ...pHyd.items);
+          cart.donation.splice(0, cart.donation.length, ...dHyd.items);
+          render();
+        } catch (e) {}
+      })();
 
       (async function loadLiveCharityData() {
         if (!window.sb) {
