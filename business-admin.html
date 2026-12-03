@@ -44,6 +44,7 @@
           <p style="margin-top:12px"><span class="tag" id="biz-tag">Partner account</span></p>
         </div>
         <div class="hero-actions">
+          <a class="btn" href="#subscription-section">Subscription</a>
           <a class="btn" href="business.html">Public business page</a>
           <a class="btn solid" href="business_signup.html">Partner details</a>
           <button class="btn" type="button" id="refresh-btn">Refresh data</button>
@@ -51,8 +52,35 @@
       </section>
 
       <div class="mode-banner" id="mode-banner" hidden></div>
+      <div id="sub-top-banner" hidden></div>
 
       <section class="kpi-grid" id="kpi-grid" aria-label="Business key figures"></section>
+
+      <section class="panel" id="subscription-section" style="margin-bottom:22px">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Subscription</h2>
+            <p class="panel-sub">Track your free trial usage, manage your plan, and view billing history.</p>
+          </div>
+          <div class="actions" id="sub-header-badges"></div>
+        </div>
+        <div class="panel-body" id="subscription-body">
+          <div class="empty">Loading subscription details…</div>
+        </div>
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title" style="font-size:20px">Billing history</h3>
+            <p class="panel-sub">Initial plan payments and automatic simulated renewals.</p>
+          </div>
+          <span class="tag" id="sub-payments-count">0 payments</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Plan</th><th>Kind</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody id="sub-payments-body"></tbody>
+          </table>
+        </div>
+      </section>
 
       <div class="split">
         <section class="panel">
@@ -289,6 +317,54 @@
     </form>
   </dialog>
 
+  <dialog class="dialog-box" id="sub-card-dialog" aria-labelledby="sub-card-title">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">SUBSCRIPTION PAYMENT</p>
+        <h2 id="sub-card-title">Subscribe with demo card</h2>
+      </div>
+      <button class="btn" type="button" id="sub-card-close">Close</button>
+    </div>
+    <form id="sub-card-form" autocomplete="off" novalidate>
+      <div class="dialog-body">
+        <div class="sub-card-demo-note" role="note">Demo card, no real money. Only card brand, last 4 digits, and expiry date are stored — your card number and CVC are never saved or sent.</div>
+        <div class="sub-card-summary" id="sub-card-summary"></div>
+        <div class="sub-card-error" id="sub-card-error" role="alert" hidden></div>
+
+        <div class="sub-card-grid">
+          <div class="field full">
+            <label for="sub-cc-name">Cardholder name *</label>
+            <input id="sub-cc-name" type="text" maxlength="80" autocomplete="off" placeholder="Name on card" required>
+          </div>
+          <div class="field full">
+            <label for="sub-cc-number" style="display:flex;justify-content:space-between;align-items:center">
+              <span>Card number *</span>
+              <span class="tag" id="sub-cc-brand" style="padding:2px 9px;font-size:11px">Visa · Mastercard</span>
+            </label>
+            <input id="sub-cc-number" type="text" inputmode="numeric" maxlength="23" autocomplete="off" placeholder="4242 4242 4242 4242" required>
+          </div>
+          <div class="field">
+            <label for="sub-cc-expiry">Expiry (MM / YY) *</label>
+            <input id="sub-cc-expiry" type="text" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="12 / 28" required>
+          </div>
+          <div class="field">
+            <label for="sub-cc-cvc">CVC *</label>
+            <input id="sub-cc-cvc" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="123" required>
+          </div>
+        </div>
+
+        <label class="sub-switch" style="margin-top:6px">
+          <input type="checkbox" id="sub-cc-autorenew" checked>
+          <span>Auto-renew automatically using this saved demo card</span>
+        </label>
+      </div>
+      <div class="dialog-foot">
+        <button class="btn" type="button" id="sub-card-cancel">Cancel</button>
+        <button class="btn solid" type="submit" id="sub-card-submit">Submit subscription</button>
+      </div>
+    </form>
+  </dialog>
+
   <div id="site-footer"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -319,6 +395,15 @@
       var partnerLogoObjectUrl = null;
       var editingPartnerLogoPath = null;
       var menuActivity = [];
+      var subPlans = [];
+      var subscription = null;
+      var subPayments = [];
+      var proApps = [];
+      var subUsage = { paid_orders: 0, paid_sales_egp: 0, surplus_meals_3m: 0, orders_left: 50, egp_left: 5000 };
+      var proDiscountPct = 0;
+      var subBillingPeriod = "month";
+      var selectedSubPlanCode = null;
+      var subIdempotencyKey = null;
       var MENU_BUCKET = "menu-images";
       var VISIBLE_ORDER_STATUSES = ["confirmed", "completed", "cancelled"];
 
@@ -504,14 +589,26 @@
         charities = [];
         recommendedCharities = [];
         donations = [];
+        subPlans = [];
+        subscription = null;
+        subPayments = [];
+        proApps = [];
+        subUsage = { paid_orders: 0, paid_sales_egp: 0, surplus_meals_3m: 0, orders_left: 50, egp_left: 5000 };
+        proDiscountPct = 0;
         if (!partner) return;
 
         var results = await Promise.all([
           A.fetchRows("menu_items", "id,partner_id,name,description,price,stock_quantity,is_available,image_url", { partner_id: partner.id }),
           A.fetchRows("orders", "id,customer_id,partner_id,order_type,status,total_amount,created_at,order_items(quantity,unit_price,menu_item_id),payments(status,amount)", null),
           A.fetchRows("charities", "id,name,city", { is_verified: true }),
-          A.fetchRows("donations", "id,donor_user_id,donor_type,partner_id,charity_id,status,created_at,donation_items(quantity,menu_item_id,menu_items(name)),deliveries(delivered_at,beneficiaries_count)", { partner_id: partner.id, donor_type: "partner" }),
-          A.callRpc("wafra_get_recommended_charities")
+          A.fetchRows("donations", "id,donor_user_id,donor_type,partner_id,charity_id,order_id,forwarded_from_id,status,created_at,donation_items(quantity,menu_item_id,menu_items(name)),deliveries(delivered_at,beneficiaries_count)", { partner_id: partner.id, donor_type: "partner" }),
+          A.callRpc("wafra_get_recommended_charities"),
+          A.fetchRows("subscription_plans", "code,tier,period,price_egp,is_active", { is_active: true }),
+          A.fetchRows("business_subscriptions", "partner_id,status,plan_code,counting_from,ceiling_reached_at,grace_ends_at,current_period_start,current_period_end,auto_renew,card_brand,card_last4,card_exp_month,card_exp_year,pro_discount_percent,created_at,updated_at", { partner_id: partner.id }),
+          A.fetchRows("subscription_payments", "id,partner_id,plan_code,kind,base_price_egp,discount_percent,amount_egp,status,method,card_brand,card_last4,card_exp_month,card_exp_year,period_start,period_end,confirmed_at,note,requested_auto_renew,created_at", { partner_id: partner.id }),
+          A.fetchRows("pro_applications", "id,partner_id,status,message,surplus_meals_3m,reviewed_at,review_note,campaign_status,created_at", { partner_id: partner.id }),
+          A.callRpc("wafra_partner_usage", { p_partner_id: partner.id }),
+          A.callRpc("wafra_pro_discount", { p_partner_id: partner.id })
         ]);
 
         if (results[0].error) A.reportError(results[0].error, "Menu load");
@@ -529,6 +626,39 @@
         else donations = results[3].rows;
 
         recommendedCharities = (results[4] && results[4].ok && Array.isArray(results[4].data)) ? results[4].data : [];
+
+        if (results[5].error) A.reportError(results[5].error, "Subscription plans load");
+        else subPlans = results[5].rows;
+
+        if (results[6].error) A.reportError(results[6].error, "Subscription status load");
+        else subscription = results[6].rows[0] || null;
+
+        if (results[7].error) A.reportError(results[7].error, "Billing history load");
+        else subPayments = results[7].rows.slice().sort(function (a, b) {
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+        });
+
+        if (results[8].error) A.reportError(results[8].error, "Pro applications load");
+        else proApps = results[8].rows.slice().sort(function (a, b) {
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+        });
+
+        if (results[9] && results[9].ok) {
+          var usageRow = Array.isArray(results[9].data) ? results[9].data[0] : results[9].data;
+          if (usageRow) {
+            subUsage = {
+              paid_orders: Number(usageRow.paid_orders || 0),
+              paid_sales_egp: Number(usageRow.paid_sales_egp || 0),
+              surplus_meals_3m: Number(usageRow.surplus_meals_3m || 0),
+              orders_left: Number(usageRow.orders_left != null ? usageRow.orders_left : 50),
+              egp_left: Number(usageRow.egp_left != null ? usageRow.egp_left : 5000)
+            };
+          }
+        }
+
+        if (results[10] && results[10].ok && results[10].data != null) {
+          proDiscountPct = Number(results[10].data || 0);
+        }
 
         donationBulk = donationBulk.filter(function (entry) {
           return menu.some(function (row) { return String(row.id) === String(entry.menu_item_id); });
@@ -867,7 +997,7 @@
           box.hidden = false;
           box.innerHTML = '<p class="muted">No partner profile is linked to this account. Complete <a href="business_signup.html" style="text-decoration:underline">partner signup</a> to use this desk.</p>';
         } else {
-          if (tag) tag.textContent = partner.is_verified ? "Verified partner" : "Pending verification";
+          if (tag) tag.textContent = (partner.is_verified ? "Verified partner" : "Pending verification") + (isActivePro() ? " · Pro" : "");
           if (editBtn) editBtn.hidden = editingPartner;
           if (form) form.hidden = !editingPartner;
           box.hidden = editingPartner;
@@ -1201,8 +1331,496 @@
         renderAll();
       }
 
+      /* ===============================================================
+         SUBSCRIPTION SECTION (Batch C)
+         =============================================================== */
+
+      function planByCode(code) {
+        if (!code) return null;
+        return subPlans.find(function (p) { return p.code === code; }) || null;
+      }
+
+      function planLabel(code) {
+        var map = {
+          normal_monthly: "Normal · Monthly",
+          normal_yearly: "Normal · Yearly",
+          pro_monthly: "Plus / Pro · Monthly",
+          pro_yearly: "Plus / Pro · Yearly"
+        };
+        if (!code) return "Free Trial";
+        return map[code] || code;
+      }
+
+      function pendingSubPayment() {
+        return subPayments.find(function (p) { return p.status === "pending"; }) || null;
+      }
+
+      function activeProApp() {
+        return proApps.find(function (a) { return a.status === "approved"; })
+          || proApps.find(function (a) { return a.status === "pending"; })
+          || null;
+      }
+
+      function latestProApp() {
+        return proApps[0] || null;
+      }
+
+      function isActivePro() {
+        var p = subscription && planByCode(subscription.plan_code);
+        return !!(subscription && subscription.status === "active" && p && p.tier === "pro");
+      }
+
+      function daysUntil(isoDate) {
+        if (!isoDate) return 0;
+        var diff = new Date(isoDate).getTime() - Date.now();
+        return Math.max(0, Math.ceil(diff / 86400000));
+      }
+
+      function campaignLabel(status) {
+        var map = {
+          not_started: "Not started",
+          planned: "Planned",
+          running: "Running",
+          done: "Done"
+        };
+        return map[status] || status || "Not started";
+      }
+
+      function newSubIdemKey(planCode) {
+        var rand = (window.crypto && typeof window.crypto.randomUUID === "function")
+          ? window.crypto.randomUUID()
+          : (Date.now() + "-" + Math.random().toString(36).slice(2, 10));
+        return "sub:" + (partner ? partner.id : "0") + ":" + planCode + ":" + rand;
+      }
+
+      function buildTopSubBannerHtml() {
+        if (!subscription) return "";
+        var st = subscription.status;
+        var pending = pendingSubPayment();
+
+        if (st === "suspended") {
+          return '<div class="sub-banner danger" role="alert">' +
+            '<div class="sub-banner-copy">' +
+              '<strong>Subscription suspended — new orders are paused</strong>' +
+              '<span>Your menu is hidden from customers until you subscribe. Open orders can still be completed.</span>' +
+            '</div>' +
+            (pending
+              ? '<span class="badge pending">Waiting for admin confirmation</span>'
+              : '<a class="btn solid" href="#sub-plans-anchor">Subscribe now</a>') +
+          '</div>';
+        }
+
+        if (st === "grace") {
+          var days = daysUntil(subscription.grace_ends_at);
+          var dayWord = days === 1 ? "1 day left" : (days + " days left");
+          return '<div class="sub-banner" role="alert">' +
+            '<div class="sub-banner-copy">' +
+              '<strong>' + A.esc(dayWord) + ', subscribe to keep receiving orders</strong>' +
+              '<span>Grace period ends ' + A.esc(A.dateLabel(subscription.grace_ends_at)) + '. Customers can still order during grace.</span>' +
+            '</div>' +
+            (pending
+              ? '<span class="badge pending">Waiting for admin confirmation</span>'
+              : '<a class="btn solid" href="#sub-plans-anchor">Subscribe now</a>') +
+          '</div>';
+        }
+
+        if (st === "trial" && (subUsage.paid_orders >= 40 || subUsage.paid_sales_egp >= 4000)) {
+          return '<div class="sub-banner" role="status">' +
+            '<div class="sub-banner-copy">' +
+              '<strong>You have reached 80% of your free trial limit</strong>' +
+              '<span>' + subUsage.paid_orders + ' / 50 paid orders and ' + A.money(subUsage.paid_sales_egp) + ' / EGP 5,000 used. Choose a plan soon to stay uninterrupted.</span>' +
+            '</div>' +
+            '<a class="btn solid" href="#sub-plans-anchor">View plans</a>' +
+          '</div>';
+        }
+
+        return "";
+      }
+
+      function buildProImpactReportHtml(app) {
+        var now = new Date();
+        var months = [];
+        for (var i = 5; i >= 0; i--) {
+          var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          months.push({
+            year: d.getFullYear(),
+            month: d.getMonth(),
+            label: d.toLocaleDateString("en-US", { month: "short" }),
+            meals: 0,
+            current: i === 0
+          });
+        }
+
+        var deliveredSurplus = donations.filter(function (row) {
+          return row.status === "delivered" && row.order_id == null && row.forwarded_from_id == null;
+        });
+
+        var totalMealsAll = 0;
+        var charitySet = {};
+        deliveredSurplus.forEach(function (row) {
+          var qty = donationMealTotal(row);
+          totalMealsAll += qty;
+          if (row.charity_id != null) charitySet[String(row.charity_id)] = true;
+          var dt = new Date(donationDeliveredDate(row));
+          if (!isNaN(dt.getTime())) {
+            var bucket = months.find(function (b) { return b.year === dt.getFullYear() && b.month === dt.getMonth(); });
+            if (bucket) bucket.meals += qty;
+          }
+        });
+
+        var charitiesHelped = Object.keys(charitySet).length;
+        var sixMonthMeals = months.reduce(function (s, b) { return s + b.meals; }, 0);
+        var maxMeals = months.reduce(function (m, b) { return Math.max(m, b.meals); }, 0) || 1;
+
+        var svgWidth = 600;
+        var svgHeight = 190;
+        var chartTop = 26;
+        var chartBottom = 152;
+        var maxBarH = chartBottom - chartTop;
+        var colW = svgWidth / months.length;
+        var barW = 46;
+
+        var barsSvg = months.map(function (b, idx) {
+          var cx = Math.round(idx * colW + colW / 2);
+          var x = Math.round(cx - barW / 2);
+          var h = b.meals > 0 ? Math.max(6, Math.round((b.meals / maxMeals) * maxBarH)) : 3;
+          var y = chartBottom - h;
+          var fill = b.current ? "#7D8866" : (b.meals > 0 ? "#213A27" : "#DCE1D4");
+          return '<g>' +
+            '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + h + '" rx="6" fill="' + fill + '"><title>' + A.esc(b.label + ": " + b.meals + " meals") + '</title></rect>' +
+            '<text x="' + cx + '" y="' + (y - 6) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#213A27">' + b.meals + '</text>' +
+            '<text x="' + cx + '" y="' + (chartBottom + 20) + '" text-anchor="middle" font-size="12" fill="#6B7567">' + A.esc(b.label) + '</text>' +
+          '</g>';
+        }).join("");
+
+        var svgHtml = '<svg viewBox="0 0 ' + svgWidth + ' ' + svgHeight + '" role="img" aria-label="Surplus meals donated per month over the last 6 months">' +
+          '<line x1="16" y1="' + chartBottom + '" x2="' + (svgWidth - 16) + '" y2="' + chartBottom + '" stroke="#DCE1D4" stroke-width="1.5" />' +
+          barsSvg +
+        '</svg>';
+
+        var appStatus = app ? app.status : "approved";
+        var campStatus = app ? (app.campaign_status || "not_started") : "not_started";
+
+        return '<div class="sub-pro-report">' +
+          '<div class="sub-pro-report-head">' +
+            '<div>' +
+              '<h3 class="panel-title" style="font-size:20px">Plus / Pro status &amp; donation impact report</h3>' +
+              '<p class="panel-sub">Meals donated to verified charities over the last 6 months and your social campaign status.</p>' +
+            '</div>' +
+            '<div class="actions">' +
+              '<span class="badge ' + A.esc(appStatus) + '">Pro application: ' + A.esc(appStatus) + '</span>' +
+              '<span class="badge ' + A.esc(campStatus) + '">Campaign: ' + A.esc(campaignLabel(campStatus)) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="sub-pro-kpis">' +
+            '<div class="sub-pro-kpi"><span>Total surplus meals</span><strong>' + totalMealsAll.toLocaleString("en-US") + '</strong></div>' +
+            '<div class="sub-pro-kpi"><span>Last 6 months</span><strong>' + sixMonthMeals.toLocaleString("en-US") + '</strong></div>' +
+            '<div class="sub-pro-kpi"><span>Charities helped</span><strong>' + charitiesHelped + '</strong></div>' +
+          '</div>' +
+          '<div class="sub-svg-chart">' + svgHtml + '</div>' +
+        '</div>';
+      }
+
+      function renderSubscription() {
+        var topBanner = document.getElementById("sub-top-banner");
+        var headerBadges = document.getElementById("sub-header-badges");
+        var body = document.getElementById("subscription-body");
+        var payBody = document.getElementById("sub-payments-body");
+        var payCount = document.getElementById("sub-payments-count");
+        if (!body || !payBody) return;
+
+        if (!partner || !subscription) {
+          if (topBanner) { topBanner.innerHTML = ""; topBanner.hidden = true; }
+          if (headerBadges) headerBadges.innerHTML = "";
+          body.innerHTML = '<div class="empty">Subscription details will appear once your partner profile is active.</div>';
+          if (payCount) payCount.textContent = "0 payments";
+          payBody.innerHTML = A.emptyRow(5, "No subscription payments yet.");
+          return;
+        }
+
+        // Top dashboard banner
+        var bannerHtml = buildTopSubBannerHtml();
+        if (topBanner) {
+          topBanner.innerHTML = bannerHtml;
+          topBanner.hidden = !bannerHtml;
+        }
+
+        // Header badges: status badge + plan name
+        var curPlanName = subscription.status === "trial" ? "Free Trial" : planLabel(subscription.plan_code);
+        var proActive = isActivePro();
+        if (headerBadges) {
+          headerBadges.innerHTML =
+            A.badge(subscription.status) +
+            '<span class="tag' + (proActive ? " live" : "") + '">' + A.esc(curPlanName) + '</span>';
+        }
+
+        // Pending payment notice
+        var pending = pendingSubPayment();
+        var pendingHtml = pending
+          ? '<div class="sub-banner info" role="status">' +
+              '<div class="sub-banner-copy">' +
+                '<strong>Waiting for admin confirmation</strong>' +
+                '<span>Your ' + A.esc(planLabel(pending.plan_code)) + ' payment of ' + A.money(pending.amount_egp) +
+                (pending.card_last4 ? (' (' + A.esc(pending.card_brand || "Card") + ' •••• ' + A.esc(pending.card_last4) + ')') : '') +
+                ' was submitted on ' + A.esc(A.dateLabel(pending.created_at)) + ' and is awaiting review.</span>' +
+              '</div>' +
+              '<span class="badge pending">Pending review</span>' +
+            '</div>'
+          : "";
+
+        // Meta strip + auto-renew switch
+        var hasCard = !!(subscription.card_last4 && subscription.card_exp_month && subscription.card_exp_year);
+        var cardText = hasCard
+          ? (A.esc(subscription.card_brand || "Card") + " •••• " + A.esc(subscription.card_last4) +
+             " (Exp " + String(subscription.card_exp_month).padStart(2, "0") + "/" + subscription.card_exp_year + ")")
+          : "No card saved";
+        var periodInfo = subscription.status === "active" && subscription.current_period_end
+          ? '<span>Current period ends <strong>' + A.esc(A.dateLabel(subscription.current_period_end)) + '</strong></span>'
+          : (subscription.status === "grace" && subscription.grace_ends_at
+              ? '<span>Grace ends <strong>' + A.esc(A.dateLabel(subscription.grace_ends_at)) + '</strong></span>'
+              : '<span>Counting since <strong>' + A.esc(A.dateLabel(subscription.counting_from)) + '</strong></span>');
+
+        var metaStripHtml = '<div class="sub-meta-strip">' +
+          '<div class="sub-meta-items">' +
+            '<span>Status <strong>' + A.esc(subscription.status.toUpperCase()) + '</strong></span>' +
+            '<span>Plan <strong>' + A.esc(curPlanName) + '</strong></span>' +
+            periodInfo +
+            '<span>Saved card <strong>' + cardText + '</strong></span>' +
+          '</div>' +
+          '<label class="sub-switch' + (hasCard ? "" : " is-disabled") + '" title="' + (hasCard ? "Toggle automatic renewal at the end of your billing period" : "Subscribe with a card first to enable auto-renew") + '">' +
+            '<input type="checkbox" id="sub-auto-renew-toggle"' + (subscription.auto_renew ? " checked" : "") + (hasCard ? "" : " disabled") + '>' +
+            '<span>Auto-renew ' + (subscription.auto_renew ? "on" : "off") + '</span>' +
+          '</label>' +
+        '</div>';
+
+        // Usage bars (x / 50 orders, EGP x / 5,000; yellow at 80%, red at ceiling)
+        var orderPct = Math.min(100, Math.round((subUsage.paid_orders / 50) * 100));
+        var salesPct = Math.min(100, Math.round((subUsage.paid_sales_egp / 5000) * 100));
+        var orderBarCls = subUsage.paid_orders >= 50 ? "danger" : (subUsage.paid_orders >= 40 ? "warn" : "");
+        var salesBarCls = subUsage.paid_sales_egp >= 5000 ? "danger" : (subUsage.paid_sales_egp >= 4000 ? "warn" : "");
+
+        var usageHtml = '<div class="sub-usage-grid">' +
+          '<div class="sub-usage-card">' +
+            '<div class="sub-usage-head"><span>Trial paid orders</span><strong>' + subUsage.paid_orders + ' / 50 orders</strong></div>' +
+            '<div class="sub-usage-bar" role="progressbar" aria-valuenow="' + orderPct + '" aria-valuemin="0" aria-valuemax="100"><span class="' + orderBarCls + '" style="width:' + orderPct + '%"></span></div>' +
+            '<p class="sub-usage-sub">' + (subUsage.orders_left > 0 ? (subUsage.orders_left + ' paid orders remaining before trial ceiling.') : 'Order ceiling reached.') + '</p>' +
+          '</div>' +
+          '<div class="sub-usage-card">' +
+            '<div class="sub-usage-head"><span>Trial paid sales</span><strong>' + A.money(subUsage.paid_sales_egp) + ' / EGP 5,000</strong></div>' +
+            '<div class="sub-usage-bar" role="progressbar" aria-valuenow="' + salesPct + '" aria-valuemin="0" aria-valuemax="100"><span class="' + salesBarCls + '" style="width:' + salesPct + '%"></span></div>' +
+            '<p class="sub-usage-sub">' + (subUsage.egp_left > 0 ? (A.money(subUsage.egp_left) + ' remaining before trial ceiling.') : 'Sales ceiling reached.') + '</p>' +
+          '</div>' +
+        '</div>';
+
+        // Plan cards: Normal + Plus/Pro with monthly/yearly toggle
+        var isYear = subBillingPeriod === "year";
+        var normalCode = isYear ? "normal_yearly" : "normal_monthly";
+        var proCode = isYear ? "pro_yearly" : "pro_monthly";
+        var normalPlan = planByCode(normalCode) || { code: normalCode, price_egp: isYear ? 5000 : 500 };
+        var proPlan = planByCode(proCode) || { code: proCode, price_egp: isYear ? 15000 : 1500 };
+        var proBase = Number(proPlan.price_egp || (isYear ? 15000 : 1500));
+        var proFinal = Math.round(proBase * (100 - proDiscountPct) / 100);
+        var unitTxt = isYear ? "/ year" : "/ month";
+
+        var activeApp = activeProApp();
+        var latestApp = latestProApp();
+        var hasApprovedPro = !!(activeApp && activeApp.status === "approved");
+        var hasPendingPro = !!(activeApp && activeApp.status === "pending");
+
+        var proActionHtml = "";
+        if (hasApprovedPro) {
+          proActionHtml =
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+              '<span class="badge approved">Pro application approved</span>' +
+              '<span class="badge ' + A.esc(activeApp.campaign_status || "not_started") + '">Campaign: ' + A.esc(campaignLabel(activeApp.campaign_status)) + '</span>' +
+            '</div>' +
+            '<button class="btn solid" type="button" data-open-sub-card="' + A.esc(proCode) + '"' + (pending ? " disabled" : "") + '>' +
+              (pending ? "Waiting for admin confirmation" : ("Subscribe to Plus / Pro (" + A.money(proFinal) + ")")) +
+            '</button>' +
+            '<button class="btn small danger" type="button" id="pro-withdraw-btn">Withdraw Pro approval</button>';
+        } else if (hasPendingPro) {
+          proActionHtml =
+            '<div class="sub-pro-app-box">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+                '<strong>Pro application submitted</strong>' +
+                '<span class="badge pending">Pending admin review</span>' +
+              '</div>' +
+              '<p class="panel-sub" style="margin:0">Submitted ' + A.esc(A.dateLabel(activeApp.created_at)) +
+                ' · Snapshot: ' + Number(activeApp.surplus_meals_3m || 0) + ' surplus meals (last 3 months).</p>' +
+              (activeApp.message ? '<p style="font-size:12.5px;color:#435247;margin:0">“' + A.esc(activeApp.message) + '”</p>' : '') +
+              '<div><button class="btn small danger" type="button" id="pro-withdraw-btn">Withdraw application</button></div>' +
+            '</div>';
+        } else {
+          var prevNote = (latestApp && latestApp.status === "rejected")
+            ? '<p style="font-size:12px;color:#8E2337;margin:0">Previous application was not approved' + (latestApp.review_note ? (': ' + A.esc(latestApp.review_note)) : '.') + ' You can apply again below.</p>'
+            : '';
+          proActionHtml =
+            '<form class="sub-pro-app-box" id="pro-apply-form">' +
+              prevNote +
+              '<label for="pro-app-message" style="font-size:12px;font-weight:700">Apply for Plus / Pro (no minimum donation required)</label>' +
+              '<textarea id="pro-app-message" maxlength="400" placeholder="Tell Wafra about your business and surplus food goals (optional)…"></textarea>' +
+              '<button class="btn solid" type="submit" id="pro-apply-submit">Apply for Plus / Pro</button>' +
+            '</form>';
+        }
+
+        var plansHtml =
+          '<div class="sub-period-bar" id="sub-plans-anchor">' +
+            '<div><strong style="font-size:15px">Choose a subscription plan</strong><p class="panel-sub" style="margin-top:2px">Prices and discounts are calculated on the server.</p></div>' +
+            '<div class="sub-period-toggle" role="group" aria-label="Billing cycle">' +
+              '<button type="button" data-sub-period="month" class="' + (!isYear ? "active" : "") + '">Monthly</button>' +
+              '<button type="button" data-sub-period="year" class="' + (isYear ? "active" : "") + '">Yearly <span class="sub-save-chip">2 months free</span></button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="sub-plans-grid">' +
+            '<article class="sub-plan-card">' +
+              '<div class="sub-plan-head">' +
+                '<div><h3 class="sub-plan-title">Normal</h3><p class="panel-sub">' + (isYear ? "Yearly billing (2 months free)" : "Monthly billing") + '</p></div>' +
+                (subscription.plan_code === normalCode && subscription.status === "active" ? '<span class="badge active">Current plan</span>' : '') +
+              '</div>' +
+              '<div class="sub-plan-price">' + A.money(normalPlan.price_egp) + ' <small>' + unitTxt + '</small></div>' +
+              '<ul class="sub-plan-list">' +
+                '<li>Unlimited paid orders and sales</li>' +
+                '<li>Full business dashboard and menu tools</li>' +
+                '<li>Surplus donations to verified charities</li>' +
+                '<li>Optional auto-renew with saved demo card</li>' +
+              '</ul>' +
+              '<div class="sub-plan-footer">' +
+                '<button class="btn solid" type="button" data-open-sub-card="' + A.esc(normalCode) + '"' + (pending ? " disabled" : "") + '>' +
+                  (pending ? "Waiting for admin confirmation" : ("Subscribe to Normal (" + A.money(normalPlan.price_egp) + ")")) +
+                '</button>' +
+              '</div>' +
+            '</article>' +
+
+            '<article class="sub-plan-card is-pro">' +
+              '<div class="sub-plan-head">' +
+                '<div><h3 class="sub-plan-title">Plus / Pro</h3><p class="panel-sub">' + (isYear ? "Yearly billing (2 months free)" : "Monthly billing") + ' · Admin approval required</p></div>' +
+                '<span class="badge pro">Pro</span>' +
+              '</div>' +
+              '<div class="sub-plan-price">' +
+                (proDiscountPct > 0 ? '<span class="sub-price-strike">' + A.money(proBase) + '</span>' : '') +
+                A.money(proFinal) + ' <small>' + unitTxt + '</small>' +
+              '</div>' +
+              '<p class="panel-sub" style="margin-top:6px">' +
+                'Today’s surplus discount: <strong>' + proDiscountPct + '% off</strong> (' + subUsage.surplus_meals_3m + ' surplus meals donated in last 3 months).' +
+              '</p>' +
+              '<ul class="sub-plan-list">' +
+                '<li>Verified “Pro” badge on business &amp; menu cards</li>' +
+                '<li>Top placement in public menu &amp; recommendations</li>' +
+                '<li>Social media campaign managed by Wafra</li>' +
+                '<li>6-month charity donation impact report</li>' +
+              '</ul>' +
+              '<div class="sub-plan-footer">' + proActionHtml + '</div>' +
+            '</article>' +
+          '</div>';
+
+        // Pro-only section (shown for active Pro plan or approved Pro application)
+        var proReportHtml = (proActive || hasApprovedPro) ? buildProImpactReportHtml(activeApp) : "";
+
+        body.innerHTML = pendingHtml + metaStripHtml + usageHtml + plansHtml + proReportHtml;
+
+        // Billing history table
+        if (payCount) payCount.textContent = subPayments.length + " payment" + (subPayments.length === 1 ? "" : "s");
+        if (!subPayments.length) {
+          payBody.innerHTML = A.emptyRow(5, "No subscription payments yet.");
+        } else {
+          payBody.innerHTML = subPayments.map(function (p) {
+            var kindText = p.kind === "renewal" ? "Auto renewal" : "Initial";
+            var cardSub = p.card_last4 ? (A.esc(p.card_brand || "Card") + " •••• " + A.esc(p.card_last4)) : "";
+            var discSub = Number(p.discount_percent || 0) > 0 ? (Number(p.discount_percent) + "% Pro discount applied") : "";
+            var noteSub = p.note ? A.esc(p.note) : "";
+            var detailSub = [cardSub, discSub, noteSub].filter(Boolean).join(" · ");
+            return '<tr>' +
+              '<td>' + A.esc(A.dateLabel(p.created_at)) + (p.period_end ? '<span class="cell-sub">Ends ' + A.esc(A.dateLabel(p.period_end)) + '</span>' : '') + '</td>' +
+              '<td class="cell-title">' + A.esc(planLabel(p.plan_code)) + (detailSub ? '<span class="cell-sub">' + detailSub + '</span>' : '') + '</td>' +
+              '<td>' + A.esc(kindText) + '</td>' +
+              '<td><strong>' + A.money(p.amount_egp) + '</strong></td>' +
+              '<td>' + A.badge(p.status) + '</td>' +
+            '</tr>';
+          }).join("");
+        }
+      }
+
+      /* Demo card dialog helpers (NEVER store, log, or send full card number or CVC) */
+      function subDigits(val) { return String(val || "").replace(/\D/g, ""); }
+
+      function detectSubCardBrand(numDigits) {
+        if (/^4/.test(numDigits)) return "Visa";
+        if (/^(5[1-5]|2[2-7])/.test(numDigits)) return "Mastercard";
+        if (/^3[47]/.test(numDigits)) return "Amex";
+        if (/^6(?:011|5)/.test(numDigits)) return "Discover";
+        return "Card";
+      }
+
+      function subLuhnCheck(numDigits) {
+        if (numDigits.length < 13 || numDigits.length > 19) return false;
+        var sum = 0;
+        var dbl = false;
+        for (var i = numDigits.length - 1; i >= 0; i--) {
+          var n = Number(numDigits.charAt(i));
+          if (dbl) { n *= 2; if (n > 9) n -= 9; }
+          sum += n;
+          dbl = !dbl;
+        }
+        return sum % 10 === 0;
+      }
+
+      function wipeSubCardSensitiveFields() {
+        var numEl = document.getElementById("sub-cc-number");
+        var cvcEl = document.getElementById("sub-cc-cvc");
+        var expEl = document.getElementById("sub-cc-expiry");
+        var brandEl = document.getElementById("sub-cc-brand");
+        if (numEl) numEl.value = "";
+        if (cvcEl) cvcEl.value = "";
+        if (expEl) expEl.value = "";
+        if (brandEl) brandEl.textContent = "Visa · Mastercard";
+      }
+
+      function closeSubCardDialog() {
+        wipeSubCardSensitiveFields();
+        var errEl = document.getElementById("sub-card-error");
+        if (errEl) { errEl.textContent = ""; errEl.hidden = true; }
+        var dlg = document.getElementById("sub-card-dialog");
+        if (dlg && dlg.open) dlg.close();
+        selectedSubPlanCode = null;
+        subIdempotencyKey = null;
+      }
+
+      function openSubCardDialog(planCode) {
+        var plan = planByCode(planCode);
+        if (!plan) {
+          A.toast("Selected plan is unavailable.", "error");
+          return;
+        }
+        selectedSubPlanCode = plan.code;
+        subIdempotencyKey = newSubIdemKey(plan.code);
+        wipeSubCardSensitiveFields();
+        var nameEl = document.getElementById("sub-cc-name");
+        if (nameEl) nameEl.value = (partner && partner.business_name) || "";
+        var autoEl = document.getElementById("sub-cc-autorenew");
+        if (autoEl) autoEl.checked = true;
+        var errEl = document.getElementById("sub-card-error");
+        if (errEl) { errEl.textContent = ""; errEl.hidden = true; }
+
+        var isPro = plan.tier === "pro";
+        var base = Number(plan.price_egp || 0);
+        var disc = isPro ? proDiscountPct : 0;
+        var finalAmt = Math.round(base * (100 - disc) / 100);
+
+        document.getElementById("sub-card-title").textContent = "Subscribe to " + planLabel(plan.code);
+        document.getElementById("sub-card-summary").innerHTML =
+          '<div class="sub-card-summary-row"><span>Plan</span><strong>' + A.esc(planLabel(plan.code)) + '</strong></div>' +
+          '<div class="sub-card-summary-row"><span>Base price</span><span>' + A.money(base) + '</span></div>' +
+          (isPro ? '<div class="sub-card-summary-row"><span>Pro donation discount (' + disc + '%)</span><span>−' + A.money(base - finalAmt) + '</span></div>' : '') +
+          '<div class="sub-card-summary-row total"><span>Server-calculated total</span><span>' + A.money(finalAmt) + '</span></div>';
+
+        var dlg = document.getElementById("sub-card-dialog");
+        if (typeof dlg.showModal === "function") dlg.showModal();
+        else dlg.setAttribute("open", "");
+      }
+
       function renderAll() {
         renderKpis();
+        renderSubscription();
         renderDonationBulk();
         renderSurplusChart();
         renderSurplusHistory();
@@ -1213,6 +1831,40 @@
       }
 
       document.addEventListener("click", async function (event) {
+        var subPeriodBtn = event.target.closest("[data-sub-period]");
+        if (subPeriodBtn) {
+          subBillingPeriod = subPeriodBtn.getAttribute("data-sub-period") === "year" ? "year" : "month";
+          renderSubscription();
+          return;
+        }
+
+        var openSubCardBtn = event.target.closest("[data-open-sub-card]");
+        if (openSubCardBtn) {
+          openSubCardDialog(openSubCardBtn.getAttribute("data-open-sub-card"));
+          return;
+        }
+
+        if (event.target.closest("#sub-card-close") || event.target.closest("#sub-card-cancel")) {
+          closeSubCardDialog();
+          return;
+        }
+
+        if (event.target.closest("#pro-withdraw-btn")) {
+          var app = activeProApp();
+          var msg = app && app.status === "approved"
+            ? "Withdraw your Pro approval? Your current paid period stays active, but future Pro renewals will be disabled."
+            : "Withdraw your pending Pro application?";
+          if (!window.confirm(msg)) return;
+          var wBtn = event.target.closest("#pro-withdraw-btn");
+          wBtn.disabled = true;
+          var wRes = await A.callRpc("wafra_withdraw_pro_application");
+          if (!wRes.ok) { A.reportError(wRes.error, "Withdraw Pro application"); wBtn.disabled = false; return; }
+          A.toast("Pro application withdrawn.");
+          await load();
+          renderAll();
+          return;
+        }
+
         if (event.target.closest("#open-donate-picker")) {
           if (!partner) { A.toast("Complete partner signup first.", "error"); return; }
           renderPickerList();
@@ -1380,7 +2032,23 @@
         setPartnerLogoPreview(partnerLogoObjectUrl, file.name + " · " + Math.max(1, Math.round(file.size / 1024)) + " KB", true);
       });
       document.getElementById("picker-search").addEventListener("input", renderPickerList);
-      document.addEventListener("change", function (event) {
+      document.addEventListener("change", async function (event) {
+        if (event.target && event.target.id === "sub-auto-renew-toggle") {
+          var toggleEl = event.target;
+          var desired = !!toggleEl.checked;
+          toggleEl.disabled = true;
+          var arRes = await A.callRpc("wafra_set_auto_renew", { p_enabled: desired });
+          if (!arRes.ok) {
+            A.reportError(arRes.error, "Auto-renew update");
+            toggleEl.checked = !desired;
+            toggleEl.disabled = false;
+            return;
+          }
+          A.toast("Auto-renew turned " + (desired ? "on" : "off") + ".");
+          await load();
+          renderAll();
+          return;
+        }
         if (event.target && event.target.id === "deduct-stock-toggle") {
           deductStock = !!event.target.checked;
           renderDonationBulk();
@@ -1390,6 +2058,137 @@
         if (event.target && event.target.name === "charity_mode") {
           var specific = event.target.value === "specific";
           document.getElementById("specific-charity-wrap").hidden = !specific;
+        }
+      });
+
+      document.addEventListener("submit", async function (event) {
+        if (event.target && event.target.id === "pro-apply-form") {
+          event.preventDefault();
+          var msgInput = document.getElementById("pro-app-message");
+          var submitBtn = document.getElementById("pro-apply-submit");
+          if (submitBtn) submitBtn.disabled = true;
+          var applyRes = await A.callRpc("wafra_apply_for_pro", {
+            p_message: msgInput ? msgInput.value.trim() : ""
+          });
+          if (!applyRes.ok) {
+            A.reportError(applyRes.error, "Pro application");
+            if (submitBtn) submitBtn.disabled = false;
+            return;
+          }
+          A.toast("Pro application submitted for admin review.");
+          await load();
+          renderAll();
+        }
+      });
+
+      /* Demo card input formatting & live brand badge */
+      (function () {
+        var numEl = document.getElementById("sub-cc-number");
+        var expEl = document.getElementById("sub-cc-expiry");
+        var cvcEl = document.getElementById("sub-cc-cvc");
+        var brandEl = document.getElementById("sub-cc-brand");
+        var dlg = document.getElementById("sub-card-dialog");
+
+        if (numEl) {
+          numEl.addEventListener("input", function () {
+            var d = subDigits(this.value).slice(0, 19);
+            this.value = d.replace(/(\d{4})(?=\d)/g, "$1 ");
+            if (brandEl) brandEl.textContent = d.length ? detectSubCardBrand(d) : "Visa · Mastercard";
+          });
+        }
+        if (expEl) {
+          expEl.addEventListener("input", function (e) {
+            var d = subDigits(this.value).slice(0, 4);
+            if (d.length === 1 && Number(d) > 1) d = "0" + d;
+            var deleting = e.inputType && e.inputType.indexOf("delete") === 0;
+            this.value = d.length >= 3 || (d.length === 2 && !deleting) ? (d.slice(0, 2) + " / " + d.slice(2)) : d;
+          });
+        }
+        if (cvcEl) {
+          cvcEl.addEventListener("input", function () {
+            this.value = subDigits(this.value).slice(0, 4);
+          });
+        }
+        if (dlg) {
+          dlg.addEventListener("cancel", function () { wipeSubCardSensitiveFields(); });
+        }
+      })();
+
+      document.getElementById("sub-card-form").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        if (!selectedSubPlanCode) return;
+
+        var errEl = document.getElementById("sub-card-error");
+        var showErr = function (msg) {
+          if (errEl) { errEl.textContent = msg; errEl.hidden = false; }
+        };
+        if (errEl) { errEl.textContent = ""; errEl.hidden = true; }
+
+        var nameVal = (document.getElementById("sub-cc-name").value || "").trim();
+        var numDigits = subDigits(document.getElementById("sub-cc-number").value);
+        var expDigits = subDigits(document.getElementById("sub-cc-expiry").value);
+        var cvcDigits = subDigits(document.getElementById("sub-cc-cvc").value);
+        var autoRenew = !!document.getElementById("sub-cc-autorenew").checked;
+
+        if (nameVal.length < 3) {
+          showErr("Enter the cardholder name.");
+          return;
+        }
+        if (!subLuhnCheck(numDigits)) {
+          showErr("Enter a valid card number (Luhn check failed).");
+          return;
+        }
+        var expMonth = Number(expDigits.slice(0, 2));
+        var expYear = 2000 + Number(expDigits.slice(2, 4));
+        var now = new Date();
+        if (expDigits.length !== 4 || expMonth < 1 || expMonth > 12) {
+          showErr("Enter expiry date in MM / YY format.");
+          return;
+        }
+        if (expYear < now.getFullYear() || (expYear === now.getFullYear() && expMonth < now.getMonth() + 1)) {
+          showErr("This card has expired.");
+          return;
+        }
+        if (cvcDigits.length < 3 || cvcDigits.length > 4) {
+          showErr("Enter a 3 or 4 digit CVC.");
+          return;
+        }
+
+        var cardBrand = detectSubCardBrand(numDigits);
+        var cardLast4 = numDigits.slice(-4);
+        var planToBuy = selectedSubPlanCode;
+        var idemKey = subIdempotencyKey || newSubIdemKey(planToBuy);
+
+        // Immediately clear card number, expiry, and CVC before sending anything
+        wipeSubCardSensitiveFields();
+        numDigits = "";
+        cvcDigits = "";
+
+        var submitBtn = document.getElementById("sub-card-submit");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Submitting…";
+        try {
+          var subRes = await A.callRpc("wafra_subscribe", {
+            p_plan_code: planToBuy,
+            p_card_brand: cardBrand,
+            p_card_last4: cardLast4,
+            p_card_exp_month: expMonth,
+            p_card_exp_year: expYear,
+            p_auto_renew: autoRenew,
+            p_idempotency_key: idemKey
+          });
+          if (!subRes.ok) {
+            showErr((subRes.error && subRes.error.message) || "Could not submit subscription right now.");
+            return;
+          }
+          closeSubCardDialog();
+          A.toast("Subscription submitted — waiting for admin confirmation.");
+          await load();
+          renderAll();
+        } finally {
+          wipeSubCardSensitiveFields();
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Submit subscription";
         }
       });
 
