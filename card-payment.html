@@ -724,6 +724,7 @@
   <!-- Card payment requires a signed-in account. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="supabaseClient.js"></script>
+  <script src="supabaseOrderFlow.js"></script>
   <script>
     (function () {
       var next = window.location.pathname + window.location.search;
@@ -1061,8 +1062,13 @@
       // One cart item from explore-meals.html / donation.html → the shape these pages use
       function normalize(i) {
         return {
-          id: i.id, name: i.name, business: i.from || "", price: Number(i.price) || 0,
-          qty: Number(i.qty) || 1, image: i.img || "", details: i.details || "", unit: i.unit || "", mode: i.mode
+          id: i.id,
+          menuItemId: i.menuItemId || null,
+          partnerId: i.partnerId || null,
+          city: i.city || "",
+          unavailable: Boolean(i.unavailable),
+          name: i.name, business: i.from || i.business || "", price: Number(i.price) || 0,
+          qty: Number(i.qty) || 1, image: i.img || i.image || "", details: i.details || "", unit: i.unit || "", mode: i.mode
         };
       }
 
@@ -1201,7 +1207,8 @@
       if (order.paid) { window.location.replace("track-delivery.html"); return; }
 
       const hasPersonal = order.personal.length > 0;
-      const total = order.personalTotal + order.donationTotal;
+      let total = order.personalTotal + order.donationTotal;
+      let payLabel = "Pay " + Wafra.money(total);
 
       Wafra.syncSupabaseProfile(function (updatedProfile, realName) {
         if (hasPersonal && order.address) {
@@ -1214,17 +1221,45 @@
       });
 
       // ---------- Summary ----------
-      let rows = "";
-      if (hasPersonal) rows += Wafra.rowHTML("Personal Order Subtotal", Wafra.money(order.personalTotal));
-      if (order.donation.length) rows += Wafra.rowHTML("Donation Subtotal", Wafra.money(order.donationTotal));
-      if (hasPersonal) rows += Wafra.rowHTML("Delivery Fee", "According to the applicable delivery rules", true);
-      rows += '<div class="sum-row total"><span>Total Amount to Pay</span><span>' +
-              Wafra.money(total) + (hasPersonal ? " + applicable charges" : "") + '</span></div>';
-      $("summary-rows").innerHTML = rows;
+      function renderCardSummary() {
+        total = order.personalTotal + order.donationTotal;
+        let rows = "";
+        if (hasPersonal) rows += Wafra.rowHTML("Personal Order Subtotal", Wafra.money(order.personalTotal));
+        if (order.donation.length) rows += Wafra.rowHTML("Donation Subtotal", Wafra.money(order.donationTotal));
+        if (hasPersonal) rows += Wafra.rowHTML("Delivery Fee", "According to the applicable delivery rules", true);
+        rows += '<div class="sum-row total"><span>Total Amount to Pay</span><span>' +
+                Wafra.money(total) + (hasPersonal ? " + applicable charges" : "") + '</span></div>';
+        $("summary-rows").innerHTML = rows;
 
-      const payLabel = "Pay " + Wafra.money(total);
-      $("pay-submit").textContent = payLabel;
+        payLabel = "Pay " + Wafra.money(total);
+        if (!$("pay-submit").disabled) $("pay-submit").textContent = payLabel;
+      }
+
+      renderCardSummary();
       if (!hasPersonal) $("fine-print").textContent = "Meal donations are food items purchased for donation, not a monetary donation to Wafra.";
+
+      // Re-verify live server prices on load
+      (async function hydrateCardOrder() {
+        if (!window.WafraOrderFlow) return;
+        try {
+          const [pHyd, dHyd] = await Promise.all([
+            window.WafraOrderFlow.hydrateItems(order.personal),
+            window.WafraOrderFlow.hydrateItems(order.donation)
+          ]);
+          order.personal = pHyd.items;
+          order.donation = dHyd.items;
+          order.personalTotal = Wafra.subtotal(order.personal);
+          order.donationTotal = Wafra.subtotal(order.donation);
+          renderCardSummary();
+
+          const bad = pHyd.unavailable.concat(dHyd.unavailable);
+          if (bad.length) {
+            $("form-alert").textContent = "Some items in your order are no longer available (" + bad.map(function (b) { return b.name; }).join(", ") + "). Please return to Checkout.";
+            $("form-alert").hidden = false;
+            $("pay-submit").disabled = true;
+          }
+        } catch (e) {}
+      })();
 
       // ---------- Input formatting ----------
       const nameInput   = $("cc-name");
@@ -1324,7 +1359,7 @@
       }
 
       // ---------- Submit ----------
-      $("card-form").addEventListener("submit", function (event) {
+      $("card-form").addEventListener("submit", async function (event) {
         event.preventDefault();
 
         if (!validate()) {
@@ -1335,25 +1370,55 @@
           return;
         }
 
+        if (!window.WafraOrderFlow) {
+          $("form-alert").textContent = "Order service is unavailable right now. Please refresh and try again.";
+          $("form-alert").hidden = false;
+          return;
+        }
+
+        // Capture brand ONLY, then immediately wipe card number, expiry, and CVC
+        const cardBrand = brandOf(digits(numberInput.value)) || "Card";
+        numberInput.value = "";
+        cvcInput.value = "";
+        expiryInput.value = "";
+
         const button = $("pay-submit");
         button.disabled = true;
         button.innerHTML = '<span class="spinner" aria-hidden="true"></span> Processing payment…';
+        $("form-alert").hidden = true;
 
-        // Simulated provider response. Replace with your payment provider call.
-        setTimeout(function () {
+        try {
+          const res = await window.WafraOrderFlow.submitOrderToSupabase({
+            personal: order.personal,
+            donation: order.donation,
+            method: "card_demo",
+            choice: order.choice || null
+          });
+
+          order.id = res.primaryOrderId;
+          order.dbOrderIds = res.dbOrderIds;
+          order.dbPaymentIds = res.dbPaymentIds;
+          order.dbDonationIds = res.dbDonationIds;
+          order.personal = res.personal;
+          order.donation = res.donation;
+          order.personalTotal = res.serverPersonalTotal;
+          order.donationTotal = res.serverDonationTotal;
           order.paid = true;
           order.method = "card";
-          order.cardBrand = brandOf(digits(numberInput.value));   // brand only, never the number
+          order.cardBrand = cardBrand;
           order.placedAt = Date.now();
+
           Wafra.write("wafraOrder", order);
           Wafra.recordOrder(order);
           Wafra.clearCart();
 
-          // Clear the card fields before leaving the page
-          numberInput.value = ""; cvcInput.value = ""; expiryInput.value = "";
-
           window.location.href = "track-delivery.html";
-        }, 1600);
+        } catch (err) {
+          $("form-alert").textContent = window.WafraOrderFlow.friendlyOrderError(err);
+          $("form-alert").hidden = false;
+          button.disabled = false;
+          button.textContent = payLabel;
+        }
       });
 
     })();

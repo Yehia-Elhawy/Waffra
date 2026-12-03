@@ -815,8 +815,12 @@
       const photo = card.querySelector(".meal-photo img");
       const fromText = card.querySelector(".from").textContent.trim();
       const cityFromLabel = fromText.indexOf(" · ") !== -1 ? fromText.split(" · ").slice(1).join(" · ").trim() : "";
+      const menuItemId = Number(card.dataset.menuItemId) || null;
+      const partnerId = Number(card.dataset.partnerId) || null;
       return {
-        id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+        id: menuItemId ? ("live-" + menuItemId) : name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+        menuItemId: menuItemId,
+        partnerId: partnerId,
         name: name,
         from: fromText,
         city: card.dataset.city || cityFromLabel,
@@ -1092,6 +1096,7 @@
         var card = document.createElement("article");
         card.className = "meal-card live-meal";
         card.dataset.meal = key;
+        card.dataset.menuItemId = String(item.id || "");
         card.dataset.partnerId = String(item.partnerId || "");
         card.dataset.city = item.city || "";
         card.dataset.search = (item.name + " " + item.business + " " + item.city + " " + item.description).toLowerCase();
