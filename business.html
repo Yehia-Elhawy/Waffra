@@ -508,12 +508,12 @@
 
 
     /* =====================================================================
-       7. WHY JOIN + INLINE CTA
+       7. WHY JOIN
     ===================================================================== */
 
     .why-section{
-      padding: clamp(56px, 5.5vw, 84px) 24px clamp(76px, 7vw, 108px);
-      background: var(--cream);
+      padding: clamp(64px, 6vw, 92px) 24px;
+      background: var(--sage-card);
     }
 
     .why-grid{
@@ -539,7 +539,7 @@
       display: grid;
       place-items: center;
       border-radius: 50%;
-      background: var(--sage);
+      background: #D6DCCB;
       color: var(--green);
     }
 
@@ -551,26 +551,6 @@
       line-height: 1.7;
     }
 
-    .cta-inline{
-      margin-top: clamp(58px, 6vw, 84px);
-      text-align: center;
-    }
-
-    .cta-inline h3{
-      font-family: var(--font-display);
-      font-size: clamp(30px, 3.4vw, 42px);
-      font-weight: 400;
-      line-height: 1.2;
-    }
-
-    .cta-inline p{
-      max-width: 520px;
-      margin: 14px auto 28px;
-      color: #526055;
-      font-size: 15px;
-      line-height: 1.8;
-    }
-
 
     /* =====================================================================
        8. GETTING STARTED (3 steps joined by a dotted line)
@@ -578,7 +558,7 @@
 
     .steps-section{
       padding: clamp(72px, 6.5vw, 100px) 24px;
-      background: var(--sage-card);
+      background: var(--cream);
     }
 
     .steps-grid{
@@ -599,17 +579,28 @@
       border-top: 1.5px dashed rgba(33, 58, 39, .28);
     }
 
+    .steps-grid.steps-four{
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(18px, 2.5vw, 32px);
+    }
+
+    .steps-grid.steps-four::before{
+      left: 12.5%;
+      right: 12.5%;
+    }
+
     .step-item{ position: relative; text-align: center; }
 
     .step-circle{
       position: relative;
+      z-index: 1;
       width: 56px;
       height: 56px;
       margin: 0 auto 18px;
       display: grid;
       place-items: center;
       border-radius: 50%;
-      background: #E2E5D8;
+      background: var(--sage);
       border: 1px solid rgba(33, 58, 39, .1);
       color: var(--green);
       box-shadow: 0 6px 16px rgba(33, 58, 39, .06);
@@ -634,21 +625,339 @@
       text-transform: uppercase;
     }
 
-    .step-item h3{ margin-bottom: 10px; font-size: 18px; font-weight: 600; line-height: 1.35; }
+    .step-item h3{ margin-bottom: 10px; font-size: 17.5px; font-weight: 600; line-height: 1.35; }
 
     .step-item p{
-      max-width: 295px;
+      max-width: 280px;
       margin: auto;
       color: #435247;
-      font-size: 14px;
-      line-height: 1.75;
+      font-size: 13.5px;
+      line-height: 1.7;
     }
 
     .steps-footnote{
-      margin: 42px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 40px auto 0;
       text-align: center;
       color: #526055;
       font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .steps-footnote svg{
+      flex: 0 0 16px;
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+
+    /* =====================================================================
+       8B. PLANS & PRICING + PRO DONATION DISCOUNT
+    ===================================================================== */
+
+    .plans-section{
+      padding: clamp(72px, 6.5vw, 102px) 24px;
+      background: var(--sage-card);
+    }
+
+    .billing-toggle-wrap{
+      display: flex;
+      justify-content: center;
+      margin-top: 28px;
+    }
+
+    .billing-toggle{
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid rgba(33, 58, 39, .14);
+      box-shadow: 0 6px 18px rgba(33, 58, 39, .06);
+    }
+
+    .billing-btn{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 20px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--green);
+      font-size: 13.5px;
+      font-weight: 700;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .billing-btn.is-active{
+      background: var(--green);
+      color: var(--cream);
+    }
+
+    .save-pill{
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--lime);
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .plans-grid{
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 36px;
+      align-items: stretch;
+    }
+
+    .plan-card{
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+      border-radius: 22px;
+      background: #fff;
+      border: 1px solid var(--sage);
+      box-shadow: 0 14px 36px rgba(33, 58, 39, .07);
+    }
+
+    .plan-card.is-pro{
+      border: 1.5px solid var(--green);
+      box-shadow: 0 18px 44px rgba(33, 58, 39, .14);
+    }
+
+    .plan-head{
+      padding: 22px 22px 20px;
+      border-radius: 14px;
+      background: #ECEFE3;
+      color: var(--green);
+    }
+
+    .plan-card.is-pro .plan-head{
+      background: var(--green);
+      color: var(--cream);
+    }
+
+    .plan-pill{
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--green);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .plan-card.is-pro .plan-pill{
+      background: var(--lime);
+      color: var(--green);
+    }
+
+    .plan-price{
+      margin-top: 14px;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-family: var(--font-body);
+      font-size: clamp(28px, 2.8vw, 36px);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .plan-price small{
+      font-size: 14px;
+      font-weight: 500;
+      opacity: .78;
+    }
+
+    .plan-sub{
+      margin-top: 8px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #526055;
+    }
+
+    .plan-card.is-pro .plan-sub{
+      color: rgba(246, 245, 235, .82);
+    }
+
+    .plan-body{
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 18px 22px;
+    }
+
+    .plan-tagline{
+      margin-bottom: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #435247;
+    }
+
+    .plan-body .main-button{
+      width: 100%;
+      min-height: 46px;
+      margin-bottom: 22px;
+    }
+
+    .plan-body .check-list{
+      margin-bottom: 0;
+      gap: 11px;
+    }
+
+    .plan-body .check-list li{
+      font-size: 13.5px;
+    }
+
+    .plans-footnote{
+      margin-top: 26px;
+      text-align: center;
+      color: #526055;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    /* Pro Donation Discount 2-col card */
+    .discount-card{
+      margin-top: 40px;
+      padding: clamp(24px, 3.5vw, 40px);
+      border-radius: 22px;
+      background: #fff;
+      border: 1px solid var(--sage);
+      box-shadow: 0 14px 36px rgba(33, 58, 39, .07);
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: clamp(24px, 4vw, 48px);
+      align-items: center;
+    }
+
+    .discount-copy .eyebrow{
+      color: var(--green-light);
+      margin-bottom: 10px;
+    }
+
+    .discount-copy h3{
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3vw, 38px);
+      font-weight: 400;
+      line-height: 1.2;
+      color: var(--green);
+    }
+
+    .discount-copy > p:not(.eyebrow){
+      margin-top: 14px;
+      color: #526055;
+      font-size: 14.5px;
+      line-height: 1.75;
+    }
+
+    .discount-callout{
+      margin-top: 22px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #ECEFE3;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      color: #35473A;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .discount-callout svg{
+      flex: 0 0 18px;
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      fill: none;
+      stroke: var(--green);
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .discount-table-box{
+      padding: 20px 22px;
+      border-radius: 16px;
+      background: var(--cream);
+      border: 1px solid var(--sage);
+    }
+
+    .tier-row{
+      display: grid;
+      grid-template-columns: minmax(90px, 1fr) minmax(110px, 1.35fr) auto;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 4px;
+      border-bottom: 1px solid rgba(33, 58, 39, .09);
+      font-size: 13.5px;
+    }
+
+    .tier-row.is-head{
+      padding-top: 0;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #526055;
+    }
+
+    .tier-row.is-max{
+      border-bottom: none;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .tier-meals{ font-weight: 600; color: var(--green); }
+    .tier-price{ text-align: right; font-weight: 700; color: var(--green); white-space: nowrap; }
+
+    .tier-bar-wrap{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tier-bar-track{
+      flex: 1;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--sage);
+      overflow: hidden;
+    }
+
+    .tier-bar-fill{
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--green);
+    }
+
+    .tier-pct{
+      min-width: 34px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #435247;
+    }
+
+    .discount-table-note{
+      margin-top: 12px;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: #67746A;
     }
 
 
@@ -658,23 +967,11 @@
 
     .corp-section{
       padding: clamp(76px, 7vw, 110px) 24px;
-      background: var(--cream);
-    }
-
-    .corp-intro-extra{
-      max-width: 680px;
-      margin: 22px auto 0;
-      text-align: center;
-      color: #526055;
-      font-size: 15px;
-      line-height: 1.8;
-    }
-    .corp-intro-extra + .corp-intro-extra{
-      margin-top: 14px;
+      background: var(--sage-card);
     }
 
     .corp-subtitle{
-      margin: clamp(46px, 5vw, 66px) 0 26px;
+      margin: clamp(42px, 4.5vw, 58px) 0 26px;
       text-align: center;
       font-family: var(--font-display);
       font-size: clamp(26px, 2.8vw, 34px);
@@ -698,7 +995,7 @@
 
     .together-section{
       padding: clamp(72px, 6.5vw, 100px) 24px;
-      background: var(--sage-card);
+      background: var(--cream);
     }
 
     .together-section .section-head p:not(.eyebrow){
@@ -836,9 +1133,9 @@
     }
 
     .connect-icon{
-      width: 56px;
-      height: 56px;
-      margin: 0 auto 20px;
+      width: 48px;
+      height: 48px;
+      margin: 0 0 16px;
       display: grid;
       place-items: center;
       border-radius: 50%;
@@ -959,8 +1256,10 @@
 
       .paths-grid,
       .connect-grid,
-      .together-grid{ grid-template-columns: 1fr; }
+      .together-grid,
+      .discount-card{ grid-template-columns: 1fr; }
 
+      .plans-grid,
       .three-grid{ grid-template-columns: 1fr; }
     }
 
@@ -976,7 +1275,8 @@
       }
 
       /* Steps stack vertically, the connecting line is hidden */
-      .steps-grid{ grid-template-columns: 1fr; gap: 34px; }
+      .steps-grid,
+      .steps-grid.steps-four{ grid-template-columns: 1fr; gap: 32px; }
       .steps-grid::before{ display: none; }
 
       
@@ -1012,10 +1312,15 @@
       .why-section,
       .cta-section,
       .steps-section,
+      .plans-section,
       .corp-section,
       .together-section,
       .purpose-section,
       .connect-section{ padding-left: 18px; padding-right: 18px; }
+
+      .billing-btn{ padding: 8px 14px; font-size: 12.5px; }
+      .discount-table-box{ padding: 16px 14px; }
+      .tier-row{ gap: 8px; font-size: 12.5px; grid-template-columns: 74px minmax(70px, 1fr) auto; }
 
       .path-body{ padding: 28px 22px 30px; }
       .path-card img{ height: 200px; }
@@ -1255,12 +1560,6 @@
 
         </div>
 
-        <div class="cta-inline">
-          <h3>Ready to Showcase Your Food?</h3>
-          <p>Join Wafra and introduce your food business to a community that values good food and meaningful choices.</p>
-          <a href="business_signup.html" class="main-button green">List Your Business <span aria-hidden="true">→</span></a>
-        </div>
-
       </div>
     </section>
 
@@ -1308,6 +1607,198 @@
 
 
     <!-- =================================================================
+         7B. PLANS & PRICING + PRO DONATION DISCOUNT
+    ================================================================= -->
+    <section class="plans-section" id="plans">
+      <div class="container">
+
+        <div class="section-head">
+          <p class="eyebrow">PLANS &amp; PRICING</p>
+          <h2 class="section-title">Start Free. Grow With Wafra.</h2>
+          <p>Every food business starts on a free trial. Once you reach your trial ceiling, choose Normal or apply for Pro—and unlock up to 50% off Pro by donating surplus meals.</p>
+        </div>
+
+        <div class="billing-toggle-wrap">
+          <div class="billing-toggle" role="group" aria-label="Billing period">
+            <button type="button" class="billing-btn is-active" data-billing="month" aria-pressed="true">Monthly</button>
+            <button type="button" class="billing-btn" data-billing="year" aria-pressed="false">Yearly <span class="save-pill">Save 2 months</span></button>
+          </div>
+        </div>
+
+        <div class="plans-grid">
+
+          <!-- Free Trial -->
+          <article class="plan-card">
+            <div class="plan-head">
+              <span class="plan-pill">Free Trial</span>
+              <p class="plan-price">EGP 0</p>
+              <p class="plan-sub">Up to 50 paid orders or EGP 5,000 in paid sales</p>
+            </div>
+            <div class="plan-body">
+              <p class="plan-tagline">Every approved business starts here</p>
+              <a href="business_signup.html" class="main-button green">Start Free <span aria-hidden="true">→</span></a>
+              <ul class="check-list">
+                <li>Full Wafra storefront and live menu listing</li>
+                <li>Includes 50 paid orders or EGP 5,000 in sales, whichever comes first</li>
+                <li>Automatic 7-day grace period when you reach the limit</li>
+                <li>Surplus charity donations never count against your trial</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- Normal -->
+          <article class="plan-card">
+            <div class="plan-head">
+              <span class="plan-pill">Normal</span>
+              <p class="plan-price"><span id="normal-price-val">EGP 500</span> <small id="normal-price-unit">/ month</small></p>
+              <p class="plan-sub" id="normal-price-sub">Billed monthly · Cancel or switch anytime</p>
+            </div>
+            <div class="plan-body">
+              <p class="plan-tagline">For growing food businesses</p>
+              <a href="business_signup.html?plan=normal" class="main-button green">Choose Normal <span aria-hidden="true">→</span></a>
+              <ul class="check-list">
+                <li>Unlimited paid orders and sales on Wafra</li>
+                <li>Complete business dashboard and order management</li>
+                <li>Direct surplus food donations to verified charities</li>
+                <li>Flexible automatic or manual renewal controls</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- Pro -->
+          <article class="plan-card is-pro">
+            <div class="plan-head">
+              <span class="plan-pill">Pro Plan</span>
+              <p class="plan-price"><span id="pro-price-val">EGP 1,500</span> <small id="pro-price-unit">/ month</small></p>
+              <p class="plan-sub" id="pro-price-sub">Before surplus donation discount (up to 50% off)</p>
+            </div>
+            <div class="plan-body">
+              <p class="plan-tagline">Unlock priority visibility and impact perks</p>
+              <a href="business_signup.html?plan=pro" class="main-button green">Apply for Pro <span aria-hidden="true">→</span></a>
+              <ul class="check-list">
+                <li>Everything included in the Normal plan</li>
+                <li>Verified &ldquo;Pro&rdquo; badge on your business and menu cards</li>
+                <li>Top priority placement in public menus and recommendations</li>
+                <li>Dedicated social media campaign managed by Wafra</li>
+                <li>Charity donation impact report for your business</li>
+                <li>Up to 50% off when you donate surplus meals to charities</li>
+              </ul>
+            </div>
+          </article>
+
+        </div>
+
+        <p class="plans-footnote">Pro access requires admin approval of your Pro application—no minimum donation is needed to apply. Prices shown are in Egyptian Pounds (EGP).</p>
+
+        <!-- Pro Donation Discount Card -->
+        <div class="discount-card" id="pro-discount">
+          <div class="discount-copy">
+            <p class="eyebrow">PRO DONATION DISCOUNT</p>
+            <h3>Donate Surplus Meals,<br>Pay Less for Pro.</h3>
+            <p>Every 100 surplus meals your business donates to verified charities in the last 3 months earns 10% off your Pro subscription—up to a maximum of 50% off.</p>
+            <div class="discount-callout">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>Your discount is calculated automatically when you subscribe or renew and stays locked for that billing period.</span>
+            </div>
+          </div>
+
+          <div class="discount-table-box" aria-label="Pro surplus meal discount tiers">
+            <div class="tier-row is-head">
+              <span>Surplus Meals (3 mo)</span>
+              <span>Discount</span>
+              <span id="tier-price-heading">Pro / Month</span>
+            </div>
+            <div class="tier-row">
+              <span class="tier-meals">0–99</span>
+              <span class="tier-bar-wrap"><span class="tier-bar-track"><span class="tier-bar-fill" style="width: 0%;"></span></span><span class="tier-pct">0%</span></span>
+              <span class="tier-price" data-month="EGP 1,500" data-year="EGP 15,000">EGP 1,500</span>
+            </div>
+            <div class="tier-row">
+              <span class="tier-meals">100–199</span>
+              <span class="tier-bar-wrap"><span class="tier-bar-track"><span class="tier-bar-fill" style="width: 20%;"></span></span><span class="tier-pct">10%</span></span>
+              <span class="tier-price" data-month="EGP 1,350" data-year="EGP 13,500">EGP 1,350</span>
+            </div>
+            <div class="tier-row">
+              <span class="tier-meals">200–299</span>
+              <span class="tier-bar-wrap"><span class="tier-bar-track"><span class="tier-bar-fill" style="width: 40%;"></span></span><span class="tier-pct">20%</span></span>
+              <span class="tier-price" data-month="EGP 1,200" data-year="EGP 12,000">EGP 1,200</span>
+            </div>
+            <div class="tier-row">
+              <span class="tier-meals">300–399</span>
+              <span class="tier-bar-wrap"><span class="tier-bar-track"><span class="tier-bar-fill" style="width: 60%;"></span></span><span class="tier-pct">30%</span></span>
+              <span class="tier-price" data-month="EGP 1,050" data-year="EGP 10,500">EGP 1,050</span>
+            </div>
+            <div class="tier-row">
+              <span class="tier-meals">400–499</span>
+              <span class="tier-bar-wrap"><span class="tier-bar-track"><span class="tier-bar-fill" style="width: 80%;"></span></span><span class="tier-pct">40%</span></span>
+              <span class="tier-price" data-month="EGP 900" data-year="EGP 9,000">EGP 900</span>
+            </div>
+            <div class="tier-row is-max">
+              <span class="tier-meals">500+</span>
+              <span class="tier-bar-wrap"><span class="tier-bar-track"><span class="tier-bar-fill" style="width: 100%;"></span></span><span class="tier-pct">50%</span></span>
+              <span class="tier-price" data-month="EGP 750" data-year="EGP 7,500">EGP 750</span>
+            </div>
+            <p class="discount-table-note">Counts delivered surplus donations made by your business to charities over the past 3 months. Customer-purchased donations are not included.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- =================================================================
+         7C. SIMPLE FROM THE FIRST ORDER (4 steps)
+    ================================================================= -->
+    <section class="steps-section" id="how-billing-works">
+      <div class="container">
+
+        <div class="section-head">
+          <p class="eyebrow">HOW SUBSCRIPTIONS WORK</p>
+          <h2 class="section-title">Simple From the First Order</h2>
+        </div>
+
+        <div class="steps-grid steps-four">
+
+          <article class="step-item">
+            <div class="step-circle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+            <span class="step-label">STEP 1</span>
+            <h3>Start Free</h3>
+            <p>Open your menu on Wafra and start taking paid orders with zero upfront subscription fees.</p>
+          </article>
+
+          <article class="step-item">
+            <div class="step-circle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></div>
+            <span class="step-label">STEP 2</span>
+            <h3>Reach Your Limit</h3>
+            <p>Your free trial covers up to 50 paid orders or EGP 5,000 in paid sales, whichever comes first.</p>
+          </article>
+
+          <article class="step-item">
+            <div class="step-circle" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+            <span class="step-label">STEP 3</span>
+            <h3>7-Day Grace Period</h3>
+            <p>Keep receiving customer orders for 7 days while dashboard banners remind you to pick a plan.</p>
+          </article>
+
+          <article class="step-item">
+            <div class="step-circle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+            <span class="step-label">STEP 4</span>
+            <h3>Keep Growing</h3>
+            <p>Activate Normal or Pro to stay listed, receive unlimited orders, and earn donation discounts.</p>
+          </article>
+
+        </div>
+
+        <p class="steps-footnote">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <span>If a grace period ends without payment, new orders pause until you subscribe—open orders can always be completed.</span>
+        </p>
+
+      </div>
+    </section>
+
+
+    <!-- =================================================================
          8. CORPORATE PARTNERSHIPS
     ================================================================= -->
     <section class="corp-section" id="partnerships">
@@ -1318,9 +1809,6 @@
           <h2 class="section-title">Turn Your Social Responsibility<br>Into Real Impact.</h2>
           <p>Your company can make a difference beyond the workplace. Partner with Wafra to support food donation initiatives, take part in community activities, and help make good food more accessible to those in need.</p>
         </div>
-
-        <p class="corp-intro-extra">Wafra offers companies an opportunity to collaborate on practical initiatives connected to food donation, community support, and responsible food consumption.</p>
-        <p class="corp-intro-extra">Companies can explore opportunities to work with Wafra, food businesses, and charitable organizations to organize meaningful activities and contribute to communities.</p>
 
         <h3 class="corp-subtitle">Corporate Partnership Opportunities</h3>
 
@@ -1385,56 +1873,12 @@
 
 
     <!-- =================================================================
-         10. SHARED PURPOSE
-    ================================================================= -->
-    <section class="purpose-section" id="purpose">
-      <div class="container">
-
-        <div class="section-head">
-          <p class="eyebrow">WHY PARTNER WITH WAFRA?</p>
-          <h2 class="section-title">More Than a Partnership.<br>A Shared Purpose.</h2>
-        </div>
-
-        <div class="why-grid">
-
-          <article class="why-item">
-            <div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
-            <h3>Meaningful Community Contribution</h3>
-            <p>Support food-related initiatives that aim to make a positive difference in people's lives.</p>
-          </article>
-
-          <article class="why-item">
-            <div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/></svg></div>
-            <h3>A Practical CSR Opportunity</h3>
-            <p>Explore ways to translate your company's social responsibility goals into real community activities.</p>
-          </article>
-
-          <article class="why-item">
-            <div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
-            <h3>Collaboration Across Businesses</h3>
-            <p>Connect with food businesses and charitable organizations through a shared purpose.</p>
-          </article>
-
-          <article class="why-item">
-            <div class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div>
-            <h3>Supporting a More Sustainable Food System</h3>
-            <p>Be part of initiatives that aim to reduce food waste and encourage responsible food consumption.</p>
-          </article>
-
-        </div>
-
-      </div>
-    </section>
-
-
-    <!-- =================================================================
-         11. CONNECT WITH OTHER WAFRA EXPERIENCES
+         10. CONNECT WITH OTHER WAFRA EXPERIENCES
     ================================================================= -->
     <section class="connect-section" id="connect">
       <div class="container">
 
         <div class="section-head">
-          <p class="eyebrow">EXPLORE WAFRA</p>
           <h2 class="section-title">Connect With Other Wafra Experiences</h2>
         </div>
 
@@ -1488,6 +1932,53 @@
   =================================================================== -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="supabaseClient.js"></script>
+  <script>
+    (function () {
+      var btns = document.querySelectorAll(".billing-btn[data-billing]");
+      if (!btns.length) return;
+
+      var normalVal = document.getElementById("normal-price-val");
+      var normalUnit = document.getElementById("normal-price-unit");
+      var normalSub = document.getElementById("normal-price-sub");
+      var proVal = document.getElementById("pro-price-val");
+      var proUnit = document.getElementById("pro-price-unit");
+      var proSub = document.getElementById("pro-price-sub");
+      var tierHeading = document.getElementById("tier-price-heading");
+      var tierPrices = document.querySelectorAll(".tier-price[data-month]");
+
+      function setBilling(period) {
+        var isYear = period === "year";
+        btns.forEach(function (b) {
+          var active = b.getAttribute("data-billing") === period;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+
+        if (normalVal) normalVal.textContent = isYear ? "EGP 5,000" : "EGP 500";
+        if (normalUnit) normalUnit.textContent = isYear ? "/ year" : "/ month";
+        if (normalSub) normalSub.textContent = isYear
+          ? "Billed yearly · 2 months free compared to monthly"
+          : "Billed monthly · Cancel or switch anytime";
+
+        if (proVal) proVal.textContent = isYear ? "EGP 15,000" : "EGP 1,500";
+        if (proUnit) proUnit.textContent = isYear ? "/ year" : "/ month";
+        if (proSub) proSub.textContent = isYear
+          ? "Billed yearly · Up to 50% off with surplus donations"
+          : "Before surplus donation discount (up to 50% off)";
+
+        if (tierHeading) tierHeading.textContent = isYear ? "Pro / Year" : "Pro / Month";
+        tierPrices.forEach(function (el) {
+          el.textContent = isYear ? el.getAttribute("data-year") : el.getAttribute("data-month");
+        });
+      }
+
+      btns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setBilling(btn.getAttribute("data-billing"));
+        });
+      });
+    })();
+  </script>
 
 <div id="site-footer"></div>
 </body>
