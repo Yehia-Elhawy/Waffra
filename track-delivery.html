@@ -637,6 +637,8 @@
     }
 
     .paid-badge.cash{ background: var(--sage); color: var(--green); }
+    .paid-badge.pending{ background: #FBE1A5; color: #6B5417; }
+    .paid-badge.rejected{ background: #FDEDF0; color: #8E2337; }
 
     .side-card{
       display: flex;
@@ -713,6 +715,40 @@
       transition: background .2s ease;
     }
     .pay-success-banner .my-orders-link:hover{ background: var(--green-dark); }
+    .pay-success-banner.pending{
+      border-color: #D8C89A;
+      background: #FBF6E2;
+      color: #6B5417;
+      flex-wrap: wrap;
+    }
+    .pay-success-banner.pending .pay-success-icon{
+      background: #D99B16;
+      color: #FFFFFF;
+    }
+    .pay-success-banner.rejected{
+      border-color: #F0B9C3;
+      background: #FDEDF0;
+      color: #8E2337;
+    }
+    .pay-success-banner.rejected .pay-success-icon{
+      background: #C82333;
+      color: #FFFFFF;
+    }
+    .check-status-btn{
+      margin-left: 4px;
+      padding: 6px 14px;
+      border: 1px solid #B58C29;
+      border-radius: 999px;
+      background: #FFFFFF;
+      color: #6B5417;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s ease, opacity .2s ease;
+    }
+    .check-status-btn:hover{ background: #F4E8C1; }
+    .check-status-btn:disabled{ opacity: .65; cursor: wait; }
 
     /* Donation thank-you popup */
     .thanks-dialog{
@@ -1253,8 +1289,14 @@
       const TRACK_TIMES = { confirm: 4000, prepare: 12000, ride: 60000 };
       const STAGE_AT = [0, TRACK_TIMES.confirm, TRACK_TIMES.confirm + TRACK_TIMES.prepare, TRACK_TIMES.confirm + TRACK_TIMES.prepare + TRACK_TIMES.ride];
 
+      function isPendingCardOrder(order) {
+        return !!(order && order.method === "card" && !order.paid && !order.cancelled && (order.awaitingAdminConfirmation || order.cardSubmitted));
+      }
+
       function orderStage(order) {
-        const t = Date.now() - (order.placedAt || Date.now());
+        if (isPendingCardOrder(order)) return 0;
+        const baseTime = (order && order.confirmedAt) || (order && order.placedAt) || Date.now();
+        const t = Date.now() - baseTime;
         for (let s = 3; s > 0; s--) if (t >= STAGE_AT[s]) return s;
         return 0;
       }
@@ -1328,13 +1370,14 @@
         let changed = false;
 
         orders.forEach(function (o) {
-          if (o.cancelled) return;
+          if (o.cancelled || isPendingCardOrder(o)) return;
           const stage = orderStage(o);
-          const done = o.notified || 0;
+          const done = typeof o.notified === "number" ? o.notified : 0;
           if (stage <= done) return;
 
-          for (let s = done + 1; s <= stage; s++) {
-            const time = (o.placedAt || Date.now()) + STAGE_AT[s];
+          const baseTime = o.confirmedAt || o.placedAt || Date.now();
+          for (let s = Math.max(1, done + 1); s <= stage; s++) {
+            const time = baseTime + STAGE_AT[s];
             if (o.personal.length) {
               const msg = [null,
                 ["chef", "Your Order Is Being Prepared", "The restaurant has started preparing your order #" + o.id + "."],
@@ -1520,8 +1563,8 @@
 
       let order = Wafra.read("wafraOrder", null);
 
-      // Card order that was never paid → back to the card page
-      if (order && order.method === "card" && !order.paid) {
+      // Card order that was never submitted or paid → back to the card page
+      if (order && order.method === "card" && !order.paid && !order.cardSubmitted && !order.awaitingAdminConfirmation) {
         window.location.replace("card-payment.html");
         return;
       }
@@ -1532,13 +1575,36 @@
         return;
       }
 
-      // Use the latest copy from the order history (it may have been cancelled from My Orders)
+      // Use the latest copy from the order history (it may have been confirmed or cancelled)
       const saved = Wafra.getOrders().find(function (o) { return o.id === order.id; });
       if (saved) order = saved;
 
       const hasPersonal = order.personal.length > 0;
       const hasDonation = order.donation.length > 0;
       const isCash      = order.method === "cash";
+      let syncedRealName = "";
+
+      function isAwaitingAdmin(o) {
+        return !!(o && o.method === "card" && !o.paid && !o.cancelled && (o.awaitingAdminConfirmation || o.cardSubmitted));
+      }
+
+      function extractDbOrderIds(o) {
+        if (Array.isArray(o.dbOrderIds) && o.dbOrderIds.length) {
+          return o.dbOrderIds.map(Number).filter(function (n) { return Number.isFinite(n) && n > 0; });
+        }
+        const m = String(o.id || "").match(/^WF-(\d+)$/i);
+        return m ? [Number(m[1])] : [];
+      }
+
+      function persistOrder() {
+        Wafra.write("wafraOrder", order);
+        const list = Wafra.getOrders();
+        const idx = list.findIndex(function (o) { return o.id === order.id; });
+        if (idx !== -1) {
+          list[idx] = order;
+          Wafra.saveOrders(list);
+        }
+      }
 
       $("order-id").textContent = "Order #" + order.id;
 
@@ -1546,23 +1612,80 @@
       $("order-lines").innerHTML = order.personal.map(Wafra.lineHTML).join("");
 
       // ---------- Payment summary ----------
-      let rows = "";
-      if (hasPersonal) rows += Wafra.rowHTML("Subtotal", Wafra.money(order.personalTotal));
-      if (hasDonation) rows += Wafra.rowHTML("Meal Donation", Wafra.money(order.donationTotal));
-      if (hasPersonal) rows += Wafra.rowHTML("Delivery Fee", "According to the applicable delivery rules", true);
-      rows += Wafra.rowHTML("Payment", isCash ? "Cash on Delivery" : (order.cardBrand ? order.cardBrand + " card" : "Credit / Debit Card"));
-      rows += '<div class="sum-row total"><span>' + (isCash ? "Total to Pay on Delivery" : "Total Paid") + '</span><span>' +
-              Wafra.money(order.personalTotal + order.donationTotal) + (hasPersonal ? " + applicable charges" : "") + '</span></div>';
-      $("pay-rows").innerHTML = rows;
+      function renderPaymentSummary() {
+        const pendingAdmin = isAwaitingAdmin(order);
+        let rows = "";
+        if (hasPersonal) rows += Wafra.rowHTML("Subtotal", Wafra.money(order.personalTotal));
+        if (hasDonation) rows += Wafra.rowHTML("Meal Donation", Wafra.money(order.donationTotal));
+        if (hasPersonal) rows += Wafra.rowHTML("Delivery Fee", "According to the applicable delivery rules", true);
+        rows += Wafra.rowHTML("Payment", isCash ? "Cash on Delivery" : (order.cardBrand ? order.cardBrand + " card" : "Credit / Debit Card"));
+        const totalLabel = order.cancelled
+          ? (isCash ? "Total (Not Charged)" : (order.adminStatus === "rejected" ? "Total (Not Charged)" : "Total Refunded"))
+          : isCash
+            ? "Total to Pay on Delivery"
+            : (pendingAdmin ? "Total Submitted" : "Total Paid");
+        rows += '<div class="sum-row total"><span>' + totalLabel + '</span><span>' +
+                Wafra.money(order.personalTotal + order.donationTotal) + (hasPersonal ? " + applicable charges" : "") + '</span></div>';
+        $("pay-rows").innerHTML = rows;
 
-      if (isCash) {
-        $("paid-badge").textContent = "Cash on delivery";
-        $("paid-badge").classList.add("cash");
+        const badge = $("paid-badge");
+        badge.classList.remove("cash", "pending", "rejected");
+        if (order.cancelled) {
+          if (order.adminStatus === "rejected") {
+            badge.textContent = "Payment rejected";
+            badge.classList.add("rejected");
+          } else {
+            badge.textContent = isCash ? "Not charged" : "Refunded";
+            if (isCash) badge.classList.add("cash");
+          }
+        } else if (isCash) {
+          badge.textContent = "Cash on delivery";
+          badge.classList.add("cash");
+        } else if (pendingAdmin) {
+          badge.textContent = "Pending confirmation";
+          badge.classList.add("pending");
+        } else {
+          badge.textContent = "✓ Paid";
+        }
       }
 
-      // ---------- Payment success banner (personal orders paid online) ----------
-      if (hasPersonal && order.paid && !order.cancelled) {
-        $("pay-success-banner").hidden = false;
+      renderPaymentSummary();
+
+      const BANNER_CHECK_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 10-10"/></svg>';
+      const BANNER_CLOCK_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+      const BANNER_X_SVG     = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+
+      function setBanner(mode) {
+        const banner = $("pay-success-banner");
+        if (!banner) return;
+        banner.classList.remove("pending", "rejected");
+        if (mode === "hidden") {
+          banner.hidden = true;
+          return;
+        }
+        banner.hidden = false;
+        if (mode === "pending") {
+          banner.classList.add("pending");
+          banner.innerHTML =
+            '<span class="pay-success-icon" aria-hidden="true">' + BANNER_CLOCK_SVG + '</span>' +
+            '<p>Your card payment was submitted and is waiting for admin confirmation. This page updates automatically.</p>' +
+            '<button type="button" class="check-status-btn" id="check-admin-status-btn">Check status</button>';
+          const checkBtn = $("check-admin-status-btn");
+          if (checkBtn) {
+            checkBtn.addEventListener("click", function () {
+              checkLiveAdminStatus(true);
+            });
+          }
+        } else if (mode === "rejected") {
+          banner.classList.add("rejected");
+          banner.innerHTML =
+            '<span class="pay-success-icon" aria-hidden="true">' + BANNER_X_SVG + '</span>' +
+            '<p>Your card payment could not be confirmed by the admin and this order was cancelled.</p>';
+        } else {
+          banner.innerHTML =
+            '<span class="pay-success-icon" aria-hidden="true">' + BANNER_CHECK_SVG + '</span>' +
+            '<p>Your payment was confirmed! Click on <a href="account.html#orders" class="my-orders-link">My Orders</a> to view your order.</p>';
+        }
       }
 
       // ---------- Address ----------
@@ -1624,6 +1747,7 @@
 
           const heartSvg = '<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
           const checkSvg = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="m9 12 2 2 4-4"></path></svg>';
+          const clockSvg = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>';
 
           const personalMeals = Wafra.quantity(order.personal);
           const personalWord = personalMeals === 1 ? "meal" : "meals";
@@ -1631,9 +1755,23 @@
           const donationWord = donationMeals === 1 ? "meal" : "meals";
           const c = order.choice;
           const charityLabel = c && c.charity && c.charity.name ? c.charity.name : "a Wafra partner charity";
-          const payText = isCash ? "Cash on Delivery" : (order.paid ? "Paid online" : "Confirmed");
+          const payText = isCash ? "Cash on Delivery" : (order.paid ? "Paid online" : "Card payment submitted");
 
-          if (hasPersonal && hasDonation) {
+          if (isAwaitingAdmin(order)) {
+            if (thanksIcon) thanksIcon.innerHTML = clockSvg;
+            if (thanksEyebrow) thanksEyebrow.textContent = "AWAITING ADMIN CONFIRMATION";
+            if (thanksTitle) thanksTitle.textContent = "Payment Submitted";
+            if (thanksCopy) {
+              thanksCopy.textContent =
+                "Your card payment for Order #" + order.id +
+                " has been received and is waiting for admin confirmation. Your order will be confirmed as soon as our team approves it.";
+            }
+            if (ordersLink) {
+              ordersLink.href = hasPersonal ? "account.html#orders" : "account.html#donations";
+              ordersLink.textContent = hasPersonal ? "My Orders" : "My Donations";
+            }
+            if (thanksClose) thanksClose.textContent = "View Status";
+          } else if (hasPersonal && hasDonation) {
             if (thanksIcon) thanksIcon.innerHTML = heartSvg;
             if (thanksEyebrow) thanksEyebrow.textContent = "ORDER & DONATION CONFIRMED";
             if (thanksTitle) thanksTitle.textContent = "You are a hero — order & donation confirmed!";
@@ -1681,57 +1819,26 @@
 
       // ---------- Sync real logged-in user name from Supabase ----------
       Wafra.syncSupabaseProfile(function (updatedProfile, realName) {
+        syncedRealName = realName;
         if (hasPersonal && order.address) {
           var cur = String(order.address.fullName || "").trim();
           if (!cur || /^sarah?\s+ahmed$/i.test(cur) || cur === "User" || cur === "Wafra User") {
             order.address.fullName = realName;
             $("addr-name").textContent = realName;
-            Wafra.write("wafraOrder", order);
-            var list = Wafra.getOrders();
-            var idx = list.findIndex(function (o) { return o.id === order.id; });
-            if (idx !== -1) {
-              list[idx] = order;
-              Wafra.saveOrders(list);
-            }
+            persistOrder();
           }
         }
-        if (hasDonation && !hasPersonal) {
+        if (hasDonation && !hasPersonal && !order.cancelled && !isAwaitingAdmin(order)) {
           $("head-lead").textContent = "Thank you, " + realName + " — your donated meals are confirmed and will reach those in need.";
         }
       });
-
-      // ---------- Donation-only order: no delivery to track ----------
-      if (!hasPersonal) {
-        $("head-eyebrow").textContent = "PAYMENT CONFIRMED";
-        $("head-title").textContent = "Thank You for Your Donation";
-        $("head-lead").textContent = "Your donated meals are confirmed. Wafra will make sure they reach those in need.";
-        $("map-card").hidden = true;
-        $("status-band").hidden = true;
-        $("partner-block").hidden = true;
-        $("order-block").hidden = true;
-        document.querySelector(".details-grid").style.gridTemplateColumns = "minmax(0, 560px)";
-        document.querySelector(".details-grid").style.justifyContent = "center";
-        return;
-      }
 
       // ---------- Sample action buttons ----------
       document.querySelectorAll("[data-sample]").forEach(function (b) {
         b.addEventListener("click", function () { Wafra.toast(b.dataset.sample); });
       });
 
-      // ---------- Cancelled order: nothing to track ----------
-      if (order.cancelled) {
-        $("head-eyebrow").textContent = "ORDER CANCELLED";
-        $("head-title").textContent = "This Order Was Cancelled";
-        $("head-lead").textContent = order.method === "cash" ? "You were not charged for this order." : "Your payment will be refunded to your card.";
-        $("map-card").hidden = true;
-        $("status-band").hidden = true;
-        $("partner-block").hidden = true;
-        $("paid-badge").textContent = order.method === "cash" ? "Not charged" : "Refunded";
-        return;
-      }
-
-      // ---------- Simulated progress ----------
+      // ---------- Delivery tracker & live admin confirmation ----------
       const TIMES = Wafra.TRACK_TIMES;   // same timing as My Orders
       const STAGES = [
         { chip: "Order confirmed",       eyebrow: "ORDER CONFIRMED" },
@@ -1742,16 +1849,21 @@
 
       const routeDone = $("route-done");
       const scooter   = $("scooter");
-      const length    = routeDone.getTotalLength();
+      const length    = routeDone ? routeDone.getTotalLength() : 0;
       const steps     = document.querySelectorAll(".step");
-      const placedAt  = order.placedAt || Date.now();
+      const step1Desc = steps[0] ? steps[0].querySelector("span") : null;
 
-      routeDone.style.strokeDasharray = length;
+      if (routeDone) routeDone.style.strokeDasharray = length;
 
       let lastStage = -1;
+      let trackingStarted = false;
+      let pollTimer = null;
+      let pollInFlight = false;
 
       function tick() {
-        const elapsed = Date.now() - placedAt;
+        if (order.cancelled || isAwaitingAdmin(order)) return;
+        const startTime = order.confirmedAt || order.placedAt || Date.now();
+        const elapsed = Math.max(0, Date.now() - startTime);
         let stage = 0, progress = 0;
 
         if (elapsed >= TIMES.confirm + TIMES.prepare + TIMES.ride) { stage = 3; progress = 1; }
@@ -1759,9 +1871,11 @@
         else if (elapsed >= TIMES.confirm) { stage = 1; }
 
         // Map
-        const point = routeDone.getPointAtLength(length * progress);
-        scooter.setAttribute("transform", "translate(" + point.x.toFixed(1) + " " + point.y.toFixed(1) + ")");
-        routeDone.style.strokeDashoffset = length * (1 - progress);
+        if (routeDone && scooter) {
+          const point = routeDone.getPointAtLength(length * progress);
+          scooter.setAttribute("transform", "translate(" + point.x.toFixed(1) + " " + point.y.toFixed(1) + ")");
+          routeDone.style.strokeDashoffset = length * (1 - progress);
+        }
 
         // ETA
         if (stage < 2) $("eta-value").textContent = "25–35 minutes";
@@ -1793,7 +1907,229 @@
         if (stage < 3) requestAnimationFrame(tick);
       }
 
-      tick();
+      function applyDonationOnlyLayout() {
+        $("map-card").hidden = true;
+        $("status-band").hidden = true;
+        $("partner-block").hidden = true;
+        $("order-block").hidden = true;
+        document.querySelector(".details-grid").style.gridTemplateColumns = "minmax(0, 560px)";
+        document.querySelector(".details-grid").style.justifyContent = "center";
+      }
+
+      function applyPendingAdminUI() {
+        renderPaymentSummary();
+        setBanner("pending");
+        $("head-eyebrow").textContent = "AWAITING ADMIN CONFIRMATION";
+        $("head-title").textContent = "Waiting for Payment Confirmation";
+        $("head-lead").textContent = hasPersonal
+          ? "Your card payment was submitted and is waiting for admin confirmation. Live delivery tracking will begin once your payment is approved."
+          : "Your card payment was submitted and is waiting for admin confirmation. Your donation will be confirmed as soon as our team approves it.";
+
+        if (!hasPersonal) {
+          applyDonationOnlyLayout();
+          return;
+        }
+
+        $("map-card").hidden = false;
+        $("status-band").hidden = false;
+        $("partner-block").hidden = true;
+        $("map-chip").textContent = "Waiting for admin confirmation";
+        $("eta-value").textContent = "Pending confirmation";
+        $("steps-fill").style.width = "0%";
+        if (step1Desc) step1Desc.textContent = "Waiting for admin to confirm your card payment.";
+        steps.forEach(function (step) {
+          step.classList.remove("done", "current");
+          step.removeAttribute("aria-current");
+        });
+        if (routeDone && scooter) {
+          const startPoint = routeDone.getPointAtLength(0);
+          scooter.setAttribute("transform", "translate(" + startPoint.x.toFixed(1) + " " + startPoint.y.toFixed(1) + ")");
+          routeDone.style.strokeDashoffset = length;
+        }
+      }
+
+      function applyRejectedUI() {
+        renderPaymentSummary();
+        setBanner("rejected");
+        $("head-eyebrow").textContent = "PAYMENT NOT CONFIRMED";
+        $("head-title").textContent = "Payment Was Rejected";
+        $("head-lead").textContent = "The admin could not confirm your card payment, so this order was cancelled. Please try placing your order again or choose another payment method.";
+        $("map-card").hidden = true;
+        $("status-band").hidden = true;
+        $("partner-block").hidden = true;
+        if (!hasPersonal) applyDonationOnlyLayout();
+      }
+
+      function applyCancelledUI() {
+        renderPaymentSummary();
+        setBanner("hidden");
+        $("head-eyebrow").textContent = "ORDER CANCELLED";
+        $("head-title").textContent = "This Order Was Cancelled";
+        $("head-lead").textContent = order.method === "cash" ? "You were not charged for this order." : "Your payment will be refunded to your card.";
+        $("map-card").hidden = true;
+        $("status-band").hidden = true;
+        $("partner-block").hidden = true;
+        if (!hasPersonal) applyDonationOnlyLayout();
+      }
+
+      function applyConfirmedUI() {
+        renderPaymentSummary();
+        if (order.paid && !order.cancelled) {
+          setBanner("confirmed");
+        } else {
+          setBanner("hidden");
+        }
+
+        if (!hasPersonal) {
+          $("head-eyebrow").textContent = "PAYMENT CONFIRMED";
+          $("head-title").textContent = "Thank You for Your Donation";
+          $("head-lead").textContent = syncedRealName
+            ? "Thank you, " + syncedRealName + " — your donated meals are confirmed and will reach those in need."
+            : "Your donated meals are confirmed. Wafra will make sure they reach those in need.";
+          applyDonationOnlyLayout();
+          return;
+        }
+
+        $("map-card").hidden = false;
+        $("status-band").hidden = false;
+        $("partner-block").hidden = false;
+        $("head-title").textContent = "Track Your Delivery";
+        $("head-lead").textContent = "Your delicious order is getting closer! Follow its journey and see when it will arrive.";
+        if (step1Desc) step1Desc.textContent = "Your order has been confirmed.";
+
+        if (!trackingStarted) {
+          trackingStarted = true;
+          lastStage = -1;
+          tick();
+        }
+      }
+
+      function stopAdminPolling() {
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      }
+
+      async function checkLiveAdminStatus(manual) {
+        if (!isAwaitingAdmin(order)) {
+          stopAdminPolling();
+          return;
+        }
+        if (pollInFlight) return;
+
+        const dbIds = extractDbOrderIds(order);
+        if (!window.sb || !dbIds.length) {
+          if (manual) Wafra.toast("Still waiting for admin confirmation.");
+          return;
+        }
+
+        const btn = $("check-admin-status-btn");
+        if (manual && btn) {
+          btn.disabled = true;
+          btn.textContent = "Checking…";
+        }
+        pollInFlight = true;
+
+        try {
+          const [ordersRes, paymentsRes] = await Promise.all([
+            window.sb.from("orders").select("id, status").in("id", dbIds),
+            window.sb.from("payments").select("order_id, status").in("order_id", dbIds)
+          ]);
+
+          const orderRows = (!ordersRes.error && Array.isArray(ordersRes.data)) ? ordersRes.data : [];
+          const paymentRows = (!paymentsRes.error && Array.isArray(paymentsRes.data)) ? paymentsRes.data : [];
+
+          const CONFIRMED_ORDER_STATUSES = { confirmed: true, preparing: true, ready: true, completed: true };
+
+          const rejected =
+            orderRows.some(function (r) { return r.status === "cancelled"; }) ||
+            paymentRows.some(function (p) { return p.status === "failed"; });
+
+          const confirmed =
+            !rejected && (
+              (orderRows.length > 0 && orderRows.every(function (r) { return !!CONFIRMED_ORDER_STATUSES[r.status]; })) ||
+              (paymentRows.length > 0 && paymentRows.every(function (p) { return p.status === "paid"; }))
+            );
+
+          if (rejected) {
+            order.paid = false;
+            order.awaitingAdminConfirmation = false;
+            order.adminStatus = "rejected";
+            order.cancelled = true;
+            order.cancelledAt = order.cancelledAt || Date.now();
+            if (!order.adminNotifiedRejected) {
+              order.adminNotifiedRejected = true;
+              Wafra.addNotification({
+                kind: "payments", icon: "card", title: "Payment Not Confirmed",
+                text: "Your card payment for order #" + order.id + " was rejected by the admin and the order was cancelled.",
+                link: hasPersonal ? "order:" + order.id : "donation:" + order.id
+              });
+            }
+            persistOrder();
+            stopAdminPolling();
+            applyRejectedUI();
+            Wafra.toast("Your card payment was rejected by the admin.");
+          } else if (confirmed) {
+            order.paid = true;
+            order.awaitingAdminConfirmation = false;
+            order.adminStatus = "confirmed";
+            order.confirmedAt = order.confirmedAt || Date.now();
+            order.notified = 0;
+            if (!order.adminNotifiedConfirmed) {
+              order.adminNotifiedConfirmed = true;
+              if (hasPersonal) {
+                Wafra.addNotification({
+                  kind: "orders", icon: "clipboard", title: "Order Confirmed",
+                  text: "Admin confirmed your payment! Order #" + order.id + " is now confirmed and being prepared.",
+                  link: "order:" + order.id
+                });
+              }
+              Wafra.addNotification({
+                kind: "payments", icon: "card", title: "Payment Confirmed",
+                text: "Your card payment of " + Wafra.money(order.personalTotal + order.donationTotal) + " for order #" + order.id + " was confirmed by admin.",
+                link: hasPersonal ? "order:" + order.id : "donation:" + order.id
+              });
+              if (hasDonation) {
+                Wafra.addNotification({
+                  kind: "donations", icon: "heart", title: "Donation Confirmed",
+                  text: "Your meal donation #" + Wafra.donationId(order) + " has been confirmed and will support " + Wafra.charityText(order) + ".",
+                  link: "donation:" + order.id
+                });
+              }
+            }
+            persistOrder();
+            stopAdminPolling();
+            applyConfirmedUI();
+            Wafra.toast("Payment confirmed! Your order is now confirmed.");
+          } else if (manual) {
+            Wafra.toast("Still waiting for admin confirmation.");
+          }
+        } catch (err) {
+          console.warn("Live admin confirmation check failed:", err);
+          if (manual) Wafra.toast("Could not check status right now. Please try again.");
+        } finally {
+          pollInFlight = false;
+          const b = $("check-admin-status-btn");
+          if (b) {
+            b.disabled = false;
+            b.textContent = "Check status";
+          }
+        }
+      }
+
+      // ---------- Initial render ----------
+      if (order.cancelled) {
+        if (order.adminStatus === "rejected") applyRejectedUI();
+        else applyCancelledUI();
+      } else if (isAwaitingAdmin(order)) {
+        applyPendingAdminUI();
+        checkLiveAdminStatus(false);
+        pollTimer = setInterval(function () { checkLiveAdminStatus(false); }, 5000);
+        window.addEventListener("beforeunload", stopAdminPolling);
+      } else {
+        applyConfirmedUI();
+      }
 
     })();
 

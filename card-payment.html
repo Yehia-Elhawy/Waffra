@@ -959,10 +959,18 @@
 
       // Saves a placed order in the history (My Orders / My Donations) + its notifications
       function recordOrder(order) {
-        order.notified = 0;
+        const awaitingAdmin = order.method === "card" && order.awaitingAdminConfirmation && !order.paid;
+        order.notified = awaitingAdmin ? -1 : 0;
         const orders = getOrders().filter(function (o) { return o.id !== order.id; });
         orders.unshift(order);
         saveOrders(orders);
+
+        if (awaitingAdmin) {
+          addNotification({ kind: "payments", icon: "card", title: "Payment Submitted",
+            text: "Your " + (order.cardBrand || "card") + " payment of " + money(order.personalTotal + order.donationTotal) + " for order #" + order.id + " is waiting for admin confirmation.",
+            link: order.personal.length ? "order:" + order.id : "donation:" + order.id });
+          return;
+        }
 
         if (order.personal.length) {
           addNotification({ kind: "orders", icon: "clipboard", title: "Order Confirmed",
@@ -988,6 +996,7 @@
 
         orders.forEach(function (o) {
           if (o.cancelled) return;
+          if (o.method === "card" && o.awaitingAdminConfirmation && !o.paid) return;
           const stage = orderStage(o);
           const done = o.notified || 0;
           if (stage <= done) return;
@@ -1203,8 +1212,8 @@
         };
       }
 
-      // Already paid? Go straight to tracking
-      if (order.paid) { window.location.replace("track-delivery.html"); return; }
+      // Already submitted or paid? Go straight to tracking
+      if (order.paid || order.cardSubmitted || order.awaitingAdminConfirmation) { window.location.replace("track-delivery.html"); return; }
 
       const hasPersonal = order.personal.length > 0;
       let total = order.personalTotal + order.donationTotal;
@@ -1403,7 +1412,11 @@
           order.donation = res.donation;
           order.personalTotal = res.serverPersonalTotal;
           order.donationTotal = res.serverDonationTotal;
-          order.paid = true;
+          order.paid = false;
+          order.cardSubmitted = true;
+          order.awaitingAdminConfirmation = true;
+          order.adminStatus = "pending";
+          order.confirmedAt = null;
           order.method = "card";
           order.cardBrand = cardBrand;
           order.placedAt = Date.now();

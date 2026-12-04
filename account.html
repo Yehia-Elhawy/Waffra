@@ -1885,8 +1885,14 @@
       const TRACK_TIMES = { confirm: 4000, prepare: 12000, ride: 60000 };
       const STAGE_AT = [0, TRACK_TIMES.confirm, TRACK_TIMES.confirm + TRACK_TIMES.prepare, TRACK_TIMES.confirm + TRACK_TIMES.prepare + TRACK_TIMES.ride];
 
+      function isPendingCardOrder(order) {
+        return !!(order && order.method === "card" && !order.paid && !order.cancelled && (order.awaitingAdminConfirmation || order.cardSubmitted));
+      }
+
       function orderStage(order) {
-        const t = Date.now() - (order.placedAt || Date.now());
+        if (isPendingCardOrder(order)) return 0;
+        const baseTime = (order && order.confirmedAt) || (order && order.placedAt) || Date.now();
+        const t = Date.now() - baseTime;
         for (let s = 3; s > 0; s--) if (t >= STAGE_AT[s]) return s;
         return 0;
       }
@@ -1960,13 +1966,14 @@
         let changed = false;
 
         orders.forEach(function (o) {
-          if (o.cancelled) return;
+          if (o.cancelled || isPendingCardOrder(o)) return;
           const stage = orderStage(o);
-          const done = o.notified || 0;
+          const done = typeof o.notified === "number" ? o.notified : 0;
           if (stage <= done) return;
 
-          for (let s = done + 1; s <= stage; s++) {
-            const time = (o.placedAt || Date.now()) + STAGE_AT[s];
+          const baseTime = o.confirmedAt || o.placedAt || Date.now();
+          for (let s = Math.max(1, done + 1); s <= stage; s++) {
+            const time = baseTime + STAGE_AT[s];
             if (o.personal.length) {
               const msg = [null,
                 ["chef", "Your Order Is Being Prepared", "The restaurant has started preparing your order #" + o.id + "."],
@@ -2352,13 +2359,19 @@
         { key: "delivered", label: "Delivered", cls: "", icon: "check" }
       ];
 
+      function isAwaitingAdmin(o) {
+        return !!(o && o.method === "card" && !o.paid && !o.cancelled && (o.awaitingAdminConfirmation || o.cardSubmitted));
+      }
+
       function orderStatus(o) {
-        if (o.cancelled) return { key: "cancelled", label: "Cancelled", cls: "off", icon: "x" };
+        if (o.cancelled) return { key: "cancelled", label: o.adminStatus === "rejected" ? "Payment Rejected" : "Cancelled", cls: "off", icon: "x" };
+        if (isAwaitingAdmin(o)) return { key: "active", label: "Pending Confirmation", cls: "wait", icon: "clock" };
         return STAGES[Wafra.orderStage(o)];
       }
 
       function donationStatus(o) {
-        if (o.cancelled) return { key: "cancelled", label: "Cancelled", cls: "off", icon: "x" };
+        if (o.cancelled) return { key: "cancelled", label: o.adminStatus === "rejected" ? "Payment Rejected" : "Cancelled", cls: "off", icon: "x" };
+        if (isAwaitingAdmin(o)) return { key: "pending", label: "Pending Confirmation", cls: "wait", icon: "clock" };
         const s = Wafra.orderStage(o);
         if (s === 0) return { key: "pending", label: "Pending", cls: "wait", icon: "clock" };
         if (s < 3) return { key: "confirmed", label: "Confirmed", cls: "live", icon: "check" };
@@ -2370,8 +2383,9 @@
       }
 
       function paymentLabel(o) {
-        if (o.cancelled) return o.method === "cash" ? "Not charged" : "Refunded";
+        if (o.cancelled) return o.method === "cash" ? "Not charged" : (o.adminStatus === "rejected" ? "Payment rejected" : "Refunded");
         if (o.method === "cash") return Wafra.orderStage(o) === 3 ? "✓ Paid on delivery" : "Payment on Delivery";
+        if (isAwaitingAdmin(o)) return "Awaiting admin confirmation";
         return "✓ Paid";
       }
 
@@ -2894,23 +2908,28 @@
         $("od-title").textContent = "Order #" + o.id;
         $("od-status").innerHTML = pill(st);
 
+        const pendingAdmin = isAwaitingAdmin(o);
+        const baseTime = o.confirmedAt || o.placedAt;
         let eta = "—";
         if (!o.cancelled) {
-          if (stage < 2) eta = '25–35 minutes <small>(sample estimate)</small>';
+          if (pendingAdmin) eta = "Pending admin confirmation";
+          else if (stage < 2) eta = '25–35 minutes <small>(sample estimate)</small>';
           else if (stage === 2) {
-            const p = (Date.now() - o.placedAt - Wafra.TRACK_TIMES.confirm - Wafra.TRACK_TIMES.prepare) / Wafra.TRACK_TIMES.ride;
+            const p = (Date.now() - baseTime - Wafra.TRACK_TIMES.confirm - Wafra.TRACK_TIMES.prepare) / Wafra.TRACK_TIMES.ride;
             const m = Math.max(1, Math.round(25 * (1 - p)));
             eta = "About " + m + (m === 1 ? " minute" : " minutes") + " <small>(sample estimate)</small>";
           } else {
-            eta = "Delivered at " + new Date(o.placedAt + Wafra.TRACK_TIMES.confirm + Wafra.TRACK_TIMES.prepare + Wafra.TRACK_TIMES.ride).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+            eta = "Delivered at " + new Date(baseTime + Wafra.TRACK_TIMES.confirm + Wafra.TRACK_TIMES.prepare + Wafra.TRACK_TIMES.ride).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
           }
         }
 
-        const payStatus = o.cancelled ? (o.method === "cash" ? "Not charged" : "Refunded")
-          : o.method === "cash" ? (stage === 3 ? "Paid on delivery" : "Pay on delivery") : "Paid";
+        const payStatus = o.cancelled ? (o.method === "cash" ? "Not charged" : (o.adminStatus === "rejected" ? "Payment rejected" : "Refunded"))
+          : o.method === "cash" ? (stage === 3 ? "Paid on delivery" : "Pay on delivery")
+          : (pendingAdmin ? "Awaiting admin confirmation" : "Paid");
 
-        const totalLabel = o.cancelled ? (o.method === "cash" ? "Total (not charged)" : "Total Refunded")
-          : o.method === "cash" && stage < 3 ? "Total to Pay on Delivery" : "Total Paid";
+        const totalLabel = o.cancelled ? (o.method === "cash" || o.adminStatus === "rejected" ? "Total (not charged)" : "Total Refunded")
+          : o.method === "cash" && stage < 3 ? "Total to Pay on Delivery"
+          : (pendingAdmin ? "Total Submitted" : "Total Paid");
 
         box.innerHTML =
           '<div class="acc-card"><div class="card-top"><div><h2>Order Information</h2></div></div><dl class="kv">' +
@@ -3086,11 +3105,18 @@
         $("dd-title").textContent = "Donation #" + Wafra.donationId(o);
         $("dd-status").innerHTML = pill(st);
 
+        const pendingAdmin = isAwaitingAdmin(o);
         const what = {
-          pending: "We’re confirming your donation with the charity.",
+          pending: pendingAdmin
+            ? "Waiting for admin to confirm your card payment before sending your donation to the charity."
+            : "We’re confirming your donation with the charity.",
           confirmed: "Your meals are being prepared and will be delivered to the charity.",
           completed: "Your meals were delivered to the charity. Thank you for making a difference!",
-          cancelled: o.method === "cash" ? "This donation was cancelled." : "This donation was cancelled and your payment will be refunded."
+          cancelled: o.method === "cash"
+            ? "This donation was cancelled."
+            : (o.adminStatus === "rejected"
+              ? "Your card payment was not confirmed by the admin, so this donation was cancelled."
+              : "This donation was cancelled and your payment will be refunded.")
         }[st.key];
 
         box.innerHTML =
@@ -3116,7 +3142,7 @@
 
           '<div class="acc-card"><div class="card-top"><div><h2>Payment Summary</h2></div></div>' +
             Wafra.rowHTML("Donation Subtotal", money(o.donationTotal)) +
-            '<div class="sum-row total"><span>' + (o.cancelled ? "Total Refunded" : "Total Paid") + '</span><span>' + money(o.donationTotal) + '</span></div>' +
+            '<div class="sum-row total"><span>' + (o.cancelled ? (o.adminStatus === "rejected" ? "Total (not charged)" : "Total Refunded") : (pendingAdmin ? "Total Submitted" : "Total Paid")) + '</span><span>' + money(o.donationTotal) + '</span></div>' +
             '<p class="fine" style="margin-top:12px;color:#526055;font-size:12px">Donated meals are food items purchased for donation. They are not a monetary donation to Wafra.</p>' +
           '</div>' +
 
@@ -3677,16 +3703,142 @@
 
       /* ================= LIVE UPDATES ================= */
 
+      let pendingSyncInFlight = false;
+      function extractDbOrderIds(o) {
+        if (Array.isArray(o.dbOrderIds) && o.dbOrderIds.length) {
+          return o.dbOrderIds.map(Number).filter(function (n) { return Number.isFinite(n) && n > 0; });
+        }
+        const m = String(o.id || "").match(/^WF-(\d+)$/i);
+        return m ? [Number(m[1])] : [];
+      }
+
+      async function syncPendingCardOrders() {
+        if (pendingSyncInFlight || !window.sb) return;
+        const orders = Wafra.getOrders();
+        const pendingOrders = orders.filter(function (o) { return isAwaitingAdmin(o) && extractDbOrderIds(o).length > 0; });
+        if (!pendingOrders.length) return;
+
+        const allDbIds = [];
+        pendingOrders.forEach(function (o) {
+          extractDbOrderIds(o).forEach(function (id) {
+            if (allDbIds.indexOf(id) === -1) allDbIds.push(id);
+          });
+        });
+        if (!allDbIds.length) return;
+
+        pendingSyncInFlight = true;
+        try {
+          const [ordersRes, paymentsRes] = await Promise.all([
+            window.sb.from("orders").select("id, status").in("id", allDbIds),
+            window.sb.from("payments").select("order_id, status").in("order_id", allDbIds)
+          ]);
+          const orderMap = {};
+          const paymentMap = {};
+          if (!ordersRes.error && Array.isArray(ordersRes.data)) {
+            ordersRes.data.forEach(function (r) { orderMap[Number(r.id)] = r.status; });
+          }
+          if (!paymentsRes.error && Array.isArray(paymentsRes.data)) {
+            paymentsRes.data.forEach(function (p) { paymentMap[Number(p.order_id)] = p.status; });
+          }
+
+          const CONFIRMED_SET = { confirmed: true, preparing: true, ready: true, completed: true };
+          let changed = false;
+          const activeSessionOrder = Wafra.read("wafraOrder", null);
+
+          orders.forEach(function (o) {
+            if (!isAwaitingAdmin(o)) return;
+            const ids = extractDbOrderIds(o);
+            if (!ids.length) return;
+
+            const orderStatuses = ids.map(function (id) { return orderMap[id]; }).filter(Boolean);
+            const payStatuses = ids.map(function (id) { return paymentMap[id]; }).filter(Boolean);
+
+            const rejected = orderStatuses.some(function (s) { return s === "cancelled"; }) ||
+                             payStatuses.some(function (s) { return s === "failed"; });
+            const confirmed = !rejected && (
+              (orderStatuses.length > 0 && orderStatuses.every(function (s) { return !!CONFIRMED_SET[s]; })) ||
+              (payStatuses.length > 0 && payStatuses.every(function (s) { return s === "paid"; }))
+            );
+
+            if (rejected) {
+              o.paid = false;
+              o.awaitingAdminConfirmation = false;
+              o.adminStatus = "rejected";
+              o.cancelled = true;
+              o.cancelledAt = o.cancelledAt || Date.now();
+              if (!o.adminNotifiedRejected) {
+                o.adminNotifiedRejected = true;
+                Wafra.addNotification({
+                  kind: "payments", icon: "card", title: "Payment Not Confirmed",
+                  text: "Your card payment for order #" + o.id + " was rejected by the admin and the order was cancelled.",
+                  link: o.personal.length ? "order:" + o.id : "donation:" + o.id
+                });
+              }
+              changed = true;
+            } else if (confirmed) {
+              o.paid = true;
+              o.awaitingAdminConfirmation = false;
+              o.adminStatus = "confirmed";
+              o.confirmedAt = o.confirmedAt || Date.now();
+              o.notified = 0;
+              if (!o.adminNotifiedConfirmed) {
+                o.adminNotifiedConfirmed = true;
+                if (o.personal.length) {
+                  Wafra.addNotification({
+                    kind: "orders", icon: "clipboard", title: "Order Confirmed",
+                    text: "Admin confirmed your payment! Order #" + o.id + " is now confirmed and being prepared.",
+                    link: "order:" + o.id
+                  });
+                }
+                Wafra.addNotification({
+                  kind: "payments", icon: "card", title: "Payment Confirmed",
+                  text: "Your card payment of " + money(o.personalTotal + o.donationTotal) + " for order #" + o.id + " was confirmed by admin.",
+                  link: o.personal.length ? "order:" + o.id : "donation:" + o.id
+                });
+                if (o.donation.length) {
+                  Wafra.addNotification({
+                    kind: "donations", icon: "heart", title: "Donation Confirmed",
+                    text: "Your meal donation #" + Wafra.donationId(o) + " has been confirmed and will support " + Wafra.charityText(o) + ".",
+                    link: "donation:" + o.id
+                  });
+                }
+              }
+              changed = true;
+            }
+
+            if (changed && activeSessionOrder && activeSessionOrder.id === o.id) {
+              Wafra.write("wafraOrder", o);
+            }
+          });
+
+          if (changed) {
+            Wafra.saveOrders(orders);
+            paintUser();
+            if (current === "orders" && !document.activeElement.closest("#tab-orders .toolbar")) drawOrders();
+            if (current === "donations" && !document.activeElement.closest("#tab-donations .toolbar")) drawDonations();
+            if ((current === "order" || current === "donation") && $("dialog").hidden) RENDER[current](param);
+            if (current === "notifications") drawNotifications();
+          }
+        } catch (err) {
+          console.warn("Pending card order sync:", err);
+        } finally {
+          pendingSyncInFlight = false;
+        }
+      }
+
       // Orders move forward on their own (simulated delivery): keep counts + open views fresh
       setInterval(function () {
         const before = Wafra.unreadCount();
         Wafra.syncOrderNotifications();
+        syncPendingCardOrders();
         paintUser();
         if (current === "orders" && !document.activeElement.closest("#tab-orders .toolbar")) drawOrders();
         if (current === "donations" && !document.activeElement.closest("#tab-donations .toolbar")) drawDonations();
         if ((current === "order" || current === "donation") && $("dialog").hidden) RENDER[current](param);
         if (current === "notifications" && Wafra.unreadCount() !== before) drawNotifications();
       }, 4000);
+
+      syncPendingCardOrders();
 
 
       /* ================= START ================= */
