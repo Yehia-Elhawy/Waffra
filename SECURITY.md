@@ -11,7 +11,7 @@ Admins are created manually by the Supabase project owner:
    `role = 'admin'` and `is_active = true`.
 3. They can then sign in at `login.html` and use `admin.html`.
 
-Role changes must be made in Supabase as the project owner / `service_role`. Roles are never read from `user_metadata`: `supabaseClient.js` and every RLS helper use `public.users` as the only source of truth.
+Role changes must be made in Supabase as the project owner / `service_role`. Roles are never read from `user_metadata`: `assets/js/supabase-client.js` and every RLS helper use `public.users` as the only source of truth.
 
 ## Role and approval rules
 
@@ -60,4 +60,4 @@ Supabase's leaked-password protection (Have I Been Pwned check) is not enabled: 
 
 ## Frontend keys
 
-The frontend only contains the Supabase URL and the publishable/anon key in `supabaseClient.js`. No `service_role` key or Management API token belongs in this repository.
+The frontend only contains the Supabase URL and the publishable/anon key in `assets/js/supabase-client.js`. No `service_role` key or Management API token belongs in this repository.

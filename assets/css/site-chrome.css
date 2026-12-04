@@ -1,7 +1,7 @@
 /* =====================================================================
-   WAFRA (وفرة) — SHARED HEADER + FOOTER  (assets/site-chrome.css)
+   WAFRA (وفرة) — SHARED HEADER + FOOTER  (assets/css/site-chrome.css)
    One header and one footer for every page. Loaded together with
-   assets/site-chrome.js. All class names start with "wfx-", so they
+   assets/js/site-chrome.js. All class names start with "wfx-", so they
    never clash with the CSS that is still inside each page.
    ===================================================================== */
 

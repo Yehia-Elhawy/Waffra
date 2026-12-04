@@ -1,5 +1,5 @@
 /* =====================================================================
-   WAFRA (وفرة) — SHARED HEADER + FOOTER  (assets/site-chrome.js)
+   WAFRA (وفرة) — SHARED HEADER + FOOTER  (assets/js/site-chrome.js)
 
    One header and one footer for every page.
    - Marks the current page (bold + underline).
@@ -9,14 +9,14 @@
      Dashboard button.
 
    Use on every page:
-     <link rel="stylesheet" href="assets/site-chrome.css">
+     <link rel="stylesheet" href="assets/css/site-chrome.css">
      <div id="site-header"></div>          (optional, top of <body>)
-     <script src="assets/site-chrome.js"></script>
+     <script src="assets/js/site-chrome.js"></script>
      <div id="site-footer"></div>          (optional, end of <body>)
    If a placeholder is missing, the header goes to the top of <body>
    and the footer to the end of <body>.
 
-   Needs window.sb (supabaseClient.js) only for the logged-in view.
+   Needs window.sb (assets/js/supabase-client.js) only for the logged-in view.
    Read-only: it never creates or changes a user profile.
    ===================================================================== */
 

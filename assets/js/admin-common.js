@@ -1,7 +1,7 @@
 /* =====================================================================
    WAFRA (وفرة) — SHARED ADMIN HELPER
    Live Supabase only. No demo records and no localStorage data.
-   Loaded after supabaseClient.js by admin.html, business-admin.html,
+   Loaded after assets/js/supabase-client.js by admin.html, business-admin.html,
    charity.html. Exposes window.WafraAdmin.
    ===================================================================== */
 

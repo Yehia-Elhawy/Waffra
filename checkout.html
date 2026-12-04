@@ -1369,12 +1369,12 @@
   <link rel="apple-touch-icon" href="assets/images/Wafra-Favicon.png">
   <!-- Keep the checkout shell hidden until Supabase confirms a signed-in user. -->
   <style>html.auth-pending body{ visibility: hidden !important; }</style>
-  <link rel="stylesheet" href="assets/site-chrome.css">
+  <link rel="stylesheet" href="assets/css/site-chrome.css">
 </head>
 
 <body>
 <div id="site-header"></div>
-<script src="assets/site-chrome.js" defer></script>
+<script src="assets/js/site-chrome.js" defer></script>
 
   <!-- ===================================================================
        1. NAVBAR (same as index.html)
@@ -1671,8 +1671,8 @@
   =================================================================== -->
   <!-- Checkout requires a signed-in account. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="supabaseClient.js"></script>
-  <script src="supabaseOrderFlow.js"></script>
+  <script src="assets/js/supabase-client.js"></script>
+  <script src="assets/js/supabase-order-flow.js"></script>
   <script>
     (function () {
       var next = window.location.pathname + window.location.search;

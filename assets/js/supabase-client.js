@@ -6,7 +6,7 @@ const SUPABASE_URL = "https://jejpxpvqtxfxbwvhkmsz.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_F_-7Ny5uKyw9ngasLtEMwA_szrcTvg4";
 
 if (typeof supabase === "undefined") {
-  console.error("Supabase CDN script not loaded before supabaseClient.js");
+  console.error("Supabase CDN script not loaded before assets/js/supabase-client.js");
 }
 
 // Initialize Supabase Client globally as window.sb
