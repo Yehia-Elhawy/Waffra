@@ -11,11 +11,11 @@
   <link rel="stylesheet" href="assets/css/admin.css">
   <link rel="stylesheet" href="assets/css/site-chrome.css">
   <style>
-    .review-dialog { width: min(860px, calc(100vw - 32px)); max-height: min(88vh, 900px); padding: 0; border: 0; border-radius: 18px; box-shadow: 0 30px 80px rgba(20,40,28,.3); color: var(--ink); }
-    .review-dialog::backdrop { background: rgba(20,35,26,.55); }
-    .review-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 24px 26px; border-bottom: 1px solid var(--line); }
-    .review-head h2 { margin: 0; font-family: var(--font-display); font-size: 25px; }
-    .review-head .eyebrow { margin: 0 0 6px; font-size: 10px; font-weight: 700; letter-spacing: 1.6px; color: var(--green); }
+    .review-dialog { width: min(860px, calc(100vw - 32px)); max-height: min(88vh, 900px); margin: auto; padding: 0; border: 1px solid var(--border); border-radius: 18px; background: var(--white); box-shadow: 0 30px 80px rgba(20,40,28,.3); color: var(--green); }
+    .review-dialog::backdrop { background: rgba(20,35,26,.55); backdrop-filter: blur(4px); }
+    .review-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 26px; background: linear-gradient(180deg, #FCFBF7 0%, #FFFFFF 100%); border-bottom: 1px solid var(--border); }
+    .review-head h2 { margin: 0; font-family: var(--font-display); font-size: 25px; font-weight: 400; }
+    .review-head .eyebrow { margin: 0 0 6px; font-size: 10px; font-weight: 700; letter-spacing: 1.6px; color: var(--green-light); }
     .review-body { padding: 24px 26px; max-height: 62vh; overflow: auto; }
     .review-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 26px; margin-bottom: 22px; }
     .review-item { min-width: 0; }
@@ -24,8 +24,8 @@
     .review-section-title { margin: 22px 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--green); }
     .review-docs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
     .review-docs li a { color: var(--green); font-size: 13.5px; text-decoration: underline; }
-    .review-logo { max-height: 76px; max-width: 160px; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; padding: 6px; background: var(--white); }
-    .review-actions { display: flex; flex-wrap: wrap; gap: 10px; padding: 18px 26px 24px; border-top: 1px solid var(--line); }
+    .review-logo { max-height: 76px; max-width: 160px; object-fit: contain; border: 1px solid var(--border); border-radius: 10px; padding: 6px; background: var(--white); }
+    .review-actions { display: flex; flex-wrap: wrap; gap: 10px; padding: 18px 26px 22px; border-top: 1px solid var(--border); background: var(--cream-dark); }
     .review-note-field { padding: 0 26px 4px; }
     @media (max-width: 560px) { .review-grid { grid-template-columns: 1fr; } }
   </style>
@@ -47,18 +47,28 @@
           <p>Verify new partners and charities, watch live order and donation activity, and keep the platform running smoothly.</p>
         </div>
         <div class="hero-actions">
-          <a class="btn" href="#subscriptions-desk">Subscriptions</a>
-          <a class="btn solid" href="business-admin.html" data-role-link="partner">Business desk →</a>
+          <button class="btn solid" type="button" id="open-add-charity-btn">+ Add charity</button>
+          <a class="btn" href="business-admin.html" data-role-link="partner">Business desk →</a>
           <a class="btn" href="charity.html" data-role-link="charity">Charity desk →</a>
           <button class="btn" type="button" id="refresh-btn">Refresh data</button>
         </div>
       </section>
 
+      <nav class="dash-quicknav" aria-label="Jump to dashboard section">
+        <a href="#verification-section">Verification</a>
+        <a href="#orders-section">Orders</a>
+        <a href="#payments-section">Payments</a>
+        <a href="#subscriptions-desk">Subscriptions</a>
+        <a href="#charities-section">Charities</a>
+        <a href="#donations-section">Donations</a>
+        <a href="#inquiries-section">Inquiries</a>
+      </nav>
+
       <div class="mode-banner" id="mode-banner" hidden></div>
 
       <section class="kpi-grid" id="kpi-grid" aria-label="Platform key figures"></section>
 
-      <div class="split">
+      <div class="split" id="verification-section">
         <section class="panel">
           <div class="panel-head">
             <div>
@@ -89,7 +99,7 @@
         </aside>
       </div>
 
-      <section class="panel" style="margin-bottom:22px">
+      <section class="panel" id="orders-section" style="margin-bottom:22px">
         <div class="panel-head">
           <div><h2 class="panel-title">Recent orders</h2><p class="panel-sub">Latest customer purchases across partner businesses.</p></div>
           <a href="business-admin.html" class="btn small" data-role-link="partner">Manage orders</a>
@@ -102,7 +112,7 @@
         </div>
       </section>
 
-      <section class="panel" style="margin-bottom:22px">
+      <section class="panel" id="payments-section" style="margin-bottom:22px">
         <div class="panel-head">
           <div><h2 class="panel-title">Payments</h2><p class="panel-sub">Demo payments awaiting admin confirmation. No real money is moved.</p></div>
           <span class="tag" id="payments-count">0 pending</span>
@@ -210,10 +220,13 @@
         </div>
       </section>
 
-      <section class="panel" style="margin-bottom:22px">
+      <section class="panel" id="charities-section" style="margin-bottom:22px">
         <div class="panel-head">
-          <div><h2 class="panel-title">Recommended charity</h2><p class="panel-sub">Set one verified Wafra-recommended charity per location for businesses and donations in that area.</p></div>
-          <span class="tag" id="rec-count">0 areas</span>
+          <div><h2 class="panel-title">Charities &amp; recommended area mapping</h2><p class="panel-sub">Add new charities to Wafra and assign one verified recommended charity per location.</p></div>
+          <div class="actions">
+            <span class="tag" id="rec-count">0 areas</span>
+            <button class="btn solid small" type="button" data-open-add-charity>+ Add charity</button>
+          </div>
         </div>
         <div class="panel-body">
           <form class="recommend-form" id="rec-form">
@@ -237,7 +250,7 @@
         </div>
       </section>
 
-      <section class="panel" style="margin-bottom:22px">
+      <section class="panel" id="donations-section" style="margin-bottom:22px">
         <div class="panel-head">
           <div><h2 class="panel-title">Donation pipeline</h2><p class="panel-sub">Meals moving from donors to charities.</p></div>
           <a href="charity.html" class="btn small" data-role-link="charity">Open charity desk</a>
@@ -250,7 +263,7 @@
         </div>
       </section>
 
-      <section class="panel">
+      <section class="panel" id="inquiries-section">
         <div class="panel-head">
           <div><h2 class="panel-title">Contact inquiries</h2><p class="panel-sub">Messages sent from the Contact page, including Charity, Business, Corporate, and Individual inquiries.</p></div>
           <span class="tag" id="inquiries-count">0 new</span>
@@ -310,6 +323,59 @@
       <div class="dialog-foot">
         <button class="btn" type="button" id="extend-grace-cancel">Cancel</button>
         <button class="btn solid" type="submit" id="extend-grace-submit">Extend grace</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog-box" id="add-charity-dialog" aria-labelledby="add-charity-title">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">CHARITY DIRECTORY</p>
+        <h2 id="add-charity-title">Add new charity</h2>
+      </div>
+      <button class="btn" type="button" id="add-charity-close">Close</button>
+    </div>
+    <form id="add-charity-form">
+      <div class="dialog-body">
+        <p class="panel-sub" style="margin-bottom:16px">Register a charity organization in Supabase. Verified charities become immediately available for donations and area recommendations.</p>
+        <div class="charity-form-grid">
+          <div class="field">
+            <label for="charity-name">Charity name *</label>
+            <input id="charity-name" type="text" required minlength="2" maxlength="120" placeholder="e.g. Egyptian Food Bank — Ismailia">
+          </div>
+          <div class="field">
+            <label for="charity-city">City / Area *</label>
+            <input id="charity-city" type="text" list="charity-city-list" required minlength="2" maxlength="80" placeholder="e.g. Cairo, Giza, Alexandria, Ismailia">
+            <datalist id="charity-city-list"></datalist>
+          </div>
+          <div class="field">
+            <label for="charity-reg">Registration number (optional)</label>
+            <input id="charity-reg" type="text" maxlength="80" placeholder="e.g. NGO-2026-104">
+          </div>
+          <div class="field">
+            <label for="charity-owner-email">Owner account email (optional)</label>
+            <input id="charity-owner-email" type="email" maxlength="120" placeholder="charity@example.org">
+            <span class="field-hint">Links an existing Wafra user to this charity and grants Charity Desk access.</span>
+          </div>
+          <div class="field full">
+            <label for="charity-address">Street address (optional)</label>
+            <input id="charity-address" type="text" maxlength="200" placeholder="e.g. 15 El-Thawra St, Ismailia">
+          </div>
+          <div class="field full">
+            <label for="charity-desc">Mission / description (optional)</label>
+            <textarea id="charity-desc" rows="3" maxlength="500" placeholder="Brief overview of beneficiaries served and coverage area…"></textarea>
+          </div>
+          <div class="field full" style="margin-bottom:0">
+            <label class="stock-toggle">
+              <input id="charity-verified" type="checkbox" checked>
+              Approve &amp; verify charity immediately
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button class="btn" type="button" id="add-charity-cancel">Cancel</button>
+        <button class="btn solid" type="submit" id="add-charity-submit">Create charity</button>
       </div>
     </form>
   </dialog>
@@ -1386,11 +1452,89 @@
           return;
         }
 
+        if (event.target.closest("#open-add-charity-btn") || event.target.closest("[data-open-add-charity]")) {
+          openAddCharityDialog();
+          return;
+        }
+
+        if (event.target.closest("#add-charity-close") || event.target.closest("#add-charity-cancel")) {
+          var acDlg = document.getElementById("add-charity-dialog");
+          if (acDlg && acDlg.open) acDlg.close();
+          return;
+        }
+
         if (event.target.closest("#refresh-btn")) {
           await load();
           renderAll();
           A.toast("Dashboard refreshed from Supabase.");
         }
+      });
+
+      function openAddCharityDialog() {
+        var dlg = document.getElementById("add-charity-dialog");
+        var form = document.getElementById("add-charity-form");
+        var dl = document.getElementById("charity-city-list");
+        if (form) form.reset();
+        var ver = document.getElementById("charity-verified");
+        if (ver) ver.checked = true;
+        if (dl) {
+          dl.innerHTML = availableLocations().map(function (loc) {
+            return '<option value="' + A.esc(loc) + '"></option>';
+          }).join("");
+        }
+        if (dlg && typeof dlg.showModal === "function") dlg.showModal();
+        else if (dlg) dlg.setAttribute("open", "");
+        var nameInput = document.getElementById("charity-name");
+        if (nameInput) nameInput.focus();
+      }
+
+      document.getElementById("add-charity-form").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        var name = document.getElementById("charity-name").value.trim();
+        var city = document.getElementById("charity-city").value.trim();
+        var reg = document.getElementById("charity-reg").value.trim();
+        var address = document.getElementById("charity-address").value.trim();
+        var desc = document.getElementById("charity-desc").value.trim();
+        var ownerEmail = document.getElementById("charity-owner-email").value.trim();
+        var isVerified = document.getElementById("charity-verified").checked;
+
+        if (name.length < 2 || city.length < 2) {
+          A.toast("Please enter both a charity name and city.", "error");
+          return;
+        }
+
+        var submitBtn = document.getElementById("add-charity-submit");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Creating…";
+
+        var res = await A.callRpc("wafra_admin_create_charity", {
+          p_name: name,
+          p_city: city,
+          p_address: address || null,
+          p_registration_number: reg || null,
+          p_description: desc || null,
+          p_owner_email: ownerEmail || null,
+          p_is_verified: isVerified
+        });
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Create charity";
+
+        if (!res.ok) {
+          var msg = (res.error && res.error.message) ? res.error.message : "Could not create charity.";
+          if (/wafra_admin_create_charity/i.test(msg) && /not find|does not exist/i.test(msg)) {
+            A.toast("Run migration 20261205000000_admin_create_charity.sql in Supabase SQL Editor first.", "error");
+          } else {
+            A.reportError(res.error, "Add charity");
+          }
+          return;
+        }
+
+        var dlg = document.getElementById("add-charity-dialog");
+        if (dlg && dlg.open) dlg.close();
+        A.toast("Charity \"" + name + "\" added" + (isVerified ? " and verified." : " (pending approval)."));
+        await load();
+        renderAll();
       });
 
       document.getElementById("extend-grace-form").addEventListener("submit", async function (event) {

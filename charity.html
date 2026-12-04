@@ -35,6 +35,12 @@
         </div>
       </section>
 
+      <nav class="dash-quicknav" aria-label="Jump to charity desk section">
+        <a href="#donations-panel">Donations</a>
+        <a href="#delivery-section">Confirm Delivery</a>
+        <a href="#charity-profile-section">Charity Profile</a>
+      </nav>
+
       <div class="mode-banner" id="mode-banner" hidden></div>
 
       <section class="kpi-grid" id="kpi-grid" aria-label="Charity key figures"></section>
@@ -52,7 +58,7 @@
         </div>
       </section>
 
-      <section class="panel" id="open-pool-panel" style="margin-bottom:22px" hidden>
+      <section class="panel" id="donations-panel" style="margin-bottom:22px">
         <div class="panel-head">
           <div><h2 class="panel-title">Donations</h2><p class="panel-sub">New requests appear at the top with the donor and pickup details.</p></div>
           <span class="tag" id="new-count">0 new</span>
@@ -74,7 +80,7 @@
       </section>
 
       <div class="split">
-        <aside class="panel">
+        <aside class="panel" id="delivery-section">
           <div class="panel-head"><div><h2 class="panel-title">Confirm a delivery</h2><p class="panel-sub">Complete the handover for a picked-up donation.</p></div></div>
           <div class="panel-body">
             <form id="delivery-form">
@@ -97,7 +103,7 @@
           <div class="panel-body"><div class="activity-list" id="activity-list"></div></div>
         </aside>
 
-        <section class="panel">
+        <section class="panel" id="charity-profile-section">
           <div class="panel-head"><div><h2 class="panel-title">Charity profile</h2><p class="panel-sub">Account details loaded from your Supabase charity record.</p></div></div>
           <div class="panel-body" id="charity-profile"></div>
           <div class="panel-head"><div><h2 class="panel-title">Distribution progress</h2><p class="panel-sub">How received donations are moving to beneficiaries.</p></div></div>
