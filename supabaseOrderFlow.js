@@ -36,11 +36,14 @@
     if (low.includes("not taking orders right now")) {
       return "This business is not taking orders right now. Please remove its items from your cart or choose another business.";
     }
+    if (low.includes("please sign in")) {
+      return "Please sign in before placing an order.";
+    }
     if (low.includes("row-level security") || low.includes("42501") || low.includes("customer account")) {
       return "Orders can only be placed using an active customer account. Please sign in as a customer.";
     }
     if (low.includes("menu item not found") || low.includes("no longer available")) {
-      return "One or more meals in your cart are no longer available. Please review your cart at Checkout.";
+      return "One or more meals in your cart are no longer available. Please remove them from your cart and try again.";
     }
     if (low.includes("does not belong to this order")) {
       return "Your cart items could not be matched to the business. Please refresh your cart at Checkout.";
@@ -51,7 +54,10 @@
     if (low.includes("failed to fetch") || low.includes("networkerror")) {
       return "Network error while saving your order. Please check your connection and try again.";
     }
-    return raw || "Could not complete your order right now. Please try again.";
+    if (low.includes("verify live menu")) {
+      return "We could not verify live menu availability right now. Please try again in a moment.";
+    }
+    return "We could not complete your order right now. Please review your cart and try again.";
   }
 
   /* Fetches live available items from Supabase and enriches cart items

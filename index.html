@@ -984,6 +984,7 @@
     }
   </style>
   <link rel="stylesheet" href="assets/site-chrome.css">
+  <link rel="stylesheet" href="publicMenu.css">
 </head>
 
 <body>
@@ -1311,9 +1312,11 @@
       var photo = item.imageUrl || "assets/images/food-donation-home.webp";
       var sub = item.city ? item.business + " · " + item.city : item.business;
       var searchHref = "explore-meals.html?search=" + encodeURIComponent(item.name);
+      var proBadgeHtml = item.isPro ? '<span class="pro-badge-photo" aria-label="Pro partner">Pro</span>' : '';
 
       card.innerHTML =
         '<div class="meal-media">' +
+        proBadgeHtml +
         '<img src="' + esc(photo) + '" alt="' + esc(item.name) + '" width="320" height="200" loading="lazy">' +
         '<button type="button" class="meal-heart heart-toggle" aria-pressed="false" aria-label="Save ' + esc(item.name) + '">' +
         '<svg class="heart-svg" viewBox="0 0 24 24" aria-hidden="true">' +
@@ -1322,7 +1325,7 @@
         '</svg></button></div>' +
         '<div class="meal-body">' +
         '<h3>' + esc(item.name) + '</h3>' +
-        '<p class="meal-sub">' + esc(sub) + '</p>' +
+        '<p class="meal-sub">' + esc(sub) + (item.isPro ? ' <span class="pro-badge" style="margin-left:4px">Pro</span>' : '') + '</p>' +
         '<p class="meal-price"><strong>' + esc(item.priceLabel) + '</strong></p>' +
         '<a href="' + searchHref + '" class="btn btn-dark meal-order">Order Now</a>' +
         '</div>';

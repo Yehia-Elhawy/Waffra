@@ -696,7 +696,16 @@
       heroInput.value = "";
       if (selectedPartner) {
         if (mealsEyebrow) mealsEyebrow.textContent = "Business Menu";
-        if (mealsTitle) mealsTitle.textContent = "Menu — " + selectedPartner.businessName;
+        if (mealsTitle) {
+          mealsTitle.textContent = "Menu — " + selectedPartner.businessName;
+          if (selectedPartner.isPro) {
+            const pill = document.createElement("span");
+            pill.className = "pro-badge";
+            pill.style.marginLeft = "10px";
+            pill.textContent = "Pro";
+            mealsTitle.appendChild(pill);
+          }
+        }
         if (mealsSub) {
           const loc = selectedPartner.city ? " · " + selectedPartner.city : "";
           mealsSub.textContent = "Showing all " + selectedPartner.availableCount + " available meal" + (selectedPartner.availableCount === 1 ? "" : "s") + " from " + selectedPartner.businessName + loc + ".";
@@ -832,19 +841,32 @@
       };
     }
 
+    let liveAvailableMenuIds = null;
+
+    function isCartItemUnavailable(item) {
+      if (!liveAvailableMenuIds) return false;
+      const mid = item.menuItemId || (String(item.id || "").match(/^live-(\d+)$/) ? Number(String(item.id).match(/^live-(\d+)$/)[1]) : null);
+      if (mid) return !liveAvailableMenuIds.has(String(mid));
+      return false;
+    }
+
     function renderCart() {
       cartItemsBox.innerHTML = "";
 
       let count = 0;
       let buyTotal = 0;
       let donateTotal = 0;
+      let anyUnavailable = false;
 
       cart.forEach(function (item) {
         count += item.qty;
         if (item.mode === "donate") donateTotal += item.price * item.qty;
         else buyTotal += item.price * item.qty;
 
-        const row = make("div", "cart-item");
+        const unavailable = isCartItemUnavailable(item);
+        if (unavailable) anyUnavailable = true;
+
+        const row = make("div", "cart-item" + (unavailable ? " is-unavailable" : ""));
 
         const photo = make("div", "cart-item-photo");
         if (item.img) {
@@ -862,6 +884,9 @@
         const info = make("div", "cart-item-info");
         info.appendChild(make("h3", "", item.name));
         info.appendChild(make("span", "from", item.from));
+        if (unavailable) {
+          info.appendChild(make("span", "cart-item-unavail", "This business is not taking orders right now. Please remove this item."));
+        }
         if (item.description) info.appendChild(make("span", "opts", item.description));
         if (item.itemDetail) info.appendChild(make("span", "unit", item.itemDetail));
         if (item.details) info.appendChild(make("span", "opts", item.details));
@@ -931,7 +956,8 @@
 
       document.getElementById("cart-count-label").textContent = count > 0 ? "(" + count + ")" : "";
       document.getElementById("cart-subtotal").textContent = money(buyTotal + donateTotal);
-      cartCheckout.disabled = cart.length === 0;
+      cartCheckout.disabled = cart.length === 0 || anyUnavailable;
+      cartCheckout.textContent = anyUnavailable ? "Remove unavailable items to checkout" : "Proceed to Checkout →";
     }
 
     /* same meal + same choices + same mode = one line (quantity goes up) */
@@ -1057,17 +1083,19 @@
           livePartners.forEach(function (partner) {
             var card = document.createElement("a");
             card.href = "#meals";
-            card.className = "restaurant-card";
+            card.className = "restaurant-card" + (partner.isPro ? " is-pro-card" : "");
             card.dataset.partnerId = String(partner.id);
-            card.dataset.search = (partner.businessName + " " + partner.businessType + " " + partner.businessCategory + " " + partner.city).toLowerCase();
+            card.dataset.pro = partner.isPro ? "1" : "0";
+            card.dataset.search = (partner.businessName + " " + partner.businessType + " " + partner.businessCategory + " " + partner.city + (partner.isPro ? " pro" : "")).toLowerCase();
             var logoHtml = partner.logoUrl
               ? '<img src="' + esc(partner.logoUrl) + '" alt="' + esc(partner.businessName) + '" loading="lazy">'
               : '<span class="logo-initials" aria-hidden="true">' + esc(partnerInitials(partner.businessName)) + "</span>";
             var subParts = [partner.businessType || partner.businessCategory || "Partner", partner.city, partner.availableCount + " meal" + (partner.availableCount === 1 ? "" : "s")].filter(Boolean);
+            var proPill = partner.isPro ? '<span class="pro-badge" aria-label="Pro partner">Pro</span>' : '';
 
             card.innerHTML =
               '<div class="restaurant-logo"><div class="logo-circle">' + logoHtml + '</div></div>' +
-              '<div class="restaurant-info"><div><h3>' + esc(partner.businessName) + '</h3><span class="type">' + esc(subParts.join(" · ")) + '</span></div><span class="arrow-btn">→</span></div>';
+              '<div class="restaurant-info"><div><div class="biz-title-row"><h3>' + esc(partner.businessName) + '</h3>' + proPill + '</div><span class="type">' + esc(subParts.join(" · ")) + '</span></div><span class="arrow-btn">→</span></div>';
 
             card.addEventListener("click", function (event) {
               event.preventDefault();
@@ -1079,6 +1107,9 @@
           restGrid.appendChild(restFrag);
         }
       }
+
+      liveAvailableMenuIds = new Set(liveItems.map(function (it) { return String(it.id); }));
+      renderCart();
 
       if (!liveItems.length) {
         if (feedEmpty) feedEmpty.style.display = "block";
@@ -1099,15 +1130,17 @@
         card.dataset.menuItemId = String(item.id || "");
         card.dataset.partnerId = String(item.partnerId || "");
         card.dataset.city = item.city || "";
-        card.dataset.search = (item.name + " " + item.business + " " + item.city + " " + item.description).toLowerCase();
+        card.dataset.pro = item.isPro ? "1" : "0";
+        card.dataset.search = (item.name + " " + item.business + " " + item.city + " " + item.description + (item.isPro ? " pro" : "")).toLowerCase();
         var photo = item.imageUrl || "assets/images/food-donation-home.webp";
         var from = item.city ? item.business + " · " + item.city : item.business;
         var description = item.description
           ? '<p class="live-desc">' + esc(item.description) + "</p>"
           : "";
+        var proPhotoBadge = item.isPro ? '<span class="pro-badge-photo" aria-label="Pro partner">Pro</span>' : '';
 
         card.innerHTML =
-          '<div class="meal-photo"><img src="' + esc(photo) + '" alt="' + esc(item.name) + '" loading="lazy">' +
+          '<div class="meal-photo">' + proPhotoBadge + '<img src="' + esc(photo) + '" alt="' + esc(item.name) + '" loading="lazy">' +
           '<button class="fav-btn" type="button" aria-label="Save ' + esc(item.name) + '" aria-pressed="false">' +
           '<svg viewBox="0 0 24 24"><path d="' + heartPath + '"/></svg></button></div>' +
           '<div class="meal-body"><h3>' + esc(item.name) + '</h3>' +
