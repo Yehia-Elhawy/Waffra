@@ -47,6 +47,7 @@
           <p>Verify new partners and charities, watch live order and donation activity, and keep the platform running smoothly.</p>
         </div>
         <div class="hero-actions">
+          <a class="btn" href="#subscriptions-desk">Subscriptions</a>
           <a class="btn solid" href="business-admin.html" data-role-link="partner">Business desk →</a>
           <a class="btn" href="charity.html" data-role-link="charity">Charity desk →</a>
           <button class="btn" type="button" id="refresh-btn">Refresh data</button>
@@ -110,6 +111,101 @@
           <table>
             <thead><tr><th>Payment</th><th>Order</th><th>Customer</th><th>Amount</th><th>Status</th><th>Paid at</th><th>Action</th></tr></thead>
             <tbody id="payments-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           SUBSCRIPTIONS DESK (Admin only)
+           =============================================================== -->
+      <div class="sub-desk-bar" id="subscriptions-desk">
+        <div>
+          <p class="eyebrow">SUBSCRIPTIONS DESK</p>
+          <h2>Business subscriptions &amp; Pro review</h2>
+        </div>
+        <div class="actions">
+          <span class="tag" id="sub-desk-summary">0 active · 0 grace · 0 suspended</span>
+          <button class="btn solid" type="button" id="run-sub-jobs-btn">Run checks now</button>
+        </div>
+      </div>
+
+      <section class="panel" style="margin-bottom:22px" id="sub-payments-panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Subscription payments</h2>
+            <p class="panel-sub">Confirm or reject first-time demo card subscription payments, and inspect full billing history &amp; automatic renewals.</p>
+          </div>
+          <span class="tag warn" id="sub-pending-count">0 pending</span>
+        </div>
+        <div class="sub-subhead">
+          <h3>Pending payments queue</h3>
+          <span class="muted" style="font-size:12px">Admin confirms initial demo card payments</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Payment</th><th>Business</th><th>Plan</th><th>Amount &amp; discount</th><th>Card</th><th>Submitted</th><th>Action</th></tr></thead>
+            <tbody id="sub-pending-body"></tbody>
+          </table>
+        </div>
+        <div class="sub-subhead">
+          <h3>History &amp; renewal log</h3>
+          <div class="actions" role="group" aria-label="Filter subscription payment history">
+            <button class="filter-btn active" type="button" data-sub-pay-filter="all">All history</button>
+            <button class="filter-btn" type="button" data-sub-pay-filter="renewal">Renewal log</button>
+            <button class="filter-btn" type="button" data-sub-pay-filter="initial">Initial payments</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Payment</th><th>Business</th><th>Plan</th><th>Kind</th><th>Amount</th><th>Card</th><th>Status</th><th>Date / Period</th></tr></thead>
+            <tbody id="sub-history-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-bottom:22px" id="sub-pro-apps-panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Pro applications</h2>
+            <p class="panel-sub">Review business requests for Plus / Pro access and track social media campaigns for approved partners.</p>
+          </div>
+          <span class="tag" id="pro-apps-count">0 pending</span>
+        </div>
+        <div class="toolbar" role="group" aria-label="Filter Pro applications">
+          <button class="filter-btn active" type="button" data-pro-filter="all">All</button>
+          <button class="filter-btn" type="button" data-pro-filter="pending">Pending</button>
+          <button class="filter-btn" type="button" data-pro-filter="approved">Approved</button>
+          <button class="filter-btn" type="button" data-pro-filter="rejected">Rejected</button>
+          <button class="filter-btn" type="button" data-pro-filter="withdrawn">Withdrawn</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Business</th><th>Message</th><th>Surplus (3 mo)</th><th>Delivered meals</th><th>Completed orders</th><th>Status</th><th>Action / Campaign</th></tr></thead>
+            <tbody id="pro-apps-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-bottom:22px" id="sub-businesses-panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Businesses subscriptions</h2>
+            <p class="panel-sub">Monitor trial usage, active periods, grace windows, and extend grace for any business.</p>
+          </div>
+          <span class="tag" id="sub-biz-count">0 businesses</span>
+        </div>
+        <div class="toolbar" role="group" aria-label="Filter businesses by subscription status">
+          <button class="filter-btn active" type="button" data-sub-biz-filter="all">All</button>
+          <button class="filter-btn" type="button" data-sub-biz-filter="trial">Trial</button>
+          <button class="filter-btn" type="button" data-sub-biz-filter="grace">Grace</button>
+          <button class="filter-btn" type="button" data-sub-biz-filter="suspended">Suspended</button>
+          <button class="filter-btn" type="button" data-sub-biz-filter="active">Active</button>
+          <button class="filter-btn" type="button" data-sub-biz-filter="pro">Pro</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Business</th><th>Status</th><th>Plan</th><th>Usage</th><th>Period end</th><th>Grace end</th><th>Pro</th><th>Action</th></tr></thead>
+            <tbody id="sub-biz-body"></tbody>
           </table>
         </div>
       </section>
@@ -191,6 +287,33 @@
     </div>
   </dialog>
 
+  <dialog class="dialog-box" id="extend-grace-dialog" aria-labelledby="extend-grace-title">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">ADMIN OVERRIDE</p>
+        <h2 id="extend-grace-title">Extend grace period</h2>
+      </div>
+      <button class="btn" type="button" id="extend-grace-close">Close</button>
+    </div>
+    <form id="extend-grace-form">
+      <div class="dialog-body">
+        <p class="panel-sub" id="extend-grace-sub" style="margin-bottom:16px">Move a grace or suspended business to grace with additional days.</p>
+        <div class="field">
+          <label for="extend-grace-days">Days to add (1–365) *</label>
+          <input id="extend-grace-days" type="number" min="1" max="365" step="1" value="7" required>
+        </div>
+        <div class="field">
+          <label for="extend-grace-note">Admin note (optional)</label>
+          <textarea id="extend-grace-note" rows="3" maxlength="300" placeholder="Reason for grace extension…"></textarea>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button class="btn" type="button" id="extend-grace-cancel">Cancel</button>
+        <button class="btn solid" type="submit" id="extend-grace-submit">Extend grace</button>
+      </div>
+    </form>
+  </dialog>
+
   <div id="site-footer"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -213,9 +336,17 @@
       var payments = [];
       var inquiries = [];
       var recommendedCharities = [];
+      var subPlans = [];
+      var businessSubs = [];
+      var subPayments = [];
+      var proApps = [];
       var directory = {};
       var filter = "all";
       var inquiryFilter = "all";
+      var subPayFilter = "all";
+      var proFilter = "all";
+      var subBizFilter = "all";
+      var extendGracePartnerId = null;
       var lastSync = null;
 
       function byId(rows, id) {
@@ -251,11 +382,15 @@
           A.fetchRows("users", "id,name,email,role,phone,created_at,is_active"),
           A.fetchRows("menu_items", "id,partner_id,name,price,stock_quantity,is_available"),
           A.fetchRows("orders", "id,customer_id,partner_id,order_type,status,total_amount,created_at,payments(status,amount),order_items(quantity,unit_price,menu_item_id)"),
-          A.fetchRows("donations", "id,donor_user_id,donor_type,partner_id,charity_id,status,created_at,donation_items(quantity,menu_item_id)"),
+          A.fetchRows("donations", "id,donor_user_id,donor_type,partner_id,charity_id,order_id,forwarded_from_id,status,created_at,donation_items(quantity,menu_item_id)"),
           A.fetchRows("deliveries", "id,donation_id,charity_id,beneficiaries_count,proof_image_url,delivered_at"),
           A.fetchRows("payments", "id,order_id,method,amount,status,paid_at,transaction_ref,idempotency_key"),
           A.fetchRows("contact_inquiries", "id,inquiry_type,full_name,email,phone,subject,message,status,created_at"),
-          A.callRpc("wafra_get_recommended_charities")
+          A.callRpc("wafra_get_recommended_charities"),
+          A.fetchRows("subscription_plans", "code,tier,period,price_egp,is_active"),
+          A.fetchRows("business_subscriptions", "partner_id,status,plan_code,counting_from,ceiling_reached_at,grace_ends_at,current_period_start,current_period_end,auto_renew,card_brand,card_last4,card_exp_month,card_exp_year,pro_discount_percent,created_at,updated_at"),
+          A.fetchRows("subscription_payments", "id,partner_id,plan_code,kind,base_price_egp,discount_percent,amount_egp,status,method,card_brand,card_last4,card_exp_month,card_exp_year,period_start,period_end,confirmed_by,confirmed_at,note,requested_auto_renew,created_at"),
+          A.fetchRows("pro_applications", "id,partner_id,status,message,surplus_meals_3m,reviewed_by,reviewed_at,review_note,campaign_status,created_at")
         ]);
 
         results.forEach(function (result, index) {
@@ -273,6 +408,10 @@
         payments = results[8].rows;
         inquiries = results[9].rows;
         recommendedCharities = (results[10] && results[10].ok && Array.isArray(results[10].data)) ? results[10].data : [];
+        subPlans = (results[11] && results[11].rows) || [];
+        businessSubs = (results[12] && results[12].rows) || [];
+        subPayments = (results[13] && results[13].rows) || [];
+        proApps = (results[14] && results[14].rows) || [];
 
         var ids = [];
         orders.forEach(function (row) { ids.push(row.customer_id); });
@@ -678,11 +817,306 @@
         renderAll();
       }
 
+      /* ===============================================================
+         SUBSCRIPTIONS DESK (Batch D)
+         =============================================================== */
+
+      function subPlanByCode(code) {
+        return subPlans.find(function (p) { return p.code === code; }) || null;
+      }
+
+      function subPlanLabel(code) {
+        var map = {
+          normal_monthly: "Normal · Monthly",
+          normal_yearly: "Normal · Yearly",
+          pro_monthly: "Plus / Pro · Monthly",
+          pro_yearly: "Plus / Pro · Yearly"
+        };
+        if (!code) return "Free Trial";
+        return map[code] || code;
+      }
+
+      function partnerName(pid) {
+        var p = byId(partners, pid);
+        return (p && p.business_name) || ("Partner #" + pid);
+      }
+
+      function latestDeliveredAtByDonation() {
+        var map = {};
+        deliveries.forEach(function (del) {
+          var key = String(del.donation_id);
+          var ts = del.delivered_at ? new Date(del.delivered_at).getTime() : 0;
+          if (!map[key] || ts > map[key]) map[key] = ts;
+        });
+        return map;
+      }
+
+      function partnerMetrics(partnerId, sub) {
+        var countingFromMs = (sub && sub.counting_from) ? new Date(sub.counting_from).getTime() : 0;
+        var paidStatuses = ["confirmed", "preparing", "ready", "completed"];
+        var paidOrders = 0;
+        var paidSales = 0;
+        var completedOrders = 0;
+
+        orders.forEach(function (o) {
+          if (String(o.partner_id) !== String(partnerId)) return;
+          if (o.status === "completed") completedOrders += 1;
+          if (paidStatuses.indexOf(o.status) !== -1) {
+            var createdMs = o.created_at ? new Date(o.created_at).getTime() : 0;
+            if (!countingFromMs || createdMs >= countingFromMs) {
+              paidOrders += 1;
+              paidSales += Number(o.total_amount || 0);
+            }
+          }
+        });
+
+        var delMap = latestDeliveredAtByDonation();
+        var threeMonthsAgo = new Date();
+        threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
+        var cutoffMs = threeMonthsAgo.getTime();
+        var surplus3m = 0;
+        var deliveredAll = 0;
+
+        donations.forEach(function (d) {
+          if (String(d.partner_id) !== String(partnerId)) return;
+          if (d.donor_type !== "partner" || d.order_id != null || d.forwarded_from_id != null) return;
+          if (d.status !== "delivered") return;
+          var qty = (d.donation_items || []).reduce(function (s, it) { return s + Number(it.quantity || 0); }, 0);
+          deliveredAll += qty;
+          var delTs = delMap[String(d.id)] || 0;
+          if (delTs >= cutoffMs) surplus3m += qty;
+        });
+
+        return {
+          paidOrders: paidOrders,
+          paidSales: paidSales,
+          completedOrders: completedOrders,
+          surplus3m: surplus3m,
+          deliveredAll: deliveredAll
+        };
+      }
+
+      function renderSubPayments() {
+        var pendingBody = document.getElementById("sub-pending-body");
+        var historyBody = document.getElementById("sub-history-body");
+        var pendingCountEl = document.getElementById("sub-pending-count");
+        if (!pendingBody || !historyBody) return;
+
+        var sorted = subPayments.slice().sort(function (a, b) {
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+        });
+
+        var pendingRows = sorted.filter(function (p) { return p.status === "pending"; });
+        if (pendingCountEl) pendingCountEl.textContent = pendingRows.length + " pending";
+
+        if (!pendingRows.length) {
+          pendingBody.innerHTML = A.emptyRow(7, "No pending subscription payments awaiting confirmation.");
+        } else {
+          pendingBody.innerHTML = pendingRows.map(function (p) {
+            var discText = Number(p.discount_percent || 0) > 0
+              ? (Number(p.discount_percent) + "% off (base " + A.money(p.base_price_egp) + ")")
+              : "No discount";
+            var cardText = p.card_last4
+              ? (A.esc(p.card_brand || "Card") + " •••• " + A.esc(p.card_last4) +
+                 (p.card_exp_month && p.card_exp_year ? '<span class="cell-sub">Exp ' + String(p.card_exp_month).padStart(2, "0") + "/" + p.card_exp_year + (p.requested_auto_renew ? " · Auto-renew" : "") + "</span>" : ""))
+              : "—";
+            return '<tr>' +
+              '<td class="cell-title">SP-' + String(p.id).padStart(4, "0") + '</td>' +
+              '<td><span class="cell-title">' + A.esc(partnerName(p.partner_id)) + '</span></td>' +
+              '<td>' + A.esc(subPlanLabel(p.plan_code)) + '</td>' +
+              '<td><strong>' + A.money(p.amount_egp) + '</strong><span class="cell-sub">' + A.esc(discText) + '</span></td>' +
+              '<td>' + cardText + '</td>' +
+              '<td>' + A.esc(A.timeAgo(p.created_at)) + '</td>' +
+              '<td><div class="actions">' +
+                '<input class="inline-note-input" type="text" maxlength="200" placeholder="Optional note…" data-sub-pay-note="' + p.id + '" aria-label="Note for payment SP-' + p.id + '">' +
+                '<button class="btn small solid" type="button" data-sub-pay-decision="approve" data-id="' + p.id + '">Confirm</button>' +
+                '<button class="btn small danger" type="button" data-sub-pay-decision="reject" data-id="' + p.id + '">Reject</button>' +
+              '</div></td>' +
+            '</tr>';
+          }).join("");
+        }
+
+        var historyRows = sorted.filter(function (p) {
+          if (subPayFilter === "renewal") return p.kind === "renewal";
+          if (subPayFilter === "initial") return p.kind === "initial";
+          return true;
+        });
+
+        if (!historyRows.length) {
+          historyBody.innerHTML = A.emptyRow(8, subPayFilter === "renewal" ? "No automatic renewals logged yet." : "No subscription payment history yet.");
+        } else {
+          historyBody.innerHTML = historyRows.map(function (p) {
+            var kindBadge = p.kind === "renewal"
+              ? '<span class="badge running">Auto renewal</span><span class="cell-sub">' + A.esc(p.method || "card_demo_auto") + '</span>'
+              : '<span class="badge open">Initial</span><span class="cell-sub">' + A.esc(p.method || "card_demo") + '</span>';
+            var cardText = p.card_last4 ? (A.esc(p.card_brand || "Card") + " •••• " + A.esc(p.card_last4)) : "—";
+            var periodSub = (p.period_start && p.period_end)
+              ? (A.dateLabel(p.period_start) + " → " + A.dateLabel(p.period_end))
+              : (p.note || "—");
+            return '<tr>' +
+              '<td class="cell-title">SP-' + String(p.id).padStart(4, "0") + '</td>' +
+              '<td>' + A.esc(partnerName(p.partner_id)) + '</td>' +
+              '<td>' + A.esc(subPlanLabel(p.plan_code)) + (Number(p.discount_percent || 0) > 0 ? '<span class="cell-sub">' + Number(p.discount_percent) + '% discount</span>' : '') + '</td>' +
+              '<td>' + kindBadge + '</td>' +
+              '<td><strong>' + A.money(p.amount_egp) + '</strong></td>' +
+              '<td>' + cardText + '</td>' +
+              '<td>' + A.badge(p.status) + '</td>' +
+              '<td>' + A.esc(A.dateLabel(p.confirmed_at || p.created_at)) + '<span class="cell-sub">' + A.esc(periodSub) + '</span></td>' +
+            '</tr>';
+          }).join("");
+        }
+      }
+
+      function renderProApps() {
+        var body = document.getElementById("pro-apps-body");
+        var countEl = document.getElementById("pro-apps-count");
+        if (!body) return;
+
+        var pendingCount = proApps.filter(function (a) { return a.status === "pending"; }).length;
+        if (countEl) countEl.textContent = pendingCount + " pending";
+
+        var sorted = proApps.slice().sort(function (a, b) {
+          var aPend = a.status === "pending" ? 1 : 0;
+          var bPend = b.status === "pending" ? 1 : 0;
+          if (aPend !== bPend) return bPend - aPend;
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+        }).filter(function (a) {
+          return proFilter === "all" || a.status === proFilter;
+        });
+
+        if (!sorted.length) {
+          body.innerHTML = A.emptyRow(7, "No Pro applications in this view.");
+          return;
+        }
+
+        body.innerHTML = sorted.map(function (app) {
+          var p = byId(partners, app.partner_id);
+          var sub = businessSubs.find(function (s) { return String(s.partner_id) === String(app.partner_id); }) || null;
+          var m = partnerMetrics(app.partner_id, sub);
+          var actionCell = "";
+          if (app.status === "pending") {
+            actionCell = '<div class="actions">' +
+              '<input class="inline-note-input" type="text" maxlength="250" placeholder="Review note…" data-pro-note="' + app.id + '" aria-label="Review note for Pro application #' + app.id + '">' +
+              '<button class="btn small solid" type="button" data-pro-decision="approve" data-id="' + app.id + '">Approve</button>' +
+              '<button class="btn small danger" type="button" data-pro-decision="reject" data-id="' + app.id + '">Reject</button>' +
+            '</div>';
+          } else if (app.status === "approved") {
+            var cs = app.campaign_status || "not_started";
+            actionCell = '<div class="assign-control">' +
+              '<select data-campaign-select="' + app.id + '" aria-label="Campaign status for ' + A.esc(partnerName(app.partner_id)) + '">' +
+                '<option value="not_started"' + (cs === "not_started" ? " selected" : "") + '>Not started</option>' +
+                '<option value="planned"' + (cs === "planned" ? " selected" : "") + '>Planned</option>' +
+                '<option value="running"' + (cs === "running" ? " selected" : "") + '>Running</option>' +
+                '<option value="done"' + (cs === "done" ? " selected" : "") + '>Done</option>' +
+              '</select>' +
+              '<button class="btn small solid" type="button" data-campaign-save="' + app.id + '">Save</button>' +
+            '</div>';
+          } else {
+            actionCell = '<span class="muted">' + A.esc(app.review_note || app.status) + '</span>';
+          }
+
+          return '<tr>' +
+            '<td><span class="cell-title">' + A.esc(partnerName(app.partner_id)) + '</span><span class="cell-sub">' + A.esc((p && p.city) || "—") + ' · ' + A.esc(A.dateLabel(app.created_at)) + '</span></td>' +
+            '<td>' + A.esc(app.message || "—") + (app.review_note && app.status !== "rejected" ? '<span class="cell-sub">Note: ' + A.esc(app.review_note) + '</span>' : '') + '</td>' +
+            '<td><strong>' + m.surplus3m + '</strong><span class="cell-sub">Snapshot: ' + Number(app.surplus_meals_3m || 0) + '</span></td>' +
+            '<td><strong>' + m.deliveredAll + '</strong></td>' +
+            '<td><strong>' + m.completedOrders + '</strong></td>' +
+            '<td>' + A.badge(app.status) + (app.status === "approved" ? '<span class="cell-sub">' + A.badge(app.campaign_status || "not_started") + '</span>' : '') + '</td>' +
+            '<td>' + actionCell + '</td>' +
+          '</tr>';
+        }).join("");
+      }
+
+      function renderSubBusinesses() {
+        var body = document.getElementById("sub-biz-body");
+        var countEl = document.getElementById("sub-biz-count");
+        var summaryEl = document.getElementById("sub-desk-summary");
+        if (!body) return;
+
+        var rows = partners.map(function (p) {
+          var sub = businessSubs.find(function (s) { return String(s.partner_id) === String(p.id); }) || null;
+          var plan = sub && subPlanByCode(sub.plan_code);
+          var isProActive = !!(sub && sub.status === "active" && plan && plan.tier === "pro");
+          var hasApprovedPro = proApps.some(function (a) { return String(a.partner_id) === String(p.id) && a.status === "approved"; });
+          var metrics = partnerMetrics(p.id, sub);
+          return {
+            partner: p,
+            sub: sub,
+            status: (sub && sub.status) || "trial",
+            planCode: (sub && sub.plan_code) || null,
+            isProActive: isProActive,
+            hasApprovedPro: hasApprovedPro,
+            metrics: metrics
+          };
+        });
+
+        var activeCnt = rows.filter(function (r) { return r.status === "active"; }).length;
+        var graceCnt = rows.filter(function (r) { return r.status === "grace"; }).length;
+        var suspCnt = rows.filter(function (r) { return r.status === "suspended"; }).length;
+        if (summaryEl) summaryEl.textContent = activeCnt + " active · " + graceCnt + " grace · " + suspCnt + " suspended";
+        if (countEl) countEl.textContent = rows.length + " business" + (rows.length === 1 ? "" : "es");
+
+        var filtered = rows.filter(function (r) {
+          if (subBizFilter === "all") return true;
+          if (subBizFilter === "pro") return r.isProActive;
+          return r.status === subBizFilter;
+        }).sort(function (a, b) {
+          var rank = { suspended: 0, grace: 1, active: 2, trial: 3 };
+          if ((rank[a.status] ?? 9) !== (rank[b.status] ?? 9)) return (rank[a.status] ?? 9) - (rank[b.status] ?? 9);
+          return String(a.partner.business_name || "").localeCompare(String(b.partner.business_name || ""));
+        });
+
+        if (!filtered.length) {
+          body.innerHTML = A.emptyRow(8, "No businesses match this subscription filter.");
+          return;
+        }
+
+        body.innerHTML = filtered.map(function (r) {
+          var sub = r.sub;
+          var graceDays = (sub && sub.grace_ends_at)
+            ? Math.max(0, Math.ceil((new Date(sub.grace_ends_at).getTime() - Date.now()) / 86400000))
+            : null;
+          var canExtend = r.status === "grace" || r.status === "suspended";
+          var proCell = r.isProActive
+            ? '<span class="badge pro">Pro</span>'
+            : (r.hasApprovedPro ? '<span class="badge approved">Approved</span>' : '<span class="muted">—</span>');
+          var planCell = A.esc(r.status === "trial" ? "Free Trial" : subPlanLabel(r.planCode)) +
+            (sub && sub.auto_renew ? '<span class="cell-sub">Auto-renew on</span>' : '');
+          var actionCell = canExtend
+            ? '<button class="btn small" type="button" data-extend-grace="' + r.partner.id + '">Extend grace</button>'
+            : '<span class="muted">—</span>';
+
+          return '<tr>' +
+            '<td><span class="cell-title">' + A.esc(r.partner.business_name || ("Partner #" + r.partner.id)) + '</span><span class="cell-sub">' + A.esc(r.partner.city || "—") + (r.partner.is_verified ? "" : " · Unverified") + '</span></td>' +
+            '<td>' + A.badge(r.status) + '</td>' +
+            '<td>' + planCell + '</td>' +
+            '<td><strong>' + r.metrics.paidOrders + ' / 50</strong><span class="cell-sub">' + A.money(r.metrics.paidSales) + ' / EGP 5,000</span></td>' +
+            '<td>' + (sub && sub.current_period_end ? A.esc(A.dateLabel(sub.current_period_end)) : "—") + '</td>' +
+            '<td>' + (sub && sub.grace_ends_at ? (A.esc(A.dateLabel(sub.grace_ends_at)) + (r.status === "grace" ? '<span class="cell-sub">' + graceDays + 'd left</span>' : '')) : "—") + '</td>' +
+            '<td>' + proCell + '</td>' +
+            '<td>' + actionCell + '</td>' +
+          '</tr>';
+        }).join("");
+      }
+
+      function openExtendGraceDialog(partnerId) {
+        extendGracePartnerId = Number(partnerId);
+        document.getElementById("extend-grace-title").textContent = "Extend grace — " + partnerName(extendGracePartnerId);
+        document.getElementById("extend-grace-days").value = "7";
+        document.getElementById("extend-grace-note").value = "";
+        var dlg = document.getElementById("extend-grace-dialog");
+        if (typeof dlg.showModal === "function") dlg.showModal();
+        else dlg.setAttribute("open", "");
+      }
+
       function renderAll() {
         renderKpis();
         renderVerifications();
         renderOrders();
         renderPayments();
+        renderSubPayments();
+        renderProApps();
+        renderSubBusinesses();
         renderRecommendations();
         renderDonations();
         renderInquiries();
@@ -691,6 +1125,134 @@
       }
 
       document.addEventListener("click", async function (event) {
+        if (event.target.closest("#run-sub-jobs-btn")) {
+          var jobBtn = event.target.closest("#run-sub-jobs-btn");
+          jobBtn.disabled = true;
+          jobBtn.textContent = "Running…";
+          var jobRes = await A.callRpc("wafra_admin_run_jobs");
+          jobBtn.disabled = false;
+          jobBtn.textContent = "Run checks now";
+          if (!jobRes.ok) {
+            A.reportError(jobRes.error, "Run subscription checks");
+            return;
+          }
+          var d = jobRes.data || {};
+          A.toast("Checks complete: " + (d.suspended || 0) + " suspended, " + (d.renewed || 0) + " renewed, " + (d.moved_to_grace || 0) + " moved to grace.");
+          await load();
+          renderAll();
+          return;
+        }
+
+        var subPayFilterBtn = event.target.closest("[data-sub-pay-filter]");
+        if (subPayFilterBtn) {
+          subPayFilter = subPayFilterBtn.getAttribute("data-sub-pay-filter");
+          document.querySelectorAll("[data-sub-pay-filter]").forEach(function (btn) {
+            btn.classList.toggle("active", btn === subPayFilterBtn);
+          });
+          renderSubPayments();
+          return;
+        }
+
+        var proFilterBtn = event.target.closest("[data-pro-filter]");
+        if (proFilterBtn) {
+          proFilter = proFilterBtn.getAttribute("data-pro-filter");
+          document.querySelectorAll("[data-pro-filter]").forEach(function (btn) {
+            btn.classList.toggle("active", btn === proFilterBtn);
+          });
+          renderProApps();
+          return;
+        }
+
+        var subBizFilterBtn = event.target.closest("[data-sub-biz-filter]");
+        if (subBizFilterBtn) {
+          subBizFilter = subBizFilterBtn.getAttribute("data-sub-biz-filter");
+          document.querySelectorAll("[data-sub-biz-filter]").forEach(function (btn) {
+            btn.classList.toggle("active", btn === subBizFilterBtn);
+          });
+          renderSubBusinesses();
+          return;
+        }
+
+        var subPayBtn = event.target.closest("[data-sub-pay-decision]");
+        if (subPayBtn) {
+          var spId = Number(subPayBtn.getAttribute("data-id"));
+          var spApprove = subPayBtn.getAttribute("data-sub-pay-decision") === "approve";
+          var spNoteInput = document.querySelector('[data-sub-pay-note="' + spId + '"]');
+          var spNote = spNoteInput ? spNoteInput.value.trim() : "";
+          subPayBtn.disabled = true;
+          var spRes = await A.callRpc("wafra_confirm_subscription_payment", {
+            p_payment_id: spId,
+            p_approve: spApprove,
+            p_note: spNote || null
+          });
+          if (!spRes.ok) {
+            A.reportError(spRes.error, "Subscription payment review");
+            subPayBtn.disabled = false;
+            return;
+          }
+          A.toast("Subscription payment SP-" + String(spId).padStart(4, "0") + (spApprove ? " confirmed." : " rejected."));
+          await load();
+          renderAll();
+          return;
+        }
+
+        var proDecBtn = event.target.closest("[data-pro-decision]");
+        if (proDecBtn) {
+          var appId = Number(proDecBtn.getAttribute("data-id"));
+          var appApprove = proDecBtn.getAttribute("data-pro-decision") === "approve";
+          var appNoteInput = document.querySelector('[data-pro-note="' + appId + '"]');
+          var appNote = appNoteInput ? appNoteInput.value.trim() : "";
+          proDecBtn.disabled = true;
+          var proRes = await A.callRpc("wafra_review_pro_application", {
+            p_id: appId,
+            p_approve: appApprove,
+            p_note: appNote || null
+          });
+          if (!proRes.ok) {
+            A.reportError(proRes.error, "Pro application review");
+            proDecBtn.disabled = false;
+            return;
+          }
+          A.toast("Pro application #" + appId + (appApprove ? " approved." : " rejected."));
+          await load();
+          renderAll();
+          return;
+        }
+
+        var campSaveBtn = event.target.closest("[data-campaign-save]");
+        if (campSaveBtn) {
+          var cAppId = Number(campSaveBtn.getAttribute("data-campaign-save"));
+          var cSel = document.querySelector('[data-campaign-select="' + cAppId + '"]');
+          var cStatus = cSel ? cSel.value : "not_started";
+          campSaveBtn.disabled = true;
+          var campRes = await A.callRpc("wafra_set_campaign_status", {
+            p_id: cAppId,
+            p_status: cStatus
+          });
+          if (!campRes.ok) {
+            A.reportError(campRes.error, "Campaign status update");
+            campSaveBtn.disabled = false;
+            return;
+          }
+          A.toast("Campaign status updated to " + cStatus.replace(/_/g, " ") + ".");
+          await load();
+          renderAll();
+          return;
+        }
+
+        var extendBtn = event.target.closest("[data-extend-grace]");
+        if (extendBtn) {
+          openExtendGraceDialog(extendBtn.getAttribute("data-extend-grace"));
+          return;
+        }
+
+        if (event.target.closest("#extend-grace-close") || event.target.closest("#extend-grace-cancel")) {
+          var gDlg = document.getElementById("extend-grace-dialog");
+          if (gDlg && gDlg.open) gDlg.close();
+          extendGracePartnerId = null;
+          return;
+        }
+
         var inquiryFilterBtn = event.target.closest("[data-inquiry-filter]");
         if (inquiryFilterBtn) {
           inquiryFilter = inquiryFilterBtn.getAttribute("data-inquiry-filter");
@@ -829,6 +1391,35 @@
           renderAll();
           A.toast("Dashboard refreshed from Supabase.");
         }
+      });
+
+      document.getElementById("extend-grace-form").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        if (!extendGracePartnerId) return;
+        var days = Math.round(Number(document.getElementById("extend-grace-days").value || 0));
+        var note = document.getElementById("extend-grace-note").value.trim();
+        if (!isFinite(days) || days < 1 || days > 365) {
+          A.toast("Enter between 1 and 365 days.", "error");
+          return;
+        }
+        var submitBtn = document.getElementById("extend-grace-submit");
+        submitBtn.disabled = true;
+        var res = await A.callRpc("wafra_admin_extend_grace", {
+          p_partner_id: extendGracePartnerId,
+          p_days: days,
+          p_note: note || null
+        });
+        submitBtn.disabled = false;
+        if (!res.ok) {
+          A.reportError(res.error, "Extend grace");
+          return;
+        }
+        var dlg = document.getElementById("extend-grace-dialog");
+        if (dlg && dlg.open) dlg.close();
+        A.toast("Grace extended for " + partnerName(extendGracePartnerId) + " until " + A.dateLabel(res.data) + ".");
+        extendGracePartnerId = null;
+        await load();
+        renderAll();
       });
 
       document.getElementById("rec-location").addEventListener("change", syncRecCharityOptions);
