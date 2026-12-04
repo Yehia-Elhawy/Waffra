@@ -1304,6 +1304,70 @@
     var fragment = document.createDocumentFragment();
     var heartPath = "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
 
+    function showHomeCartToast(mealName) {
+      var toast = document.getElementById("wfx-home-cart-toast");
+      if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "wfx-home-cart-toast";
+        toast.className = "wfx-cart-toast";
+        toast.setAttribute("role", "status");
+        document.body.appendChild(toast);
+      }
+      toast.innerHTML = '<span>Added <strong>' + esc(mealName) + '</strong> to your cart.</span><a href="checkout.html">View Cart</a>';
+      toast.classList.add("show");
+      window.clearTimeout(toast._timer);
+      toast._timer = window.setTimeout(function () {
+        toast.classList.remove("show");
+      }, 2800);
+    }
+
+    function addHomeMealToCart(item, sub, photo, btnEl) {
+      var CART_KEY = "wafra_cart";
+      var cart = [];
+      try {
+        var parsed = JSON.parse(localStorage.getItem(CART_KEY));
+        if (Array.isArray(parsed)) cart = parsed;
+      } catch (e) {}
+
+      var key = "live-" + item.id;
+      var existing = cart.find(function (c) {
+        return String(c.id) === key && (c.mode || "buy") === "buy";
+      });
+      if (existing) {
+        existing.qty = Math.min(20, (Number(existing.qty) || 1) + 1);
+        existing.price = Number(item.price || 0);
+        existing.menuItemId = Number(item.id);
+        existing.partnerId = Number(item.partnerId);
+      } else {
+        cart.push({
+          id: key,
+          menuItemId: Number(item.id),
+          partnerId: Number(item.partnerId),
+          name: item.name,
+          from: sub,
+          city: item.city || "",
+          price: Number(item.price || 0),
+          img: photo,
+          qty: 1,
+          mode: "buy",
+          details: ""
+        });
+      }
+      try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {}
+      window.dispatchEvent(new Event("wafra:cart-changed"));
+      showHomeCartToast(item.name);
+
+      if (btnEl) {
+        btnEl.textContent = "Added ✓";
+        btnEl.classList.add("is-added");
+        window.clearTimeout(btnEl._addedTimer);
+        btnEl._addedTimer = window.setTimeout(function () {
+          btnEl.textContent = "Add to Cart";
+          btnEl.classList.remove("is-added");
+        }, 1400);
+      }
+    }
+
     items.slice(0, 4).forEach(function (item) {
       var card = document.createElement("article");
       card.className = "meal-card";
@@ -1311,8 +1375,9 @@
 
       var photo = item.imageUrl || "assets/images/food-donation-home.webp";
       var sub = item.city ? item.business + " · " + item.city : item.business;
-      var searchHref = "explore-meals.html?search=" + encodeURIComponent(item.name);
       var proBadgeHtml = item.isPro ? '<span class="pro-badge-photo" aria-label="Pro partner">Pro</span>' : '';
+      var descText = String(item.description || "").trim();
+      var hasLongDetails = descText.length > 60 || String(item.name || "").trim().length > 42;
 
       card.innerHTML =
         '<div class="meal-media">' +
@@ -1326,12 +1391,17 @@
         '<div class="meal-body">' +
         '<h3>' + esc(item.name) + '</h3>' +
         '<p class="meal-sub">' + esc(sub) + (item.isPro ? ' <span class="pro-badge" style="margin-left:4px">Pro</span>' : '') + '</p>' +
+        '<p class="live-desc">' + (descText ? esc(descText) : '&nbsp;') + '</p>' +
+        '<span class="meal-more-hint' + (hasLongDetails ? '' : ' is-empty') + '">See full details</span>' +
+        '<div class="meal-card-foot">' +
         '<p class="meal-price"><strong>' + esc(item.priceLabel) + '</strong></p>' +
-        '<a href="' + searchHref + '" class="btn btn-dark meal-order">Order Now</a>' +
+        '<button type="button" class="btn btn-dark meal-order">Add to Cart</button>' +
+        '</div>' +
         '</div>';
 
       var heart = card.querySelector(".heart-toggle");
-      function toggleHeart() {
+      function toggleHeart(event) {
+        if (event) event.stopPropagation();
         var selected = heart.classList.toggle("selected");
         heart.setAttribute("aria-pressed", String(selected));
       }
@@ -1339,8 +1409,24 @@
       heart.addEventListener("keydown", function (event) {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
-          toggleHeart();
+          toggleHeart(event);
         }
+      });
+
+      var addBtn = card.querySelector(".meal-order");
+      addBtn.addEventListener("click", function (event) {
+        event.stopPropagation();
+        addHomeMealToCart(item, sub, photo, addBtn);
+      });
+
+      card.addEventListener("click", function (event) {
+        if (event.target.closest("button, a")) return;
+        window.WafraPublicMenu.openMealModal(item, {
+          actionLabel: "Add to Cart",
+          onAction: function () {
+            addHomeMealToCart(item, sub, photo, addBtn);
+          }
+        });
       });
 
       fragment.appendChild(card);

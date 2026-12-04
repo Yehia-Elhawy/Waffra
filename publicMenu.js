@@ -81,10 +81,99 @@
     }
   }
 
+  /* Shared Meal Details modal (opens when a user clicks a meal card
+     to view full un-truncated description and details) */
+  var modalBackdrop = null;
+  var modalActionCb = null;
+
+  function ensureMealModal() {
+    if (modalBackdrop) return modalBackdrop;
+    var el = document.createElement("div");
+    el.className = "wfx-meal-modal-backdrop";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
+    el.setAttribute("aria-labelledby", "wfx-meal-modal-title");
+    el.innerHTML =
+      '<div class="wfx-meal-modal">' +
+        '<div class="wfx-meal-modal-media">' +
+          '<span class="pro-badge-photo" id="wfx-meal-modal-pro" hidden>Pro</span>' +
+          '<img id="wfx-meal-modal-img" src="" alt="">' +
+          '<button type="button" class="wfx-meal-modal-close" id="wfx-meal-modal-close" aria-label="Close details">&times;</button>' +
+        '</div>' +
+        '<div class="wfx-meal-modal-body">' +
+          '<h3 class="wfx-meal-modal-title" id="wfx-meal-modal-title"></h3>' +
+          '<div class="wfx-meal-modal-from" id="wfx-meal-modal-from"></div>' +
+          '<p class="wfx-meal-modal-price" id="wfx-meal-modal-price"></p>' +
+          '<p class="wfx-meal-modal-desc" id="wfx-meal-modal-desc"></p>' +
+        '</div>' +
+        '<div class="wfx-meal-modal-foot">' +
+          '<button type="button" class="wfx-meal-modal-action" id="wfx-meal-modal-action">Add to Cart</button>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(el);
+    el.addEventListener("click", function (event) {
+      if (event.target === el) closeMealModal();
+    });
+    el.querySelector("#wfx-meal-modal-close").addEventListener("click", closeMealModal);
+    el.querySelector("#wfx-meal-modal-action").addEventListener("click", function () {
+      var cb = modalActionCb;
+      closeMealModal();
+      if (typeof cb === "function") cb();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && modalBackdrop && modalBackdrop.classList.contains("open")) {
+        closeMealModal();
+      }
+    });
+    modalBackdrop = el;
+    return el;
+  }
+
+  function closeMealModal() {
+    if (!modalBackdrop) return;
+    modalBackdrop.classList.remove("open");
+    document.body.classList.remove("modal-open");
+    modalActionCb = null;
+  }
+
+  function openMealModal(item, opts) {
+    if (!item) return;
+    var el = ensureMealModal();
+    var options = opts || {};
+    var photo = item.imageUrl || "assets/images/food-donation-home.webp";
+    var fromText = item.city ? (item.business + " · " + item.city) : (item.business || "Wafra partner");
+    var descText = String(item.description || "").trim() || ("Freshly prepared meal from " + (item.business || "Wafra partner") + ".");
+
+    var imgEl = el.querySelector("#wfx-meal-modal-img");
+    imgEl.src = photo;
+    imgEl.alt = item.name || "Meal photo";
+    el.querySelector("#wfx-meal-modal-pro").hidden = !item.isPro;
+    el.querySelector("#wfx-meal-modal-title").textContent = item.name || "Wafra meal";
+
+    var fromEl = el.querySelector("#wfx-meal-modal-from");
+    fromEl.innerHTML = '<span>' + escapeHtml(fromText) + '</span>' +
+      (item.isPro ? '<span class="pro-badge">Pro</span>' : '');
+
+    el.querySelector("#wfx-meal-modal-price").textContent = item.priceLabel || priceLabel(item.price);
+    el.querySelector("#wfx-meal-modal-desc").textContent = descText;
+
+    var actionBtn = el.querySelector("#wfx-meal-modal-action");
+    actionBtn.textContent = options.actionLabel || "Add to Cart";
+    modalActionCb = typeof options.onAction === "function" ? options.onAction : null;
+    actionBtn.hidden = !modalActionCb;
+
+    el.classList.add("open");
+    document.body.classList.add("modal-open");
+    el.querySelector("#wfx-meal-modal-close").focus();
+  }
+
   window.WafraPublicMenu = {
     fetchItems: fetchItems,
     fetchPartners: fetchPartners,
     escapeHtml: escapeHtml,
-    priceLabel: priceLabel
+    priceLabel: priceLabel,
+    openMealModal: openMealModal,
+    closeMealModal: closeMealModal
   };
 })();

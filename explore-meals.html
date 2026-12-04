@@ -1134,9 +1134,8 @@
         card.dataset.search = (item.name + " " + item.business + " " + item.city + " " + item.description + (item.isPro ? " pro" : "")).toLowerCase();
         var photo = item.imageUrl || "assets/images/food-donation-home.webp";
         var from = item.city ? item.business + " · " + item.city : item.business;
-        var description = item.description
-          ? '<p class="live-desc">' + esc(item.description) + "</p>"
-          : "";
+        var descText = String(item.description || "").trim();
+        var hasLongDetails = descText.length > 60 || String(item.name || "").trim().length > 42;
         var proPhotoBadge = item.isPro ? '<span class="pro-badge-photo" aria-label="Pro partner">Pro</span>' : '';
 
         card.innerHTML =
@@ -1145,16 +1144,30 @@
           '<svg viewBox="0 0 24 24"><path d="' + heartPath + '"/></svg></button></div>' +
           '<div class="meal-body"><h3>' + esc(item.name) + '</h3>' +
           '<span class="from">' + esc(from) + "</span>" +
+          '<p class="live-desc">' + (descText ? esc(descText) : '&nbsp;') + "</p>" +
+          '<span class="meal-more-hint' + (hasLongDetails ? '' : ' is-empty') + '">See full details</span>' +
+          '<div class="meal-card-foot">' +
           '<p class="meal-price">' + esc(item.priceLabel) + "</p>" +
-          description +
-          '<button class="select-item" type="button">Add to Cart</button></div>';
+          '<button class="select-item" type="button">Add to Cart</button>' +
+          '</div></div>';
 
-        card.querySelector(".fav-btn").addEventListener("click", function () {
+        card.querySelector(".fav-btn").addEventListener("click", function (event) {
+          event.stopPropagation();
           var selected = this.classList.toggle("selected");
           this.setAttribute("aria-pressed", String(selected));
         });
-        card.querySelector(".select-item").addEventListener("click", function () {
+        card.querySelector(".select-item").addEventListener("click", function (event) {
+          event.stopPropagation();
           addAndShowCart(mealFromCard(card));
+        });
+        card.addEventListener("click", function (event) {
+          if (event.target.closest("button, a")) return;
+          window.WafraPublicMenu.openMealModal(item, {
+            actionLabel: "Add to Cart",
+            onAction: function () {
+              addAndShowCart(mealFromCard(card));
+            }
+          });
         });
         fragment.appendChild(card);
         mealCards.push(card);
