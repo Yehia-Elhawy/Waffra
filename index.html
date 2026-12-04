@@ -530,101 +530,110 @@
     .meal-grid{
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: clamp(14px, 1.6vw, 24px);
+      gap: 24px;
     }
 
     .meal-card{
-      display: flex;
-      flex-direction: column;
-
       overflow: hidden;
-      border-radius: 12px;
-      background: var(--paper);
-      box-shadow: 0 2px 12px rgba(33, 58, 39, 0.1);
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 10px 28px rgba(33, 58, 39, 0.08);
+      text-align: left;
+      transition: transform 0.25s ease;
+    }
+
+    .meal-card:hover{
+      transform: translateY(-4px);
     }
 
     .meal-card[hidden]{
       display: none;
     }
 
-    .meal-media{
+    .meal-photo{
       position: relative;
-      flex: none;
-      min-height: 0;
-      aspect-ratio: 16 / 10;
+      height: clamp(170px, 14.5vw, 210px);
       background: var(--sage);
     }
 
-    .meal-media img{
+    .meal-photo img{
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
 
-    .meal-heart{
+    .fav-btn{
       position: absolute;
-      top: 8px;
-      right: 8px;
+      top: 12px;
+      right: 12px;
 
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
 
       display: grid;
       place-items: center;
 
       border: none;
-      background: transparent;
-      color: #fff;
-      font-size: 19px;
-      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--green);
+      transition: color 0.2s ease;
+    }
+
+    .fav-btn svg{
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linejoin: round;
+    }
+
+    .fav-btn.selected{
+      color: var(--red);
+    }
+
+    .fav-btn.selected svg{
+      fill: var(--red);
     }
 
     .meal-body{
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      padding: 16px 18px 18px;
+      padding: 18px;
     }
 
     .meal-body h3{
-      font-size: 16px;
-      font-weight: 600;
+      font-size: 15px;
+      font-weight: 700;
     }
 
-    .meal-sub{
+    .meal-body .from{
+      display: block;
       margin-top: 4px;
-      color: var(--faint);
-      font-size: 12px;
+      color: #7a8579;
+      font-size: 11.5px;
     }
 
     .meal-price{
-      margin-top: 12px;
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-    }
-
-    .meal-price strong{
-      font-size: 17px;
-      font-weight: 600;
-    }
-
-    .meal-price s{
-      color: var(--faint);
-      font-size: 14px;
-    }
-
-    .meal-rating{
-      margin-top: 6px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .meal-order{
       margin-top: 16px;
-      min-height: 40px;
-      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .select-item{
+      width: 100%;
+      height: 44px;
+      margin-top: 16px;
+      border: none;
+      border-radius: 9px;
+      background: var(--green);
+      color: var(--cream);
       font-size: 13px;
+      font-weight: 600;
+      transition: background 0.25s ease;
+    }
+
+    .select-item:hover{
+      background: var(--green-dark);
     }
 
     .meal-empty{
@@ -809,7 +818,13 @@
 
     
 
-    /* Tablets and phones: 2 meal cards per row */
+    /* Tablets and phones: responsive meal grid */
+
+    @media (max-width: 1100px){
+      .meal-grid{
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
 
     @media (max-width: 768px){
 
@@ -940,8 +955,16 @@
         flex: none;
       }
 
+      .meal-grid{
+        gap: 12px;
+      }
+
+      .meal-photo{
+        height: 130px;
+      }
+
       .meal-body{
-        padding: 12px 12px 14px;
+        padding: 14px;
       }
 
       .meal-body h3{
@@ -1198,6 +1221,26 @@
 
   </main>
 
+  <!-- =====================================================================
+       CART DRAWER (same slide-out cart drawer as explore-meals.html)
+  ===================================================================== -->
+  <div class="cart-overlay" id="cart-overlay"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-hidden="true" aria-label="Shopping cart">
+    <div class="cart-head">
+      <h2>Your Cart <span id="cart-count-label"></span></h2>
+      <button class="cart-close" id="cart-close" type="button" aria-label="Close cart">×</button>
+    </div>
+
+    <div class="cart-items" id="cart-items"></div>
+
+    <div class="cart-foot">
+      <div class="cart-split" id="cart-split"></div>
+      <div class="cart-subtotal"><span>Total</span><strong id="cart-subtotal">EGP 0</strong></div>
+      <button class="cart-checkout" id="cart-checkout" type="button">Proceed to Checkout →</button>
+      <button class="cart-continue" id="cart-continue" type="button">Continue shopping</button>
+    </div>
+  </aside>
+
 
   <!-- =====================================================================
        7. FOOTER
@@ -1206,217 +1249,413 @@
 
   <!-- =====================================================================
        JAVASCRIPT
-       1) Mobile menu   2) Search   3) Heart toggles   4) Meal filters
   ===================================================================== -->
   <script>
-
-    
-
-
-    
-
-
-    /* 3. HEART TOGGLES (click, Enter or Space = select; again = unselect) */
-
+    /* HEART TOGGLES (hero / business icons) */
     document.querySelectorAll(".heart-toggle").forEach(function (heart) {
-
       function toggleHeart() {
         var selected = heart.classList.toggle("selected");
         heart.setAttribute("aria-pressed", String(selected));
       }
-
       heart.addEventListener("click", toggleHeart);
-
       heart.addEventListener("keydown", function (event) {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           toggleHeart();
         }
       });
-
     });
-
-
-    /* 4. MEAL FILTERS (the chips above the cards) */
-
-    (function () {
-
-      var chips = document.querySelectorAll(".chip");
-      var empty = document.getElementById("meal-empty");
-
-      chips.forEach(function (chip) {
-
-        chip.addEventListener("click", function () {
-
-          var filter = chip.dataset.filter;
-          var cards = document.querySelectorAll(".meal-card");
-          var visible = 0;
-
-          chips.forEach(function (other) {
-            var active = other === chip;
-            other.classList.toggle("active", active);
-            other.setAttribute("aria-pressed", String(active));
-          });
-
-          cards.forEach(function (card) {
-            var show = filter === "all" || card.dataset.cats.split(" ").indexOf(filter) !== -1;
-            card.hidden = !show;
-            if (show) visible++;
-          });
-
-          if (visible === 0) {
-            empty.textContent = cards.length
-              ? "No meals in this category yet."
-              : "No meals available right now. Check back soon.";
-          }
-          empty.classList.toggle("show", visible === 0);
-
-        });
-
-      });
-
-    })();
-
   </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="assets/js/supabase-client.js"></script>
 <script src="assets/js/public-menu.js"></script>
 <script>
-  /* LIVE PARTNER MEALS: replace the old demo cards with meals uploaded
-     by verified businesses. Only the four newest items are shown here. */
+  /* LIVE PARTNER MEALS + CART DRAWER (matches explore-meals.html card & cart behavior) */
   (async function () {
+    var CART_KEY = "wafra_cart";
+    var CHECKOUT_KEY = "wafra_checkout";
+    var ORDER_KEY = "wafra_checkout_order";
+    var DONATION_KEY = "wafra_checkout_donation";
+    var PAYMENT_PAGE = "checkout.html";
+    var MAX_QTY = 20;
+    var DEFAULT_MODE = "buy";
+    var HOME_LIMIT = 4;
+
+    var cart = [];
+    function loadCartFromStorage() {
+      try {
+        var parsed = JSON.parse(localStorage.getItem(CART_KEY));
+        cart = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        cart = [];
+      }
+      cart.forEach(function (i) { if (i.mode !== "donate") i.mode = "buy"; });
+    }
+    loadCartFromStorage();
+
+    var cartDrawer = document.getElementById("cart-drawer");
+    var cartOverlay = document.getElementById("cart-overlay");
+    var cartItemsBox = document.getElementById("cart-items");
+    var cartCheckout = document.getElementById("cart-checkout");
+    var liveAvailableMenuIds = null;
+
+    function saveCart() {
+      try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {}
+      window.dispatchEvent(new Event("wafra:cart-changed"));
+    }
+
+    function money(n) { return "EGP " + n; }
+
+    function make(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function isCartItemUnavailable(item) {
+      if (!liveAvailableMenuIds) return false;
+      var m = String(item.id || "").match(/^live-(\d+)$/);
+      var mid = item.menuItemId || (m ? Number(m[1]) : null);
+      if (mid) return !liveAvailableMenuIds.has(String(mid));
+      return false;
+    }
+
+    function renderCart() {
+      cartItemsBox.innerHTML = "";
+
+      var count = 0;
+      var buyTotal = 0;
+      var donateTotal = 0;
+      var anyUnavailable = false;
+
+      cart.forEach(function (item) {
+        count += item.qty;
+        if (item.mode === "donate") donateTotal += item.price * item.qty;
+        else buyTotal += item.price * item.qty;
+
+        var unavailable = isCartItemUnavailable(item);
+        if (unavailable) anyUnavailable = true;
+
+        var row = make("div", "cart-item" + (unavailable ? " is-unavailable" : ""));
+
+        var photo = make("div", "cart-item-photo");
+        if (item.img) {
+          var img = document.createElement("img");
+          img.src = item.img;
+          img.alt = item.name;
+          img.loading = "lazy";
+          img.onerror = function () {
+            photo.classList.add("image-missing");
+            img.remove();
+          };
+          photo.appendChild(img);
+        }
+
+        var info = make("div", "cart-item-info");
+        info.appendChild(make("h3", "", item.name));
+        info.appendChild(make("span", "from", item.from));
+        if (unavailable) {
+          info.appendChild(make("span", "cart-item-unavail", "This business is not taking orders right now. Please remove this item."));
+        }
+        if (item.description) info.appendChild(make("span", "opts", item.description));
+        if (item.itemDetail) info.appendChild(make("span", "unit", item.itemDetail));
+        if (item.details) info.appendChild(make("span", "opts", item.details));
+        info.appendChild(make("span", "unit", money(item.price) + " each"));
+
+        var modeBox = make("div", "mode-toggle");
+        modeBox.setAttribute("role", "group");
+        modeBox.setAttribute("aria-label", "Buy or donate this meal");
+        [["buy", "Buy"], ["donate", "Donate"]].forEach(function (opt) {
+          var b = make("button", opt[0] === item.mode ? "active" : "", opt[1]);
+          b.type = "button";
+          b.setAttribute("aria-pressed", opt[0] === item.mode ? "true" : "false");
+          b.addEventListener("click", function () { changeMode(item, opt[0]); });
+          modeBox.appendChild(b);
+        });
+        info.appendChild(modeBox);
+
+        var qty = make("div", "qty");
+        var minus = make("button", "", "−");
+        minus.type = "button";
+        minus.setAttribute("aria-label", "Decrease quantity");
+        minus.disabled = item.qty <= 1;
+        minus.addEventListener("click", function () { changeQty(item, -1); });
+        var num = make("span", "", String(item.qty));
+        var plus = make("button", "", "+");
+        plus.type = "button";
+        plus.setAttribute("aria-label", "Increase quantity");
+        plus.disabled = item.qty >= MAX_QTY;
+        plus.addEventListener("click", function () { changeQty(item, 1); });
+        qty.appendChild(minus);
+        qty.appendChild(num);
+        qty.appendChild(plus);
+        info.appendChild(qty);
+
+        var side = make("div", "cart-item-side");
+        side.appendChild(make("div", "cart-item-total", money(item.price * item.qty)));
+        var remove = make("button", "cart-remove", "Remove");
+        remove.type = "button";
+        remove.addEventListener("click", function () { removeItem(item); });
+        side.appendChild(remove);
+
+        row.appendChild(photo);
+        row.appendChild(info);
+        row.appendChild(side);
+        cartItemsBox.appendChild(row);
+      });
+
+      if (cart.length === 0) {
+        var emptyCart = make("div", "cart-empty");
+        emptyCart.appendChild(make("strong", "", "Your cart is empty"));
+        emptyCart.appendChild(make("p", "", "Add a meal to get started."));
+        cartItemsBox.appendChild(emptyCart);
+      }
+
+      var split = document.getElementById("cart-split");
+      split.innerHTML = "";
+      if (cart.length > 0) {
+        [["Total order", buyTotal], ["Total donation", donateTotal]].forEach(function (r) {
+          var line = make("div");
+          line.appendChild(make("span", "", r[0]));
+          line.appendChild(make("span", "", money(r[1])));
+          split.appendChild(line);
+        });
+      }
+
+      document.getElementById("cart-count-label").textContent = count > 0 ? "(" + count + ")" : "";
+      document.getElementById("cart-subtotal").textContent = money(buyTotal + donateTotal);
+      cartCheckout.disabled = cart.length === 0 || anyUnavailable;
+      cartCheckout.textContent = anyUnavailable ? "Remove unavailable items to checkout" : "Proceed to Checkout →";
+    }
+
+    function addToCart(meal) {
+      loadCartFromStorage();
+      var existing = cart.find(function (i) { return i.id === meal.id && i.mode === meal.mode; });
+      if (existing) {
+        existing.qty = Math.min(MAX_QTY, existing.qty + 1);
+      } else {
+        cart.push(meal);
+      }
+      saveCart();
+      renderCart();
+    }
+
+    function changeQty(item, delta) {
+      item.qty = Math.max(1, Math.min(MAX_QTY, item.qty + delta));
+      saveCart();
+      renderCart();
+    }
+
+    function changeMode(item, newMode) {
+      if (item.mode === newMode) return;
+      var twin = cart.find(function (i) { return i !== item && i.id === item.id && i.mode === newMode; });
+      if (twin) {
+        twin.qty = Math.min(MAX_QTY, twin.qty + item.qty);
+        cart = cart.filter(function (i) { return i !== item; });
+      } else {
+        item.mode = newMode;
+      }
+      saveCart();
+      renderCart();
+    }
+
+    function removeItem(item) {
+      cart = cart.filter(function (i) { return i !== item; });
+      saveCart();
+      renderCart();
+    }
+
+    function openCart() {
+      loadCartFromStorage();
+      renderCart();
+      cartDrawer.classList.add("open");
+      cartOverlay.classList.add("open");
+      cartDrawer.setAttribute("aria-hidden", "false");
+      document.body.classList.add("modal-open");
+      document.getElementById("cart-close").focus();
+    }
+
+    function closeCart() {
+      cartDrawer.classList.remove("open");
+      cartOverlay.classList.remove("open");
+      cartDrawer.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+    }
+
+    function goToPayment(list, source) {
+      var order = list.filter(function (i) { return i.mode !== "donate"; });
+      var donation = list.filter(function (i) { return i.mode === "donate"; });
+      try {
+        localStorage.setItem(CHECKOUT_KEY, JSON.stringify(list));
+        localStorage.setItem(ORDER_KEY, JSON.stringify(order));
+        localStorage.setItem(DONATION_KEY, JSON.stringify(donation));
+        localStorage.setItem("wafra_checkout_source", source === "direct" ? "direct" : "cart");
+      } catch (e) {}
+      window.location.href = PAYMENT_PAGE;
+    }
+
+    function addAndShowCart(item) {
+      addToCart(item);
+      openCart();
+    }
+
+    document.getElementById("cart-close").addEventListener("click", closeCart);
+    document.getElementById("cart-continue").addEventListener("click", closeCart);
+    cartOverlay.addEventListener("click", closeCart);
+    cartCheckout.addEventListener("click", function () {
+      if (cart.length > 0) goToPayment(cart, "cart");
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && cartDrawer.classList.contains("open")) closeCart();
+    });
+    window.addEventListener("storage", function (e) {
+      if (e.key === CART_KEY) { loadCartFromStorage(); renderCart(); }
+    });
+
+    renderCart();
+
+    /* Load live partner meals and wire identical cards + working category chips */
     var empty = document.getElementById("meal-empty");
+    var grid = document.getElementById("meal-grid");
+    var chips = document.querySelectorAll(".chip");
+    var activeFilter = "all";
+    var allHomeCards = [];
+
+    function applyHomeFilter(filter) {
+      activeFilter = filter || "all";
+      var shown = 0;
+
+      chips.forEach(function (other) {
+        var active = other.dataset.filter === activeFilter;
+        other.classList.toggle("active", active);
+        other.setAttribute("aria-pressed", String(active));
+      });
+
+      allHomeCards.forEach(function (card) {
+        var matches = activeFilter === "all" || card.dataset.cats.split(" ").indexOf(activeFilter) !== -1;
+        var show = matches && shown < HOME_LIMIT;
+        card.hidden = !show;
+        if (show) shown++;
+      });
+
+      if (empty) {
+        if (shown === 0) {
+          empty.textContent = allHomeCards.length
+            ? "No meals in this category yet."
+            : "No meals available right now. Check back soon.";
+        }
+        empty.classList.toggle("show", shown === 0);
+      }
+    }
+
+    chips.forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        applyHomeFilter(chip.dataset.filter);
+      });
+    });
 
     if (!window.WafraPublicMenu) {
       if (empty) empty.classList.add("show");
       return;
     }
 
-    var items = await window.WafraPublicMenu.fetchItems();
+    var results = await Promise.all([
+      window.WafraPublicMenu.fetchPartners(),
+      window.WafraPublicMenu.fetchItems()
+    ]);
+    var partners = results[0] || [];
+    var items = results[1] || [];
+
+    liveAvailableMenuIds = new Set(items.map(function (it) { return String(it.id); }));
+    renderCart();
+
     if (!items.length) {
       if (empty) empty.classList.add("show");
       return;
     }
 
+    var partnerById = {};
+    partners.forEach(function (p) { partnerById[String(p.id)] = p; });
+
+    function categoriesForItem(item) {
+      var cats = ["meals"];
+      var partner = partnerById[String(item.partnerId)] || {};
+      var text = [partner.businessType, partner.businessCategory, item.business, item.name, item.description].join(" ").toLowerCase();
+      if (/baker|pastr|bread|croissant|cake|dessert|sweet|donut|tart|patisserie/.test(text)) cats.push("bakeries");
+      if (/cafe|café|coffee|espresso|latte|tea|juice|smoothie|drink|beverage/.test(text)) cats.push("cafes");
+      if (/restaurant|grill|kitchen|burger|pizza|shawarma|chicken|pasta|salad|bowl|rice|sushi|seafood|fast\s*food|diner|bistro|eatery/.test(text) || cats.length === 1) {
+        cats.push("restaurants");
+      }
+      return cats.join(" ");
+    }
+
+    function mealFromCard(card) {
+      var name = card.querySelector("h3").textContent.trim();
+      var photo = card.querySelector(".meal-photo img");
+      var fromText = card.querySelector(".from").textContent.trim();
+      var cityFromLabel = fromText.indexOf(" · ") !== -1 ? fromText.split(" · ").slice(1).join(" · ").trim() : "";
+      var menuItemId = Number(card.dataset.menuItemId) || null;
+      var partnerId = Number(card.dataset.partnerId) || null;
+      return {
+        id: menuItemId ? ("live-" + menuItemId) : name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+        menuItemId: menuItemId,
+        partnerId: partnerId,
+        name: name,
+        from: fromText,
+        city: card.dataset.city || cityFromLabel,
+        price: parseFloat(card.querySelector(".meal-price").textContent.replace(/[^0-9.]/g, "")),
+        img: photo ? photo.getAttribute("src").replace(/\\/g, "/") : "",
+        qty: 1,
+        mode: DEFAULT_MODE,
+        details: ""
+      };
+    }
+
     var esc = window.WafraPublicMenu.escapeHtml;
-    var grid = document.getElementById("meal-grid");
     var fragment = document.createDocumentFragment();
     var heartPath = "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
 
-    function showHomeCartToast(mealName) {
-      var toast = document.getElementById("wfx-home-cart-toast");
-      if (!toast) {
-        toast = document.createElement("div");
-        toast.id = "wfx-home-cart-toast";
-        toast.className = "wfx-cart-toast";
-        toast.setAttribute("role", "status");
-        document.body.appendChild(toast);
-      }
-      toast.innerHTML = '<span>Added <strong>' + esc(mealName) + '</strong> to your cart.</span><a href="checkout.html">View Cart</a>';
-      toast.classList.add("show");
-      window.clearTimeout(toast._timer);
-      toast._timer = window.setTimeout(function () {
-        toast.classList.remove("show");
-      }, 2800);
-    }
-
-    function addHomeMealToCart(item, sub, photo, btnEl) {
-      var CART_KEY = "wafra_cart";
-      var cart = [];
-      try {
-        var parsed = JSON.parse(localStorage.getItem(CART_KEY));
-        if (Array.isArray(parsed)) cart = parsed;
-      } catch (e) {}
-
+    items.forEach(function (item) {
       var key = "live-" + item.id;
-      var existing = cart.find(function (c) {
-        return String(c.id) === key && (c.mode || "buy") === "buy";
-      });
-      if (existing) {
-        existing.qty = Math.min(20, (Number(existing.qty) || 1) + 1);
-        existing.price = Number(item.price || 0);
-        existing.menuItemId = Number(item.id);
-        existing.partnerId = Number(item.partnerId);
-      } else {
-        cart.push({
-          id: key,
-          menuItemId: Number(item.id),
-          partnerId: Number(item.partnerId),
-          name: item.name,
-          from: sub,
-          city: item.city || "",
-          price: Number(item.price || 0),
-          img: photo,
-          qty: 1,
-          mode: "buy",
-          details: ""
-        });
-      }
-      try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {}
-      window.dispatchEvent(new Event("wafra:cart-changed"));
-      showHomeCartToast(item.name);
-
-      if (btnEl) {
-        btnEl.textContent = "Added ✓";
-        btnEl.classList.add("is-added");
-        window.clearTimeout(btnEl._addedTimer);
-        btnEl._addedTimer = window.setTimeout(function () {
-          btnEl.textContent = "Add to Cart";
-          btnEl.classList.remove("is-added");
-        }, 1400);
-      }
-    }
-
-    items.slice(0, 4).forEach(function (item) {
       var card = document.createElement("article");
-      card.className = "meal-card";
-      card.dataset.cats = "meals restaurants";
+      card.className = "meal-card live-meal";
+      card.dataset.meal = key;
+      card.dataset.menuItemId = String(item.id || "");
+      card.dataset.partnerId = String(item.partnerId || "");
+      card.dataset.city = item.city || "";
+      card.dataset.pro = item.isPro ? "1" : "0";
+      card.dataset.cats = categoriesForItem(item);
 
       var photo = item.imageUrl || "assets/images/food-donation-home.webp";
-      var sub = item.city ? item.business + " · " + item.city : item.business;
-      var proBadgeHtml = item.isPro ? '<span class="pro-badge-photo" aria-label="Pro partner">Pro</span>' : '';
+      var from = item.city ? item.business + " · " + item.city : item.business;
       var descText = String(item.description || "").trim();
       var hasLongDetails = descText.length > 60 || String(item.name || "").trim().length > 42;
+      var proPhotoBadge = item.isPro ? '<span class="pro-badge-photo" aria-label="Pro partner">Pro</span>' : '';
 
       card.innerHTML =
-        '<div class="meal-media">' +
-        proBadgeHtml +
-        '<img src="' + esc(photo) + '" alt="' + esc(item.name) + '" width="320" height="200" loading="lazy">' +
-        '<button type="button" class="meal-heart heart-toggle" aria-pressed="false" aria-label="Save ' + esc(item.name) + '">' +
-        '<svg class="heart-svg" viewBox="0 0 24 24" aria-hidden="true">' +
-        '<g clip-path="url(#heart-clip)"><g class="heart-water"><path class="heart-wave" d="M0 2 Q3 0 6 2 T12 2 T18 2 T24 2 T30 2 T36 2 T42 2 T48 2 V32 H0 Z"/></g></g>' +
-        '<path class="heart-outline" d="' + heartPath + '"/>' +
-        '</svg></button></div>' +
-        '<div class="meal-body">' +
-        '<h3>' + esc(item.name) + '</h3>' +
-        '<p class="meal-sub">' + esc(sub) + (item.isPro ? ' <span class="pro-badge" style="margin-left:4px">Pro</span>' : '') + '</p>' +
-        '<p class="live-desc">' + (descText ? esc(descText) : '&nbsp;') + '</p>' +
+        '<div class="meal-photo">' + proPhotoBadge + '<img src="' + esc(photo) + '" alt="' + esc(item.name) + '" loading="lazy">' +
+        '<button class="fav-btn" type="button" aria-label="Save ' + esc(item.name) + '" aria-pressed="false">' +
+        '<svg viewBox="0 0 24 24"><path d="' + heartPath + '"/></svg></button></div>' +
+        '<div class="meal-body"><h3>' + esc(item.name) + '</h3>' +
+        '<span class="from">' + esc(from) + "</span>" +
+        '<p class="live-desc">' + (descText ? esc(descText) : '&nbsp;') + "</p>" +
         '<span class="meal-more-hint' + (hasLongDetails ? '' : ' is-empty') + '">See full details</span>' +
         '<div class="meal-card-foot">' +
-        '<p class="meal-price"><strong>' + esc(item.priceLabel) + '</strong></p>' +
-        '<button type="button" class="btn btn-dark meal-order">Add to Cart</button>' +
-        '</div>' +
-        '</div>';
+        '<p class="meal-price">' + esc(item.priceLabel) + "</p>" +
+        '<button class="select-item" type="button">Add to Cart</button>' +
+        '</div></div>';
 
-      var heart = card.querySelector(".heart-toggle");
-      function toggleHeart(event) {
-        if (event) event.stopPropagation();
-        var selected = heart.classList.toggle("selected");
-        heart.setAttribute("aria-pressed", String(selected));
-      }
-      heart.addEventListener("click", toggleHeart);
-      heart.addEventListener("keydown", function (event) {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          toggleHeart(event);
-        }
+      card.querySelector(".fav-btn").addEventListener("click", function (event) {
+        event.stopPropagation();
+        var selected = this.classList.toggle("selected");
+        this.setAttribute("aria-pressed", String(selected));
       });
 
-      var addBtn = card.querySelector(".meal-order");
-      addBtn.addEventListener("click", function (event) {
+      card.querySelector(".select-item").addEventListener("click", function (event) {
         event.stopPropagation();
-        addHomeMealToCart(item, sub, photo, addBtn);
+        addAndShowCart(mealFromCard(card));
       });
 
       card.addEventListener("click", function (event) {
@@ -1424,19 +1663,17 @@
         window.WafraPublicMenu.openMealModal(item, {
           actionLabel: "Add to Cart",
           onAction: function () {
-            addHomeMealToCart(item, sub, photo, addBtn);
+            addAndShowCart(mealFromCard(card));
           }
         });
       });
 
       fragment.appendChild(card);
+      allHomeCards.push(card);
     });
 
     grid.appendChild(fragment);
-    if (empty) empty.classList.remove("show");
-
-    var activeChip = document.querySelector(".chip.active");
-    if (activeChip) activeChip.click();
+    applyHomeFilter(activeFilter);
   })();
 </script>
 <div id="site-footer"></div>
