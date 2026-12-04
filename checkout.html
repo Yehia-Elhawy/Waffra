@@ -1817,7 +1817,7 @@
             '<p class="item-meta">' + esc(item.from || "") + '</p>' +
             (item.details ? '<p class="item-meta">' + esc(item.details) + '</p>' : '') +
             '<p class="item-meta">' + (item.unit === "box" ? "Price per box" : "Unit price") + ': <strong>' + money(item.price) + '</strong></p>' +
-            (isUnavailable ? '<p class="item-unavail-note">This item is currently unavailable from this business. Please remove it to continue.</p>' : '') +
+            (isUnavailable ? '<p class="item-unavail-note">This business is not taking orders right now or this meal is unavailable. Please remove it to continue.</p>' : '') +
           '</div>' +
 
           '<div class="qty">' +

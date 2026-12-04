@@ -45,7 +45,8 @@
           business: row.business_name ? row.business_name : "Wafra partner",
           city: row.city || "",
           verified: !!row.is_verified,
-          stock: Number(row.stock_quantity || 0)
+          stock: Number(row.stock_quantity || 0),
+          isPro: !!row.is_pro
         };
       });
     } catch (error) {
@@ -70,7 +71,8 @@
           businessCategory: row.business_category || "",
           city: row.city || "",
           logoUrl: row.logo_url || "",
-          availableCount: Number(row.available_count || 0)
+          availableCount: Number(row.available_count || 0),
+          isPro: !!row.is_pro
         };
       });
     } catch (error) {

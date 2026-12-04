@@ -701,7 +701,7 @@
         if (item.mode === "donate") donateTotal += item.price * item.qty;
         else buyTotal += item.price * item.qty;
 
-        const row = make("div", "cart-item");
+        const row = make("div", "cart-item" + (item._unavailable ? " is-unavailable" : ""));
 
         /* picture (individual items use their own product picture, never the video) */
         const photo = make("div", "cart-item-photo");
@@ -717,6 +717,9 @@
         const info = make("div", "cart-item-info");
         info.appendChild(make("h3", "", item.name));
         info.appendChild(make("span", "from", item.from));
+        if (item._unavailable) {
+          info.appendChild(make("span", "cart-item-unavail", "This business is not taking orders right now. Please remove this item."));
+        }
         if (item.details) info.appendChild(make("span", "opts", item.details));
         info.appendChild(make("span", "unit", money(item.price) + (unit === "box" ? " per box" : " each")));
         info.appendChild(make("span", "qty-label", item.qty + " " + unitWord(unit, item.qty)));
@@ -783,9 +786,11 @@
         });
       }
 
+      const anyUnavailable = cart.some(function (i) { return Boolean(i && i._unavailable); });
       document.getElementById("cart-count-label").textContent = count > 0 ? "(" + count + ")" : "";
       document.getElementById("cart-subtotal").textContent = money(buyTotal + donateTotal);
-      cartCheckout.disabled = cart.length === 0;
+      cartCheckout.disabled = cart.length === 0 || anyUnavailable;
+      cartCheckout.textContent = anyUnavailable ? "Remove unavailable items to checkout" : "Proceed to Checkout →";
     }
 
     /* same meal + same mode = one line (the boxes are added together) */
@@ -1190,6 +1195,14 @@
     }
 
     var liveItems = await window.WafraPublicMenu.fetchItems();
+    var liveIdSet = new Set(liveItems.map(function (it) { return String(it.id); }));
+    if (Array.isArray(cart) && cart.length) {
+      cart.forEach(function (ci) {
+        var mid = ci.menuItemId || (String(ci.id || "").match(/^live-(\d+)$/) ? Number(String(ci.id).match(/^live-(\d+)$/)[1]) : null);
+        ci._unavailable = mid ? !liveIdSet.has(String(mid)) : false;
+      });
+      renderCart();
+    }
     if (!liveItems.length) {
       if (feedEmpty) feedEmpty.style.display = "block";
       return;
@@ -1208,16 +1221,18 @@
       card.dataset.menuItemId = String(item.id || "");
       card.dataset.partnerId = String(item.partnerId || "");
       card.dataset.city = item.city || "";
-      card.dataset.search = (item.name + " " + item.business + " " + item.city + " " + item.description).toLowerCase();
+      card.dataset.pro = item.isPro ? "1" : "0";
+      card.dataset.search = (item.name + " " + item.business + " " + item.city + " " + item.description + (item.isPro ? " pro" : "")).toLowerCase();
 
       var photo = item.imageUrl || "assets/images/food-donation-home.webp";
       var from = item.city ? item.business + " · " + item.city : item.business;
       var description = item.description
         ? '<p class="live-desc">' + esc(item.description) + "</p>"
         : "";
+      var proPhotoBadge = item.isPro ? '<span class="pro-badge-photo" aria-label="Pro partner">Pro</span>' : '';
 
       card.innerHTML =
-        '<div class="meal-photo"><img src="' + esc(photo) + '" alt="' + esc(item.name) + '" loading="lazy">' +
+        '<div class="meal-photo">' + proPhotoBadge + '<img src="' + esc(photo) + '" alt="' + esc(item.name) + '" loading="lazy">' +
         '<button class="fav-btn" type="button" aria-label="Save ' + esc(item.name) + '" aria-pressed="false">' +
         '<svg viewBox="0 0 24 24"><path d="' + heartPath + '"/></svg></button></div>' +
         '<div class="meal-body"><h3>' + esc(item.name) + '</h3>' +
