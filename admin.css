@@ -540,6 +540,52 @@ tbody tr:hover { background: #FAFAF3; }
   font-weight: 600;
 }
 
+/* Admin Subscriptions desk helpers */
+.sub-desk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  margin: 28px 0 16px;
+  padding-top: 22px;
+  border-top: 1px solid var(--sage);
+}
+.sub-desk-bar h2 {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 400;
+  line-height: 1.15;
+}
+.inline-note-input {
+  min-height: 32px;
+  width: 170px;
+  max-width: 100%;
+  padding: 4px 9px;
+  border: 1px solid var(--sage);
+  border-radius: 7px;
+  background: var(--cream);
+  color: var(--green);
+  font-size: 12px;
+}
+.sub-subhead {
+  padding: 14px 24px 10px;
+  border-top: 1px solid var(--border);
+  background: var(--cream-dark);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.sub-subhead h3 {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--green);
+}
+
 /* Surplus donation builder, modal dialogs & monthly impact chart */
 .dialog-box {
   width: min(760px, calc(100vw - 28px));
