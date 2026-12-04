@@ -840,10 +840,14 @@
       border: 1px solid var(--sage);
       box-shadow: 0 14px 36px rgba(33, 58, 39, .07);
       display: grid;
-      grid-template-columns: 0.95fr 1.05fr;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
       gap: clamp(24px, 4vw, 48px);
       align-items: center;
     }
+
+    .discount-copy,
+    .discount-table-box,
+    .plan-card{ min-width: 0; }
 
     .discount-copy .eyebrow{
       color: var(--green-light);
@@ -1318,9 +1322,14 @@
       .purpose-section,
       .connect-section{ padding-left: 18px; padding-right: 18px; }
 
-      .billing-btn{ padding: 8px 14px; font-size: 12.5px; }
-      .discount-table-box{ padding: 16px 14px; }
-      .tier-row{ gap: 8px; font-size: 12.5px; grid-template-columns: 74px minmax(70px, 1fr) auto; }
+      .plans-section .container{ width: 100%; }
+      .billing-toggle{ max-width: 100%; flex-wrap: wrap; justify-content: center; }
+      .billing-btn{ padding: 8px 12px; font-size: 12px; }
+      .discount-card{ padding: 18px 14px; }
+      .discount-table-box{ padding: 14px 10px; max-width: 100%; overflow-x: auto; }
+      .tier-row{ gap: 6px; font-size: 11.5px; grid-template-columns: minmax(48px, auto) minmax(54px, 1fr) auto; }
+      .tier-bar-wrap{ gap: 5px; }
+      .tier-pct{ min-width: 26px; font-size: 11px; }
 
       .path-body{ padding: 28px 22px 30px; }
       .path-card img{ height: 200px; }
